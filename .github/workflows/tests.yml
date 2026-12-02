@@ -50,11 +50,11 @@ jobs:
       - name: Install Node Dependencies
         run: npm ci
 
-      - name: Typecheck and Build Assets
-        run: npx tsc --noEmit && npm run build
-
       - name: Install Composer Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Typecheck and Build Assets
+        run: npx tsc --noEmit && npm run build
 
       - name: Copy Environment File
         run: cp .env.example .env
