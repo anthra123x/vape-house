@@ -332,7 +332,6 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
                                     <img
                                         src="/images/collage/about-studio.jpg"
                                         alt="Tienda física VAPRZ"
-                                        loading="lazy"
                                         decoding="async"
                                         className="aspect-[4/3] w-full object-cover contrast-125 grayscale"
                                     />
@@ -418,7 +417,6 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
                             <img
                                 src="/images/collage/urban-hand-vape.jpg"
                                 alt="Mano sosteniendo pod VAPRZ"
-                                loading="lazy"
                                 decoding="async"
                                 className="max-h-[360px] w-auto object-contain mix-blend-multiply brightness-110 contrast-125"
                             />
