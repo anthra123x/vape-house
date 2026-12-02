@@ -28,21 +28,33 @@ jobs:
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Prepare Staging Environment
-        if: ${{ secrets.STAGING_DIRECT_DATABASE_URL != '' }}
-        run: cp .env.staging.example .env
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DIRECT_DATABASE_URL }}
+        run: |
+          if [ -n "${DATABASE_URL:-}" ]; then
+            cp .env.staging.example .env
+          fi
 
       - name: Dry-Run and Execute Migrations Against Staging Branch
-        if: ${{ secrets.STAGING_DIRECT_DATABASE_URL != '' }}
         env:
           APP_KEY: ${{ secrets.STAGING_APP_KEY }}
           DATABASE_URL: ${{ secrets.STAGING_DIRECT_DATABASE_URL }}
           DB_SSLMODE: require
         run: |
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "STAGING_DIRECT_DATABASE_URL not configured; skipping staging migrations."
+            exit 0
+          fi
           php artisan migrate:status --no-interaction
           php artisan migrate --pretend --force --no-interaction
           php artisan migrate --force --no-interaction
 
       - name: Smoke Test Staging Health Endpoint
-        if: ${{ vars.STAGING_APP_URL != '' }}
+        env:
+          STAGING_APP_URL: ${{ vars.STAGING_APP_URL }}
         run: |
-          curl -fsS "${{ vars.STAGING_APP_URL }}/healthz"
+          if [ -z "${STAGING_APP_URL:-}" ]; then
+            echo "STAGING_APP_URL not configured; skipping staging health check."
+            exit 0
+          fi
+          curl -fsS "${STAGING_APP_URL}/healthz"
