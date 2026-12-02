@@ -2,19 +2,26 @@
 
 namespace Tests\Feature\Security;
 
+use App\Domains\Cart\Models\Cart;
 use App\Domains\Cart\Services\CartService;
+use App\Domains\Catalog\Models\Brand;
+use App\Domains\Catalog\Models\Category;
 use App\Domains\Catalog\Models\ProductVariant;
+use App\Domains\Identity\DTOs\UpsertAddressData;
+use App\Domains\Identity\Services\AddressBookService;
 use App\Domains\Inventory\Exceptions\InsufficientStockException;
 use App\Domains\Orders\Actions\PlaceOrderAction;
 use App\Domains\Orders\DTOs\PlaceOrderInputData;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Services\OrderService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
+use App\Domains\Promotions\Models\CouponRedemption;
 use App\Domains\Shared\Enums\OrderStatus;
 use App\Domains\Shared\Enums\PaymentMethod;
 use App\Domains\Shared\Enums\PaymentStatus;
 use App\Domains\Shared\Enums\UserRole;
 use App\Domains\Shared\Exceptions\DomainException;
+use App\Domains\Shared\Support\StorefrontCache;
 use App\Domains\Shipping\Models\ShippingRate;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -42,6 +49,7 @@ class SecurityAndConcurrencyAuditTest extends TestCase
         $response->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
         $this->assertNotEmpty($response->headers->get('Content-Security-Policy'));
@@ -364,10 +372,11 @@ class SecurityAndConcurrencyAuditTest extends TestCase
     {
         config([
             'cache.default' => 'database',
+            'cache.storefront_l1' => null,
             'session.driver' => 'cookie',
         ]);
 
-        // Warm storefront cache
+        // Warm storefront cache in L2 database
         $this->get('/')->assertOk();
 
         $queries = [];
@@ -375,7 +384,7 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             $queries[] = $query->sql;
         });
 
-        // Request 2 should read catalog_epoch at most once and execute zero domain model queries
+        // Request 2 should read each domain epoch at most once and execute zero domain model queries
         $this->get('/')->assertOk();
 
         $catalogQueries = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"products"')
@@ -385,7 +394,7 @@ class SecurityAndConcurrencyAuditTest extends TestCase
         $epochReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"cache"') && str_contains(strtolower($sql), 'select'));
 
         $this->assertCount(0, $catalogQueries, 'Warm home request should not query catalog/promo tables.');
-        // Wait: L2 DB cache without APCu still reads keys from cache, but catalog_epoch lookup count must be 1
+
         $epochBindingsQueries = 0;
         DB::flushQueryLog();
         DB::enableQueryLog();
@@ -401,6 +410,36 @@ class SecurityAndConcurrencyAuditTest extends TestCase
 
         $this->assertLessThanOrEqual(1, $epochBindingsQueries, 'catalog_epoch must be fetched at most once per HTTP request.');
         $this->assertGreaterThanOrEqual(1, count($epochReads));
+
+        // Simulate APCu L1 container cache + domain-separated invalidation
+        config(['cache.storefront_l1' => 'array']);
+        StorefrontCache::flushMemory();
+        $this->get('/')->assertOk();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/')->assertOk();
+        $l1WarmDbQueries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $l1CacheOrDomainQueries = array_filter($l1WarmDbQueries, static function (array $entry): bool {
+            $sql = strtolower($entry['query']);
+
+            return str_contains($sql, '"cache"')
+                || str_contains($sql, '"products"')
+                || str_contains($sql, '"coupons"')
+                || str_contains($sql, '"gift_rules"');
+        });
+        $this->assertCount(0, $l1CacheOrDomainQueries, 'Warm L1 request should serve catalog/promotions with zero DB cache queries.');
+
+        $promoEpochBefore = StorefrontCache::epoch('promotions');
+        $shippingEpochBefore = StorefrontCache::epoch('shipping');
+        $catalogEpochBefore = StorefrontCache::epoch('catalog');
+        StorefrontCache::invalidate('catalog');
+
+        $this->assertGreaterThan($catalogEpochBefore, StorefrontCache::epoch('catalog'));
+        $this->assertSame($promoEpochBefore, StorefrontCache::epoch('promotions'));
+        $this->assertSame($shippingEpochBefore, StorefrontCache::epoch('shipping'));
     }
 
     public function test_should_return_404_when_webhook_references_unknown_order(): void
@@ -414,5 +453,338 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             'CONTENT_TYPE' => 'application/json',
             'HTTP_X_PAYMENT_SIGNATURE' => $sig,
         ], $payload)->assertStatus(404);
+    }
+
+    public function test_should_isolate_idempotency_keys_per_user_without_cross_tenant_oracle(): void
+    {
+        $userA = User::factory()->create(['age_verified_at' => now()]);
+        $userB = User::factory()->create(['age_verified_at' => now()]);
+        $variant = ProductVariant::query()->where('stock_quantity', '>=', 4)->firstOrFail();
+        $rate = ShippingRate::query()->where('is_active', true)->firstOrFail();
+        $sharedUuid = (string) Str::uuid();
+
+        $action = app(PlaceOrderAction::class);
+
+        $requestA = Request::create('/checkout', 'POST');
+        $requestA->setUserResolver(static fn () => $userA);
+        app(CartService::class)->addItem($requestA, $variant->id, 1);
+        $orderA = $action->execute($requestA, $userA, new PlaceOrderInputData(
+            idempotencyKey: $sharedUuid,
+            shippingRateId: $rate->id,
+            paymentMethod: PaymentMethod::WompiPse,
+            recipientName: 'Cliente A',
+            phone: '3001112233',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá',
+            addressLine: 'Calle 1 # 2-3',
+            neighborhood: 'Chapinero',
+            notes: null,
+            birthDate: null,
+            pointsToRedeem: 0,
+            saveAddress: false,
+            addressLabel: null,
+        ));
+
+        CartService::flushMemory();
+
+        $requestB = Request::create('/checkout', 'POST');
+        $requestB->setUserResolver(static fn () => $userB);
+        app(CartService::class)->addItem($requestB, $variant->id, 1);
+        $orderB = $action->execute($requestB, $userB, new PlaceOrderInputData(
+            idempotencyKey: $sharedUuid,
+            shippingRateId: $rate->id,
+            paymentMethod: PaymentMethod::WompiPse,
+            recipientName: 'Cliente B',
+            phone: '3004445566',
+            department: 'Antioquia',
+            city: 'Medellín',
+            addressLine: 'Carrera 43A # 1-50',
+            neighborhood: 'El Poblado',
+            notes: null,
+            birthDate: null,
+            pointsToRedeem: 0,
+            saveAddress: false,
+            addressLabel: null,
+        ));
+
+        $this->assertNotSame($orderA->id, $orderB->id);
+        $this->assertSame($userA->email, $orderA->customerEmail);
+        $this->assertSame($userB->email, $orderB->customerEmail);
+        $this->assertDatabaseHas('orders', ['id' => $orderA->id, 'user_id' => $userA->id]);
+        $this->assertDatabaseHas('orders', ['id' => $orderB->id, 'user_id' => $userB->id]);
+    }
+
+    public function test_should_enforce_per_user_coupon_redemption_limit_across_multiple_orders(): void
+    {
+        $userA = User::factory()->create(['age_verified_at' => now()]);
+        $userB = User::factory()->create(['age_verified_at' => now()]);
+        $variant = ProductVariant::query()->where('is_active', true)->where('price_cop', '>=', 100000)->where('stock_quantity', '>=', 5)->firstOrFail();
+        $rate = ShippingRate::query()->where('is_active', true)->firstOrFail();
+
+        $reqA1 = Request::create('/carrito/agregar', 'POST');
+        $reqA1->setUserResolver(static fn () => $userA);
+        $cartService = app(CartService::class);
+        $cartService->addItem($reqA1, $variant->id, 1);
+        $cartService->applyCoupon($reqA1, 'BOGOTA15');
+
+        $orderA = app(PlaceOrderAction::class)->execute($reqA1, $userA, new PlaceOrderInputData(
+            idempotencyKey: (string) Str::uuid(),
+            shippingRateId: $rate->id,
+            paymentMethod: PaymentMethod::Contraentrega,
+            recipientName: 'Usuario A',
+            phone: '3001112233',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá',
+            addressLine: 'Calle 85 # 12-10',
+            neighborhood: 'Cabrera',
+            notes: null,
+            birthDate: null,
+            pointsToRedeem: 0,
+            saveAddress: false,
+            addressLabel: null,
+        ));
+
+        $this->assertDatabaseHas('coupon_redemptions', [
+            'user_id' => $userA->id,
+            'order_id' => $orderA->id,
+        ]);
+        $this->assertSame(1, CouponRedemption::query()->where('user_id', $userA->id)->count());
+
+        CartService::flushMemory();
+
+        $this->actingAs($userA);
+        $this->post('/carrito/agregar', [
+            'variant_id' => $variant->id,
+            'quantity' => 1,
+        ])->assertRedirect();
+
+        $this->from('/checkout')->post('/carrito/cupon', [
+            'code' => 'BOGOTA15',
+        ])->assertRedirect('/checkout')->assertSessionHasErrors('coupon_code');
+
+        CartService::flushMemory();
+
+        $this->actingAs($userB);
+        $this->post('/carrito/agregar', [
+            'variant_id' => $variant->id,
+            'quantity' => 1,
+        ])->assertRedirect();
+
+        $this->from('/checkout')->post('/carrito/cupon', [
+            'code' => 'BOGOTA15',
+        ])->assertRedirect('/checkout')->assertSessionHasNoErrors();
+    }
+
+    public function test_should_reject_replay_and_contraentrega_payment_webhooks(): void
+    {
+        config(['services.payments.webhook_secret' => 'prod-strong-webhook-secret-audit-1234']);
+
+        $user = User::factory()->create(['age_verified_at' => now()]);
+        $variant = ProductVariant::query()->where('stock_quantity', '>=', 4)->firstOrFail();
+        $rate = ShippingRate::query()->where('is_active', true)->firstOrFail();
+        $action = app(PlaceOrderAction::class);
+
+        // Contraentrega order cannot be confirmed via payment gateway webhook
+        $reqCod = Request::create('/checkout', 'POST');
+        $reqCod->setUserResolver(static fn () => $user);
+        app(CartService::class)->addItem($reqCod, $variant->id, 1);
+        $codOrder = $action->execute($reqCod, $user, new PlaceOrderInputData(
+            idempotencyKey: (string) Str::uuid(),
+            shippingRateId: $rate->id,
+            paymentMethod: PaymentMethod::Contraentrega,
+            recipientName: 'Cliente COD',
+            phone: '3001112233',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá',
+            addressLine: 'Calle 10 # 5-15',
+            neighborhood: 'Centro',
+            notes: null,
+            birthDate: null,
+            pointsToRedeem: 0,
+            saveAddress: false,
+            addressLabel: null,
+        ));
+
+        $codPayload = json_encode(['order_number' => $codOrder->orderNumber, 'status' => 'approved'], JSON_THROW_ON_ERROR);
+        $codSig = hash_hmac('sha256', $codPayload, 'prod-strong-webhook-secret-audit-1234');
+
+        $this->call('POST', '/webhooks/pagos', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PAYMENT_SIGNATURE' => $codSig,
+        ], $codPayload)->assertStatus(422);
+
+        CartService::flushMemory();
+
+        // Wompi PSE order succeeds once and detects exact webhook replay
+        $reqWompi = Request::create('/checkout', 'POST');
+        $reqWompi->setUserResolver(static fn () => $user);
+        app(CartService::class)->addItem($reqWompi, $variant->id, 1);
+        $wompiOrder = $action->execute($reqWompi, $user, new PlaceOrderInputData(
+            idempotencyKey: (string) Str::uuid(),
+            shippingRateId: $rate->id,
+            paymentMethod: PaymentMethod::WompiPse,
+            recipientName: 'Cliente Wompi',
+            phone: '3001112233',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá',
+            addressLine: 'Calle 10 # 5-15',
+            neighborhood: 'Centro',
+            notes: null,
+            birthDate: null,
+            pointsToRedeem: 0,
+            saveAddress: false,
+            addressLabel: null,
+        ));
+
+        $wompiPayload = json_encode(['order_number' => $wompiOrder->orderNumber, 'status' => 'approved'], JSON_THROW_ON_ERROR);
+        $wompiSig = hash_hmac('sha256', $wompiPayload, 'prod-strong-webhook-secret-audit-1234');
+
+        $first = $this->call('POST', '/webhooks/pagos', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PAYMENT_SIGNATURE' => $wompiSig,
+        ], $wompiPayload);
+        $first->assertOk()->assertJson(['acknowledged' => true]);
+        $pointsAfterFirst = $user->refresh()->loyalty_points;
+
+        $replay = $this->call('POST', '/webhooks/pagos', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PAYMENT_SIGNATURE' => $wompiSig,
+        ], $wompiPayload);
+        $replay->assertOk()->assertJson(['acknowledged' => true, 'duplicate' => true]);
+
+        $this->assertSame($pointsAfterFirst, $user->refresh()->loyalty_points);
+        $this->assertDatabaseHas('payment_webhook_events', [
+            'order_number' => $wompiOrder->orderNumber,
+            'status' => 'approved',
+        ]);
+    }
+
+    public function test_should_protect_cart_updates_against_stock_overflow_and_inactive_variants(): void
+    {
+        $user = User::factory()->create();
+        $variant = ProductVariant::query()->where('is_active', true)->where('stock_quantity', '>=', 2)->firstOrFail();
+        $stock = $variant->availableStock();
+
+        $this->actingAs($user);
+        $this->post('/carrito/agregar', ['variant_id' => $variant->id, 'quantity' => 1])->assertRedirect();
+
+        $cart = Cart::query()->where('user_id', $user->id)->firstOrFail();
+        $cartItem = $cart->items()->firstOrFail();
+
+        $this->patch("/carrito/items/{$cartItem->id}", ['quantity' => $stock + 5])
+            ->assertRedirect()
+            ->assertSessionHasErrors('quantity');
+        $this->assertSame(1, $cartItem->refresh()->quantity);
+
+        $variant->update(['is_active' => false]);
+        $this->patch("/carrito/items/{$cartItem->id}", ['quantity' => 1])
+            ->assertRedirect()
+            ->assertSessionHasErrors('variant_id');
+    }
+
+    public function test_should_enforce_address_book_cap(): void
+    {
+        $googleUser = User::factory()->create([
+            'password' => null,
+            'google_id' => 'google-oauth-sub-999',
+            'avatar_url' => 'https://lh3.googleusercontent.com/a/avatar.jpg',
+            'email_verified_at' => now(),
+        ]);
+
+        $addressBook = app(AddressBookService::class);
+        for ($i = 1; $i <= 20; $i++) {
+            $addressBook->create($googleUser, new UpsertAddressData(
+                label: "Dir {$i}",
+                recipientName: 'Cliente Prueba',
+                phone: '3001112233',
+                department: 'Bogotá D.C.',
+                city: 'Bogotá',
+                addressLine: "Calle {$i} # 10-20",
+                neighborhood: 'Chapinero',
+                notes: null,
+                isDefault: false,
+            ));
+        }
+
+        $this->expectException(DomainException::class);
+        $addressBook->create($googleUser, new UpsertAddressData(
+            label: 'Dir 21',
+            recipientName: 'Cliente Prueba',
+            phone: '3001112233',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá',
+            addressLine: 'Calle 21 # 10-20',
+            neighborhood: 'Chapinero',
+            notes: null,
+            isDefault: false,
+        ));
+    }
+
+    public function test_should_unlink_google_on_email_change_and_allow_google_user_account_delete(): void
+    {
+        $googleUser = User::factory()->create([
+            'password' => null,
+            'google_id' => 'google-oauth-sub-777',
+            'avatar_url' => 'https://lh3.googleusercontent.com/a/avatar.jpg',
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($googleUser)
+            ->patch('/settings/profile', [
+                'name' => $googleUser->name,
+                'email' => 'nuevo-correo@vaprz.co',
+            ])
+            ->assertRedirect('/settings/profile');
+
+        $googleUser->refresh();
+        $this->assertNull($googleUser->email_verified_at);
+        $this->assertNull($googleUser->google_id);
+        $this->assertNull($googleUser->avatar_url);
+
+        $this->actingAs($googleUser)
+            ->from('/settings/profile')
+            ->delete('/settings/profile', ['confirm_phrase' => 'INCORRECTO'])
+            ->assertRedirect('/settings/profile')
+            ->assertSessionHasErrors('confirm_phrase');
+
+        $this->actingAs($googleUser)
+            ->delete('/settings/profile', ['confirm_phrase' => 'ELIMINAR'])
+            ->assertRedirect('/');
+
+        $this->assertDatabaseMissing('users', ['id' => $googleUser->id]);
+    }
+
+    public function test_should_reject_unsafe_image_paths_in_admin_product_creation_and_keep_healthz_read_only(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $brand = Brand::query()->firstOrFail();
+        $category = Category::query()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->from('/admin')
+            ->post('/admin/productos', [
+                'brand_id' => $brand->id,
+                'category_id' => $category->id,
+                'name' => 'Producto Test Invalido',
+                'description' => 'Descripción válida para probar validación de ruta.',
+                'image_path' => '//evil.example/payload.webp',
+                'is_featured' => false,
+                'flavor' => 'Menta',
+                'nicotine_mg' => 20,
+                'capacity_label' => '5000 puffs',
+                'sku' => 'TEST-PATH-01',
+                'price_cop' => 65000,
+                'stock_quantity' => 10,
+            ])
+            ->assertRedirect('/admin')
+            ->assertSessionHasErrors('image_path');
+
+        config([
+            'cache.default' => 'database',
+            'cache.storefront_l1' => null,
+        ]);
+        DB::table('cache')->delete();
+        $this->get('/healthz')->assertOk()->assertJson(['status' => 'ok']);
+        $this->assertSame(0, DB::table('cache')->where('key', 'like', '%healthz%')->count());
     }
 }
