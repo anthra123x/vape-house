@@ -1,0 +1,317 @@
+@import 'tailwindcss';
+
+@plugin 'tailwindcss-animate';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Anton', 'Impact', ui-sans-serif, sans-serif;
+    --font-hand: 'Caveat', cursive;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-paper: #eae8e0;
+    --color-paper-deep: #dfddd3;
+    --color-ink: #0d0d0c;
+    --color-ink-card: #161614;
+    --color-lime-acid: #c8df2d;
+    --color-lime-bright: #d6ee36;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+}
+
+:root {
+    --background: #eae8e0;
+    --foreground: #111110;
+    --card: #f3f1ea;
+    --card-foreground: #111110;
+    --popover: #f3f1ea;
+    --popover-foreground: #111110;
+    --primary: #0d0d0c;
+    --primary-foreground: #f4f2ea;
+    --secondary: #dfddd3;
+    --secondary-foreground: #111110;
+    --muted: #dfddd3;
+    --muted-foreground: #57564f;
+    --accent: #c8df2d;
+    --accent-foreground: #0d0d0c;
+    --destructive: #b91c1c;
+    --destructive-foreground: #faf9f5;
+    --border: #c9c6ba;
+    --input: #c9c6ba;
+    --ring: #0d0d0c;
+    --radius: 0.25rem;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-[#EAE8E0] text-[#111110];
+        background-image: radial-gradient(rgba(13, 13, 12, 0.045) 1px, transparent 0), radial-gradient(rgba(13, 13, 12, 0.03) 1px, transparent 0);
+        background-size: 24px 24px;
+        background-position:
+            0 0,
+            12px 12px;
+    }
+}
+
+.urban-grain-dark {
+    background-color: #0d0d0c;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(200, 223, 45, 0.03) 1px, transparent 0);
+    background-size: 26px 26px;
+    background-position:
+        0 0,
+        13px 13px;
+}
+
+.urban-torn-card {
+    clip-path: polygon(
+        0% 2%,
+        8% 0%,
+        17% 2%,
+        28% 0%,
+        42% 1%,
+        57% 0%,
+        71% 2%,
+        86% 0%,
+        96% 2%,
+        100% 1%,
+        99% 18%,
+        100% 35%,
+        99% 54%,
+        100% 76%,
+        99% 98%,
+        90% 100%,
+        77% 98%,
+        63% 100%,
+        49% 98%,
+        35% 100%,
+        19% 99%,
+        6% 100%,
+        0% 98%,
+        1% 81%,
+        0% 62%,
+        1% 41%,
+        0% 20%
+    );
+}
+
+.urban-brush-btn {
+    clip-path: polygon(1% 8%, 15% 1%, 39% 4%, 64% 0%, 88% 3%, 99% 6%, 98% 42%, 100% 72%, 97% 95%, 81% 99%, 56% 95%, 28% 100%, 4% 96%, 0% 82%, 2% 45%);
+}
+
+/* Motion primitives (GPU-composited transform, opacity, clip-path only) */
+@keyframes hero-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes collage-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes brush-wipe {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fade-only {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.anim-hero-enter {
+    animation: hero-enter 420ms var(--ease-out) both;
+}
+
+.anim-hero-delay-1 {
+    animation: hero-enter 420ms var(--ease-out) 60ms both;
+}
+
+.anim-hero-delay-2 {
+    animation: hero-enter 420ms var(--ease-out) 120ms both;
+}
+
+.anim-collage-enter {
+    animation: collage-enter 480ms var(--ease-out) 80ms both;
+}
+
+.anim-brush-wipe {
+    animation: brush-wipe 520ms var(--ease-in-out) 110ms both;
+}
+
+.anim-modal-in {
+    transform-origin: center;
+    animation: modal-enter 240ms var(--ease-out) both;
+}
+
+.anim-press {
+    transition:
+        transform 160ms var(--ease-out),
+        background-color 160ms ease,
+        color 160ms ease,
+        border-color 160ms ease;
+}
+
+.anim-press:active {
+    transform: scale(0.97);
+}
+
+.anim-reveal-clip {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 380ms var(--ease-out),
+        transform 380ms var(--ease-out);
+}
+
+.anim-reveal-clip[data-visible='true'] {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.anim-stagger-child {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+        opacity 320ms var(--ease-out),
+        transform 320ms var(--ease-out);
+}
+
+[data-visible='true'] .anim-stagger-child {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+[data-visible='true'] .anim-stagger-child:nth-child(2) {
+    transition-delay: 50ms;
+}
+
+[data-visible='true'] .anim-stagger-child:nth-child(3) {
+    transition-delay: 90ms;
+}
+
+[data-visible='true'] .anim-stagger-child:nth-child(4) {
+    transition-delay: 130ms;
+}
+
+.anim-card-surface {
+    transition: transform 220ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .anim-press:hover {
+        transform: translateY(-2px);
+    }
+
+    .anim-press:active {
+        transform: scale(0.97);
+    }
+
+    .anim-card-surface:hover {
+        transform: translateY(-4px);
+    }
+
+    .anim-collage-scrap {
+        transition: transform 240ms var(--ease-out);
+    }
+
+    .anim-collage-scrap:hover {
+        transform: rotate(-3deg) translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-hero-enter,
+    .anim-hero-delay-1,
+    .anim-hero-delay-2,
+    .anim-collage-enter,
+    .anim-modal-in {
+        animation-name: fade-only;
+        animation-duration: 200ms;
+        animation-delay: 0ms;
+    }
+
+    .anim-brush-wipe {
+        animation: none;
+        clip-path: none;
+    }
+
+    .anim-reveal-clip,
+    .anim-stagger-child {
+        transform: none;
+        transition: opacity 200ms ease;
+        transition-delay: 0ms !important;
+    }
+
+    .anim-press,
+    .anim-card-surface,
+    .anim-collage-scrap {
+        transition:
+            background-color 150ms ease,
+            color 150ms ease,
+            border-color 150ms ease;
+    }
+}

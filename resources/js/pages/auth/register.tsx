@@ -1,0 +1,146 @@
+import { BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { FormEventHandler } from 'react';
+
+export default function Register() {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        name: '',
+        email: '',
+        phone: '',
+        birth_date: '',
+        password: '',
+        password_confirmation: '',
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        post(route('register'), {
+            onFinish: () => reset('password', 'password_confirmation'),
+        });
+    };
+
+    return (
+        <UrbanStoreLayout>
+            <Head title="Crear Cuenta 18+" />
+
+            <section className="mx-auto max-w-md px-4 py-14 sm:px-6">
+                <div className="relative border-2 border-[#0D0D0C] bg-[#F4F2EA] p-7 shadow-[10px_10px_0px_0px_#C8DF2D]">
+                    <TapeStrip className="absolute -top-2 right-8 rotate-3" />
+
+                    <h1 className="font-display text-4xl uppercase">
+                        CREA TU <LimeHighlight>CUENTA</LimeHighlight>
+                    </h1>
+                    <p className="mt-2 text-xs text-[#57564F]">Desbloquea cupones, regalos automáticos por monto y puntos VAPRZ en cada pedido.</p>
+
+                    <form onSubmit={submit} className="mt-6 space-y-4 text-xs">
+                        <div>
+                            <label htmlFor="name" className="block font-bold uppercase">
+                                Nombre completo
+                            </label>
+                            <input
+                                id="name"
+                                type="text"
+                                required
+                                autoFocus
+                                autoComplete="name"
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                            />
+                            {errors.name && <p className="mt-1 text-[#B91C1C]">{errors.name}</p>}
+                        </div>
+
+                        <div>
+                            <label htmlFor="email" className="block font-bold uppercase">
+                                Correo electrónico
+                            </label>
+                            <input
+                                id="email"
+                                type="email"
+                                required
+                                autoComplete="email"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                            />
+                            {errors.email && <p className="mt-1 text-[#B91C1C]">{errors.email}</p>}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label htmlFor="phone" className="block font-bold uppercase">
+                                    Celular (opcional)
+                                </label>
+                                <input
+                                    id="phone"
+                                    type="text"
+                                    value={data.phone}
+                                    onChange={(e) => setData('phone', e.target.value)}
+                                    placeholder="300 000 0000"
+                                    className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="birth_date" className="block font-bold uppercase">
+                                    Nacimiento (18+)
+                                </label>
+                                <input
+                                    id="birth_date"
+                                    type="date"
+                                    value={data.birth_date}
+                                    onChange={(e) => setData('birth_date', e.target.value)}
+                                    className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                                />
+                                {errors.birth_date && <p className="mt-1 text-[#B91C1C]">{errors.birth_date}</p>}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label htmlFor="password" className="block font-bold uppercase">
+                                Contraseña
+                            </label>
+                            <input
+                                id="password"
+                                type="password"
+                                required
+                                autoComplete="new-password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                            />
+                            {errors.password && <p className="mt-1 text-[#B91C1C]">{errors.password}</p>}
+                        </div>
+
+                        <div>
+                            <label htmlFor="password_confirmation" className="block font-bold uppercase">
+                                Confirmar contraseña
+                            </label>
+                            <input
+                                id="password_confirmation"
+                                type="password"
+                                required
+                                autoComplete="new-password"
+                                value={data.password_confirmation}
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                            />
+                            {errors.password_confirmation && <p className="mt-1 text-[#B91C1C]">{errors.password_confirmation}</p>}
+                        </div>
+
+                        <BrushButton type="submit" disabled={processing} className="w-full py-3">
+                            {processing ? 'CREANDO...' : 'CREAR CUENTA'}
+                        </BrushButton>
+                    </form>
+
+                    <p className="mt-5 text-center text-xs text-[#57564F]">
+                        ¿Ya tienes cuenta?{' '}
+                        <Link href={route('login')} className="font-bold text-[#0D0D0C] uppercase underline">
+                            Inicia sesión
+                        </Link>
+                    </p>
+                </div>
+            </section>
+        </UrbanStoreLayout>
+    );
+}
