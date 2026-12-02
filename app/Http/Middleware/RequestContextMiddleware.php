@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Sentry\State\Scope;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+
+class RequestContextMiddleware
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $incomingId = $request->header('X-Request-Id');
+        $requestId = is_string($incomingId) && preg_match('/^[A-Za-z0-9._-]{8,64}$/', $incomingId) === 1
+            ? $incomingId
+            : (string) Str::uuid();
+
+        $request->attributes->set('request_id', $requestId);
+
+        Log::shareContext([
+            'request_id' => $requestId,
+            'method' => $request->method(),
+            'path' => $request->path(),
+        ]);
+
+        $this->configureSentryScope($request, $requestId);
+
+        $startedAt = hrtime(true);
+
+        /** @var Response $response */
+        $response = $next($request);
+
+        $durationMs = (int) round((hrtime(true) - $startedAt) / 1_000_000);
+        $slowThresholdMs = max(100, (int) config('app.slow_request_ms', 1000));
+
+        if ($durationMs >= $slowThresholdMs) {
+            Log::warning('Slow HTTP request detected', [
+                'request_id' => $requestId,
+                'status' => $response->getStatusCode(),
+                'duration_ms' => $durationMs,
+                'route' => $request->route()?->getName(),
+            ]);
+        }
+
+        $response->headers->set('X-Request-Id', $requestId);
+
+        return $response;
+    }
+
+    private function configureSentryScope(Request $request, string $requestId): void
+    {
+        if (! app()->bound('sentry')) {
+            return;
+        }
+
+        try {
+            \Sentry\configureScope(function (Scope $scope) use ($request, $requestId): void {
+                $scope->setTag('request_id', $requestId);
+
+                if ($routeName = $request->route()?->getName()) {
+                    $scope->setTag('route', $routeName);
+                }
+
+                if ($user = $request->user()) {
+                    $scope->setUser([
+                        'id' => (string) $user->getAuthIdentifier(),
+                    ]);
+                }
+            });
+        } catch (Throwable) {
+            // Telemetry must never break HTTP request execution
+        }
+    }
+}

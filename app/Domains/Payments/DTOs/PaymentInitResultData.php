@@ -15,6 +15,6 @@ class PaymentInitResultData extends Data
         public PaymentStatus $status,
         public ?string $redirectUrl,
         public string $instructions,
+        public bool $isSandbox = true,
     ) {}
 }
-

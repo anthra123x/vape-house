@@ -5,6 +5,14 @@ return [
     'brand_tagline' => env('STORE_BRAND_TAGLINE', 'bogotá · vape store'),
     'currency' => env('STORE_CURRENCY', 'COP'),
     'min_age' => (int) env('STORE_MIN_AGE', 18),
+    'promotions_enabled' => filter_var(env('STORE_PROMOTIONS_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+    'legal' => [
+        'business_name' => env('STORE_LEGAL_NAME', 'VAPRZ Colombia S.A.S. (En formalización)'),
+        'nit' => env('STORE_NIT', 'En trámite / Pendiente de publicación'),
+        'address' => env('STORE_LEGAL_ADDRESS', 'Bogotá D.C., Chapinero · Colombia'),
+        'email' => env('STORE_LEGAL_EMAIL', 'hola@vaprz.co'),
+        'iva_rate' => max(0, min(50, (int) env('STORE_IVA_RATE', 19))),
+    ],
     'loyalty' => [
         // 1 punto por cada $1.000 COP comprados; cada punto equivale a $50 COP al redimir.
         'cop_per_point' => (int) env('STORE_LOYALTY_COP_PER_POINT', 1000),

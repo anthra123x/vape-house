@@ -70,11 +70,14 @@ class AdminOperationsTest extends TestCase
             'payment_method' => PaymentMethod::Contraentrega->value,
             'recipient_name' => 'Mateo Rojas',
             'phone' => '3205550199',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
             'department' => 'Bogotá D.C.',
             'city' => 'Bogotá',
             'address_line' => 'Cra 7 # 54-32',
             'save_address' => false,
             'confirm_age' => true,
+            'accept_legal' => true,
         ])->assertRedirect();
 
         $this->assertSame($beforeStock - 3, $variant->refresh()->stock_quantity);

@@ -20,8 +20,21 @@ use Illuminate\Support\Collection;
 
 class PromotionEngineService
 {
+    public function promotionsEnabled(): bool
+    {
+        return (bool) config('store.promotions_enabled', true);
+    }
+
     public function findUsableCoupon(string $rawCode, int $subtotalCop, ?User $user, bool $throwOnInvalid = true): ?Coupon
     {
+        if (! $this->promotionsEnabled()) {
+            if ($throwOnInvalid) {
+                throw new InvalidCouponException('Los cupones promocionales están deshabilitados por cumplimiento normativo.');
+            }
+
+            return null;
+        }
+
         $code = strtoupper(trim($rawCode));
         if ($code === '') {
             return null;
@@ -118,6 +131,10 @@ class PromotionEngineService
      */
     public function activeHomeCoupons(int $limit = 3): array
     {
+        if (! $this->promotionsEnabled()) {
+            return [];
+        }
+
         $now = now();
 
         $entries = StorefrontCache::remember('coupons:active_meta', 120, static function (): array {
@@ -152,6 +169,10 @@ class PromotionEngineService
      */
     public function listAvailableCoupons(): array
     {
+        if (! $this->promotionsEnabled()) {
+            return [];
+        }
+
         return StorefrontCache::remember('coupons:all_active', 180, static function (): array {
             return Coupon::query()
                 ->where('is_active', true)
@@ -168,6 +189,10 @@ class PromotionEngineService
      */
     public function listAllActiveGiftRules(): array
     {
+        if (! $this->promotionsEnabled()) {
+            return [];
+        }
+
         return StorefrontCache::remember('gifts:all_active', 180, static function (): array {
             return GiftRule::query()
                 ->with('giftVariant.product')
@@ -199,6 +224,10 @@ class PromotionEngineService
      */
     public function activeGiftRules(): Collection
     {
+        if (! $this->promotionsEnabled()) {
+            return collect();
+        }
+
         $now = now();
 
         $rawRules = StorefrontCache::remember('gifts:active_rules_meta', 180, static function (): array {
@@ -267,6 +296,10 @@ class PromotionEngineService
 
     public function calculateEarnablePoints(int $paidTotalCop): int
     {
+        if (! $this->promotionsEnabled()) {
+            return 0;
+        }
+
         $copPerPoint = max(1, (int) config('store.loyalty.cop_per_point', 1000));
 
         return intdiv(max(0, $paidTotalCop), $copPerPoint);
@@ -274,6 +307,10 @@ class PromotionEngineService
 
     public function calculateMaxRedeemablePoints(User $user, int $orderRemainingCop): int
     {
+        if (! $this->promotionsEnabled()) {
+            return 0;
+        }
+
         $pointValueCop = max(1, (int) config('store.loyalty.point_value_cop', 50));
         $maxDiscountByCap = intdiv(max(0, $orderRemainingCop) * 30, 100);
         $maxPointsByCap = intdiv($maxDiscountByCap, $pointValueCop);

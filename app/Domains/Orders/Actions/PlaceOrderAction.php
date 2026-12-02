@@ -13,6 +13,7 @@ use App\Domains\Orders\DTOs\OrderData;
 use App\Domains\Orders\DTOs\PlaceOrderInputData;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
+use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Promotions\Models\Coupon;
 use App\Domains\Promotions\Models\CouponRedemption;
 use App\Domains\Promotions\Models\LoyaltyTransaction;
@@ -21,6 +22,7 @@ use App\Domains\Shared\Enums\OrderStatus;
 use App\Domains\Shared\Enums\PaymentMethod;
 use App\Domains\Shared\Enums\PaymentStatus;
 use App\Domains\Shared\Exceptions\DomainException;
+use App\Domains\Shared\Support\MoneyCop;
 use App\Domains\Shipping\Services\ShippingRateService;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -36,10 +38,19 @@ class PlaceOrderAction
         private readonly InventoryService $inventoryService,
         private readonly VerifyUserAgeAction $verifyUserAge,
         private readonly AddressBookService $addressBookService,
+        private readonly PaymentGatewayInterface $paymentGateway,
     ) {}
 
     public function execute(Request $request, User $user, PlaceOrderInputData $input): OrderData
     {
+        if (! $this->paymentGateway->supportsMethod($input->paymentMethod)) {
+            throw new DomainException(
+                'Este medio de pago en línea no tiene credenciales productivas activas. Selecciona pago contraentrega.',
+                'payment_method',
+                422
+            );
+        }
+
         $existing = Order::query()
             ->with('items', 'user')
             ->where('user_id', $user->id)
@@ -50,7 +61,7 @@ class PlaceOrderAction
             return OrderData::fromModel($existing);
         }
 
-        if (! $user->isAgeVerified()) {
+        if (! $user->isAgeVerified() || ($input->birthDate !== null && trim($input->birthDate) !== '')) {
             if (! $input->birthDate) {
                 throw new DomainException('Debes confirmar tu fecha de nacimiento (18+) para finalizar la compra.', 'birth_date', 422);
             }
@@ -155,7 +166,22 @@ class PlaceOrderAction
             $pointsDiscountCop = $pointsRedeemed * $pointValueCop;
 
             $totalCop = max(0, $orderBeforePoints - $pointsDiscountCop);
+            $taxableGoodsCop = max(0, $afterDiscount - $pointsDiscountCop);
+            $taxBreakdown = MoneyCop::splitIncludedIva($taxableGoodsCop);
             $pointsEarned = $this->promotionEngine->calculateEarnablePoints(max(0, $totalCop - $shippingQuote->effectiveCostCop));
+
+            $resolvedDocId = $input->documentId !== null && trim($input->documentId) !== ''
+                ? strtoupper(trim($input->documentId))
+                : $lockedUser->document_id;
+            $resolvedDocType = strtoupper(trim($input->documentType ?: ($lockedUser->document_type ?: 'CC')));
+
+            if ($resolvedDocId !== null && ($lockedUser->document_id !== $resolvedDocId || $lockedUser->document_type !== $resolvedDocType || $lockedUser->privacy_accepted_at === null)) {
+                $lockedUser->forceFill([
+                    'document_type' => $resolvedDocType,
+                    'document_id' => $resolvedDocId,
+                    'privacy_accepted_at' => $lockedUser->privacy_accepted_at ?? now(),
+                ])->save();
+            }
 
             $initialStatus = $input->paymentMethod === PaymentMethod::Contraentrega
                 ? OrderStatus::Preparing
@@ -171,6 +197,8 @@ class PlaceOrderAction
                 'subtotal_cop' => $subtotalCop,
                 'discount_cop' => $discountCop,
                 'shipping_cop' => $shippingQuote->effectiveCostCop,
+                'tax_rate_percent' => $taxBreakdown['rate'],
+                'tax_cop' => $taxBreakdown['ivaCop'],
                 'points_redeemed' => $pointsRedeemed,
                 'points_discount_cop' => $pointsDiscountCop,
                 'points_earned' => $pointsEarned,
@@ -182,12 +210,18 @@ class PlaceOrderAction
                 'shipping_address_snapshot' => [
                     'recipient_name' => $input->recipientName,
                     'phone' => $input->phone,
+                    'document_type' => $resolvedDocType,
+                    'document_id' => $resolvedDocId,
                     'department' => $input->department,
                     'city' => $input->city,
                     'address_line' => $input->addressLine,
                     'neighborhood' => $input->neighborhood,
+                    'requires_id_verification' => '1',
                 ],
+                'document_type' => $resolvedDocType,
+                'document_id' => $resolvedDocId,
                 'age_verified_at' => $lockedUser->age_verified_at ?? now(),
+                'legal_accepted_at' => now(),
                 'notes' => $input->notes,
             ]);
 

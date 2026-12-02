@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'phone',
+        'document_type',
         'document_id',
     ];
 
@@ -38,6 +39,7 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'birth_date' => 'date',
             'age_verified_at' => 'datetime',
+            'privacy_accepted_at' => 'datetime',
             'loyalty_points' => 'integer',
             'lifetime_spent_cop' => 'integer',
         ];

@@ -22,6 +22,7 @@ class PlaceOrderInputData extends Data
         public int $pointsToRedeem = 0,
         public bool $saveAddress = true,
         public ?string $addressLabel = 'Principal',
+        public string $documentType = 'CC',
+        public ?string $documentId = null,
     ) {}
 }
-

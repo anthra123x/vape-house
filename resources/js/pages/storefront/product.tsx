@@ -1,11 +1,12 @@
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
+import { ProductTechSpecs } from '@/components/storefront/ProductTechSpecs';
 import { WhatsAppInquiryAction } from '@/components/storefront/WhatsAppContact';
-import { BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { BrushButton, LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { formatCop } from '@/lib/money';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Battery, Check, Droplet, Flame, Minus, Plus, ShieldAlert, Zap } from 'lucide-react';
+import { Check, Minus, Plus, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 
 interface ProductShowProps {
@@ -30,10 +31,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
         setAdding(true);
         router.post(
             route('cart.add'),
-            {
-                variant_id: activeVariant.id,
-                quantity,
-            },
+            { variant_id: activeVariant.id, quantity },
             {
                 preserveScroll: true,
                 onSuccess: () => setCartOpen(true),
@@ -60,58 +58,10 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                 </div>
 
                 <div className="grid gap-10 lg:grid-cols-12">
-                    {/* Left Photo Frame */}
                     <div className="lg:col-span-6">
-                        <div className="relative border-2 border-[#0D0D0C] bg-[#0D0D0C] p-3 shadow-[10px_10px_0px_0px_#C8DF2D]">
-                            <TapeStrip className="absolute -top-2 left-8 -rotate-3" />
-                            <TapeStrip className="absolute -top-2 right-8 rotate-3" />
-                            <img
-                                src={card.imagePath}
-                                alt={card.name}
-                                className="aspect-[4/3] w-full object-cover contrast-125 grayscale transition-all duration-300 hover:grayscale-0"
-                            />
-                            <div className="mt-3 flex items-center justify-between px-1 text-xs text-[#A6A49B]">
-                                <span className="font-bold tracking-widest text-[#C8DF2D] uppercase">
-                                    {card.brandName} · SKU {activeVariant?.sku}
-                                </span>
-                                <span className="font-hand text-base text-[#EAE8E0]">garantía original</span>
-                            </div>
-                        </div>
-
-                        {/* Tech Specs Strip */}
-                        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                            {card.puffsCount && (
-                                <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                                    <Flame className="h-4 w-4 text-[#0D0D0C]" />
-                                    <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Puffs</p>
-                                    <p className="font-display text-xl">{card.puffsCount.toLocaleString('es-CO')}</p>
-                                </div>
-                            )}
-                            {card.batteryMah && (
-                                <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                                    <Battery className="h-4 w-4 text-[#0D0D0C]" />
-                                    <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Batería</p>
-                                    <p className="font-display text-xl">{card.batteryMah} mAh</p>
-                                </div>
-                            )}
-                            {card.capacityMl && (
-                                <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                                    <Droplet className="h-4 w-4 text-[#0D0D0C]" />
-                                    <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Capacidad</p>
-                                    <p className="font-display text-xl">{card.capacityMl} ml</p>
-                                </div>
-                            )}
-                            {product.coilResistance && (
-                                <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                                    <Zap className="h-4 w-4 text-[#0D0D0C]" />
-                                    <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Coil</p>
-                                    <p className="text-sm font-bold">{product.coilResistance}</p>
-                                </div>
-                            )}
-                        </div>
+                        <ProductTechSpecs card={card} coilResistance={product.coilResistance} activeSku={activeVariant?.sku} />
                     </div>
 
-                    {/* Right Variant & Buy Box */}
                     <div className="flex flex-col justify-between lg:col-span-6">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -129,18 +79,20 @@ export default function ProductShow({ product, related }: ProductShowProps) {
 
                             {card.tagline && <p className="mt-2 text-sm font-semibold text-[#57564F]">{card.tagline}</p>}
 
-                            <div className="mt-5 flex items-baseline gap-3 border-y-2 border-[#0D0D0C] py-4">
+                            <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y-2 border-[#0D0D0C] py-4">
                                 <span className="font-display text-4xl text-[#0D0D0C]">
                                     <LimeHighlight>{formatCop(activeVariant?.priceCop ?? card.minPriceCop)}</LimeHighlight>
                                 </span>
                                 {activeVariant?.compareAtPriceCop && activeVariant.compareAtPriceCop > activeVariant.priceCop && (
                                     <span className="text-base text-[#57564F] line-through">{formatCop(activeVariant.compareAtPriceCop)}</span>
                                 )}
+                                <span className="ml-auto text-[11px] font-bold tracking-wider text-[#57564F] uppercase">
+                                    IVA ({store.ivaRate}%) incluido
+                                </span>
                             </div>
 
                             <p className="mt-5 text-sm leading-relaxed text-[#2E2E2A]">{product.description}</p>
 
-                            {/* Variant Picker */}
                             <div className="mt-6">
                                 <div className="flex items-center justify-between text-xs font-bold tracking-wider uppercase">
                                     <span>ELIGE SABOR / VARIANTE</span>
@@ -192,7 +144,6 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                 </div>
                             </div>
 
-                            {/* Quantity + CTA */}
                             <div className="mt-7 flex flex-wrap items-center gap-4">
                                 <div className="inline-flex items-center border-2 border-[#0D0D0C] bg-[#F4F2EA]">
                                     <button
@@ -233,15 +184,17 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                             <div className="mt-5 flex items-start gap-2.5 border border-[#0D0D0C]/20 bg-[#DFDDD3] p-3 text-xs text-[#43423C]">
                                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#0D0D0C]" />
                                 <span>
-                                    Venta regulada 18+. Recuerda iniciar sesión o crear tu cuenta para aplicar cupones y desbloquear regalos por
-                                    compra.
+                                    Venta regulada {store.minAge}+ (Ley 2354/2024). Al entregar se verifica cédula física original. Consulta{' '}
+                                    <Link href={route('legal.retract')} className="font-bold text-[#0D0D0C] underline">
+                                        derecho de retracto
+                                    </Link>
+                                    .
                                 </span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Related Products */}
                 {related.length > 0 && (
                     <div className="mt-16 border-t-2 border-[#0D0D0C] pt-12">
                         <h2 className="font-display mb-6 text-3xl uppercase">

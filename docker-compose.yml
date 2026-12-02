@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-vappers_tienda}
+      POSTGRES_USER: ${DB_USERNAME:-vaprz}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-vaprz_local}
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+    ports:
+      - "127.0.0.1:${DOCKER_PG_PORT:-5433}:5432"
+    volumes:
+      - pgdata_vappers:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-vaprz} -d ${DB_DATABASE:-vappers_tienda}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.vercel
+      target: runtime
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DOCKER_APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: ${APP_NAME:-VAPRZ}
+      APP_ENV: ${DOCKER_APP_ENV:-staging}
+      APP_KEY: ${APP_KEY}
+      APP_DEBUG: ${DOCKER_APP_DEBUG:-false}
+      APP_URL: http://127.0.0.1:${DOCKER_APP_PORT:-8080}
+      LOG_CHANNEL: stderr_json
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-vappers_tienda}
+      DB_USERNAME: ${DB_USERNAME:-vaprz}
+      DB_PASSWORD: ${DB_PASSWORD:-vaprz_local}
+      DB_SSLMODE: disable
+      DB_PGSQL_DISABLE_PREPARES: "true"
+      SESSION_DRIVER: cookie
+      CACHE_STORE: database
+      CACHE_LIMITER: apc
+      CACHE_STOREFRONT_L1: apc
+      DATA_CACHE_STORE: file
+      QUEUE_CONNECTION: database
+      QUEUE_WORKER_ENABLED: "false"
+      INERTIA_SSR_ENABLED: "true"
+      INERTIA_SSR_URL: http://127.0.0.1:13714
+      PAYMENTS_WEBHOOK_SECRET: ${PAYMENTS_WEBHOOK_SECRET:-local-docker-webhook-secret-24ch}
+      PAYMENTS_ALLOW_SANDBOX_CONFIRMATION: ${PAYMENTS_ALLOW_SANDBOX_CONFIRMATION:-true}
+      SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:-}
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.vercel
+      target: runtime
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["php", "/var/www/html/artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    environment:
+      APP_NAME: ${APP_NAME:-VAPRZ}
+      APP_ENV: ${DOCKER_APP_ENV:-staging}
+      APP_KEY: ${APP_KEY}
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr_json
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-vappers_tienda}
+      DB_USERNAME: ${DB_USERNAME:-vaprz}
+      DB_PASSWORD: ${DB_PASSWORD:-vaprz_local}
+      DB_SSLMODE: disable
+      DB_PGSQL_DISABLE_PREPARES: "true"
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN:-}
+
+volumes:
+  pgdata_vappers:

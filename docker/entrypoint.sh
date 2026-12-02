@@ -1,5 +1,5 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
 mkdir -p \
     /tmp/laravel-cache \
@@ -14,12 +14,14 @@ mkdir -p \
 # packages, services, routes, views, and DTO structures are pre-baked during image build.
 export APP_CONFIG_CACHE="/tmp/laravel-cache/config.php"
 
-export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
+export LOG_CHANNEL="${LOG_CHANNEL:-stderr_json}"
 export SESSION_DRIVER="${SESSION_DRIVER:-cookie}"
 export CACHE_STORE="${CACHE_STORE:-database}"
 export CACHE_LIMITER="${CACHE_LIMITER:-apc}"
 export CACHE_STOREFRONT_L1="${CACHE_STOREFRONT_L1:-apc}"
 export DATA_CACHE_STORE="${DATA_CACHE_STORE:-file}"
+export INERTIA_SSR_ENABLED="${INERTIA_SSR_ENABLED:-true}"
+export QUEUE_WORKER_ENABLED="${QUEUE_WORKER_ENABLED:-false}"
 
 php /var/www/html/artisan config:cache --no-interaction
 chown www-data:www-data /tmp/laravel-* /tmp/nginx_*
@@ -27,6 +29,20 @@ rm -f /tmp/php-fpm.sock
 
 PORT_VALUE="${PORT:-80}"
 sed "s/__PORT__/${PORT_VALUE}/g" /etc/nginx/nginx.conf.template > /tmp/nginx.conf
+nginx -t -c /tmp/nginx.conf
+
+SSR_PID=""
+WORKER_PID=""
+
+if [ "${INERTIA_SSR_ENABLED}" = "true" ] && [ -f /var/www/html/bootstrap/ssr/ssr.js ] && command -v node >/dev/null 2>&1; then
+    node /var/www/html/bootstrap/ssr/ssr.js &
+    SSR_PID=$!
+fi
+
+if [ "${QUEUE_WORKER_ENABLED}" = "true" ]; then
+    php /var/www/html/artisan queue:work --sleep=3 --tries=3 --max-time=3600 &
+    WORKER_PID=$!
+fi
 
 php-fpm -F &
 FPM_PID=$!
@@ -43,15 +59,22 @@ NGINX_PID=$!
 STOPPING=0
 
 cleanup() {
+    local code="${1:-0}"
     STOPPING=1
-    kill -TERM "$NGINX_PID" 2>/dev/null || true
-    kill -TERM "$FPM_PID" 2>/dev/null || true
-    wait "$NGINX_PID" 2>/dev/null || true
-    wait "$FPM_PID" 2>/dev/null || true
-    exit 0
+    for pid in "${NGINX_PID:-}" "${FPM_PID:-}" "${SSR_PID:-}" "${WORKER_PID:-}"; do
+        if [ -n "$pid" ]; then
+            kill -TERM "$pid" 2>/dev/null || true
+        fi
+    done
+    for pid in "${NGINX_PID:-}" "${FPM_PID:-}" "${SSR_PID:-}" "${WORKER_PID:-}"; do
+        if [ -n "$pid" ]; then
+            wait "$pid" 2>/dev/null || true
+        fi
+    done
+    exit "$code"
 }
 
-trap cleanup INT TERM
+trap 'cleanup 0' INT TERM
 
 while kill -0 "$FPM_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
     sleep 1
@@ -61,4 +84,4 @@ if [ "$STOPPING" -eq 1 ]; then
     exit 0
 fi
 
-cleanup
+cleanup 1

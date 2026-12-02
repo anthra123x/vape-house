@@ -2,7 +2,7 @@
 
 Sistema de comercio electrónico modular construido como monolito estructurado por dominios en **Laravel 12 (PHP 8.5)** y frontend **Inertia.js v2 + React 19 + TypeScript + Tailwind CSS v4**, diseñado para comercialización de vaporizadores desechables, sistemas pod, sales de nicotina y accesorios en **Pesos Colombianos (COP)**.
 
-Incluye cumplimiento regulatorio 18+, cuentas de cliente con club de puntos (`loyalty_points`), cupones de descuento, regalos automáticos por monto de compra, tarifas de envío configurables por transportadora/zona y panel administrativo operativo.
+Incluye cumplimiento regulatorio 18+ (verificación de fecha de nacimiento con cookie `httpOnly`, documento de identidad en checkout y páginas legales `/terminos`, `/privacidad`, `/retracto`), desglose de IVA (`19%`), observabilidad estructurada (`stderr_json` + Sentry + `pg_stat_statements`), cuentas de cliente con club de puntos (`loyalty_points`), cupones de descuento, regalos automáticos configurables, tarifas de envío por transportadora/zona y panel administrativo operativo.
 
 ---
 
@@ -91,13 +91,18 @@ Sincronizado con [`.env.example`](.env.example):
 
 | Variable | Tipo | Obligatoria | Descripción | Valor de ejemplo seguro |
 | :--- | :--- | :--- | :--- | :--- |
-| `APP_NAME` | string | Sí | Nombre visible de la tienda | `"VAPRZ Bogotá"` |
+| `APP_NAME` | string | Sí | Nombre visible de la tienda | `"VAPRZ"` |
 | `APP_ENV` | string | Sí | Entorno de ejecución | `local` |
 | `APP_KEY` | string | Sí | Clave de cifrado Laravel (`key:generate`) | `base64:...` |
 | `APP_DEBUG` | boolean | Sí | Modo depuración (desactivar en producción) | `true` |
 | `APP_TIMEZONE` | string | Sí | Zona horaria del sistema | `America/Bogota` |
 | `APP_URL` | url | Sí | URL base de la aplicación | `http://127.0.0.1:8000` |
+| `APP_SLOW_REQUEST_MS` | integer | No | Umbral en ms para registrar respuestas HTTP lentas | `1000` |
+| `TRUSTED_PROXIES` | string | Sí (prod) | Subredes/IPs confiables para cabeceras proxy (`Request::setTrustedProxies`) | `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` |
 | `APP_LOCALE` | string | No | Idioma principal | `es` |
+| `SENTRY_LARAVEL_DSN` | string | No | DSN de Sentry para errores y trazas en runtime | `""` |
+| `SENTRY_TRACES_SAMPLE_RATE` | float | No | Tasa de muestreo de rendimiento Sentry (`0.0`–`1.0`) | `0.2` |
+| `SENTRY_SEND_DEFAULT_PII` | boolean | No | Desactivar envío automático de PII hacia Sentry | `false` |
 | `DB_CONNECTION` | string | Sí | Motor de base de datos | `pgsql` |
 | `DB_HOST` | string | Sí | Host de PostgreSQL | `127.0.0.1` |
 | `DB_PORT` | integer | Sí | Puerto de PostgreSQL | `5432` |
@@ -106,21 +111,37 @@ Sincronizado con [`.env.example`](.env.example):
 | `DB_PASSWORD` | string | Sí | Contraseña de PostgreSQL | `""` |
 | `DB_SSLMODE` | string | No | Modo TLS (`prefer` o `require`) | `prefer` |
 | `DB_PGSQL_DISABLE_PREPARES` | boolean | No | Desactiva prepared statements nombrados en `pdo_pgsql` (compatible con PgBouncer `-pooler`) | `true` |
-| `SESSION_DRIVER` | string | Sí | Almacenamiento de sesiones | `database` |
+| `DB_SLOW_QUERY_MS` | integer | No | Umbral en ms para alertar consultas SQL lentas | `250` |
+| `SESSION_DRIVER` | string | Sí | Almacenamiento de sesiones (`database` local, `cookie` recomendado en serverless) | `database` |
 | `QUEUE_CONNECTION` | string | Sí | Motor de colas | `database` |
+| `QUEUE_WORKER_ENABLED` | boolean | No | Arranca `queue:work` dentro del contenedor si no hay worker externo | `false` |
+| `QUEUE_DRAIN_TOKEN` | string | Sí (serverless) | Bearer token para drenar la cola vía `POST /internal/queue/drain` | `""` |
 | `CACHE_STORE` | string | Sí | Driver L2 de caché (`file` en local, `database` o `redis` en producción) | `file` |
 | `CACHE_PREFIX` | string | No | Prefijo de llaves en caché | `vaprz_` |
 | `CACHE_LIMITER` | string | No | Store dedicado para `RateLimiter` (`apc` en contenedor Vercel) | `""` |
 | `CACHE_STOREFRONT_L1` | string | No | Caché L1 en memoria compartida por contenedor (`apc` en contenedor Vercel) | `""` |
 | `DATA_CACHE_STORE` | string | No | Store de estructuras `spatie/laravel-data` precompiladas (`file` en runtime) | `file` |
+| `INERTIA_SSR_ENABLED` | boolean | No | Activa renderizado en servidor (`bootstrap/ssr/ssr.js`) | `true` |
+| `INERTIA_SSR_URL` | url | No | URL local del proceso Node Inertia SSR | `http://127.0.0.1:13714` |
+| `PAYMENTS_DRIVER` | string | Sí | Driver de pagos (`sandbox` por defecto; requiere secreto >= 24 chars en producción) | `sandbox` |
 | `PAYMENTS_WEBHOOK_SECRET` | string | Sí (prod) | Secreto HMAC-SHA256 obligatorio en producción para `webhooks/pagos` | `""` |
-| `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION` | boolean | No | Habilita confirmación manual sandbox fuera de producción | `false` |
+| `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION` | boolean | No | Habilita confirmación manual sandbox fuera de producción (bloqueado en `production`) | `false` |
 | `STORE_BRAND_NAME` | string | Sí | Marca en cabecera/pie de página | `"VAPRZ"` |
-| `STORE_BRAND_TAGLINE` | string | No | Subtítulo manuscrito de marca | `"bogota · street vape house"` |
+| `STORE_BRAND_TAGLINE` | string | No | Subtítulo manuscrito de marca | `"bogotá · vape store"` |
 | `STORE_CURRENCY` | string | Sí | Moneda de operación | `COP` |
 | `STORE_MIN_AGE` | integer | Sí | Edad mínima legal de compra | `18` |
+| `STORE_PROMOTIONS_ENABLED` | boolean | No | Habilita o desactiva cupones, regalos automáticos y puntos de lealtad | `true` |
+| `STORE_LEGAL_NAME` | string | Sí | Razón social mostrada en pie de página y documentos legales | `"VAPRZ Colombia S.A.S. (En formalización)"` |
+| `STORE_NIT` | string | Sí | NIT mostrado en avisos legales y recibos | `"En trámite / Pendiente de publicación"` |
+| `STORE_LEGAL_ADDRESS` | string | Sí | Domicilio comercial de la tienda | `"Bogotá D.C., Chapinero · Colombia"` |
+| `STORE_LEGAL_EMAIL` | string | Sí | Correo de contacto legal y PQR | `"hola@vaprz.co"` |
+| `STORE_IVA_RATE` | integer | Sí | Tarifa porcentual de IVA incluida/calculada en productos | `19` |
 | `STORE_LOYALTY_COP_PER_POINT` | integer | Sí | Monto en COP requerido para ganar 1 punto | `1000` |
 | `STORE_LOYALTY_POINT_VALUE_COP` | integer | Sí | Equivalencia en COP al redimir 1 punto | `50` |
+| `STORE_WHATSAPP_NUMBER` | string | No | Número WhatsApp internacional (si se omite, el botón flota oculto sin fallar) | `""` |
+| `STORE_WHATSAPP_DISPLAY` | string | No | Texto visible del número de WhatsApp | `""` |
+| `STORE_WHATSAPP_MESSAGE` | string | No | Mensaje inicial prellenado para WhatsApp | `"Hola VAPRZ, quiero asesoría sobre vapers, sabores y envíos."` |
+| `VITE_PORT` | integer | No | Puerto local del servidor de desarrollo Vite (evita colisión con `5173`) | `5174` |
 | `VITE_APP_NAME` | string | Sí | Nombre expuesto al bundle Vite | `"${APP_NAME}"` |
 
 ---
@@ -170,21 +191,25 @@ Para servir renderizado en servidor (SSR) en producción, ejecutar simultáneame
 | Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/up` | Público | Healthcheck HTTP nativo de Laravel |
-| `GET` | `/healthz` | Público | Healthcheck de dependencias (PostgreSQL + caché) sin sesión |
+| `GET` | `/healthz` | Público | Healthcheck JSON (PostgreSQL, caché, estado de cola `queue_pending` y `sentry`) sin sesión |
 | `GET` | `/` | Público | Portada editorial con drops destacados, categorías y beneficios |
 | `GET` | `/catalogo` | Público | Catálogo filtrable (`search`, `category`, `brand`, `nicotine`, `sort`) |
 | `GET` | `/productos/{slug}` | Público | Detalle de producto, ficha técnica y selector de sabor/nicotina |
-| `POST` | `/verificacion-edad` | Público | Persiste cookie de confirmación 18+ (`vaprz_age_18`) |
+| `GET` | `/terminos` | Público | Términos y condiciones de uso y verificación 18+ |
+| `GET` | `/privacidad` | Público | Política de tratamiento de datos personales |
+| `GET` | `/retracto` | Público | Derecho de retracto, reversiones y garantías |
+| `POST` | `/verificacion-edad` | Público | Valida fecha de nacimiento (>= 18) y emite cookie cifrada `httpOnly` (`vaprz_age_18`) |
 | `POST` | `/carrito/agregar` | Público | Agrega variante (`variant_id`, `quantity`) validando stock disponible |
 | `PATCH` | `/carrito/items/{cartItem}` | Público | Actualiza cantidad en carrito |
 | `DELETE` | `/carrito/items/{cartItem}` | Público | Elimina ítem del carrito |
 | `POST` | `/carrito/cupon` | Público/Cuenta | Valida y aplica cupón al carrito activo |
 | `GET` | `/dashboard` | Autenticado | Cuenta Club VAPRZ: puntos, cupones, regalos, pedidos y direcciones |
-| `GET` | `/checkout` | Autenticado | Resumen de compra, cotización de transportadoras y redención de puntos |
+| `GET` | `/checkout` | Autenticado | Resumen de compra con IVA `19%`, cédula/documento, transportadoras y puntos |
 | `POST` | `/checkout` | Autenticado | Ejecuta `PlaceOrderAction` atómico e idempotente (`idempotency_key`) |
-| `GET` | `/checkout/ordenes/{order}` | Autenticado | Recibo de orden y simulación de pago sandbox |
+| `GET` | `/checkout/ordenes/{order}` | Autenticado | Recibo de orden, constancia 18+ para mensajero y simulación sandbox (si aplica) |
 | `GET` | `/admin` | Admin | Panel operativo: órdenes, tarifas de envío, cupones, regalos e inventario |
 | `POST` | `/webhooks/pagos` | Firma HMAC | Receptor stateless validado con cabecera `X-Payment-Signature` (`HMAC-SHA256`) |
+| `POST` | `/internal/queue/drain` | Bearer Token | Drena la cola vía `queue:work --stop-when-empty` autorizado por `QUEUE_DRAIN_TOKEN` |
 
 ---
 
@@ -200,17 +225,18 @@ Para servir renderizado en servidor (SSR) en producción, ejecutar simultáneame
 | `npx tsc --noEmit` | Validación estricta de tipos TypeScript |
 | `./vendor/bin/pint --test` | Verifica estilo PSR-12 / Laravel Pint en PHP |
 | `php artisan typescript:transform` | Regenera `resources/js/types/generated.d.ts` desde `app/Domains/` |
-| `php artisan test` | Ejecuta la suite completa PHPUnit (`Unit` y `Feature`) contra `neondb_test` |
+| `php artisan app:observability-status` | Verifica extensión `pg_stat_statements`, estado de Sentry, caché y colas |
+| `./vendor/bin/phpunit --testdox` | Ejecuta la suite completa PHPUnit (`Unit` y `Feature`) sobre PostgreSQL 18 |
 
 ---
 
 ## Despliegue y contenedores
 
-El repositorio incluye [`vercel.json`](vercel.json), [`Dockerfile.vercel`](Dockerfile.vercel), `.vercelignore` y [`.dockerignore`](.dockerignore) con arquitectura explícita de despliegue para **Vercel Functions (Container Image)** (`php-fpm 8.4` con `opcache + jit + apcu + pdo_pgsql`, `nginx` y assets Vite precompilados) en `iad1`, junto a **Neon PostgreSQL (`aws-us-east-1`)**:
-1. **Separación Build vs Runtime**: Durante el build OCI se optimiza Composer, se compilan assets Vite y se pregeneran `route:cache`, `view:cache` y `data:cache-structures`. Al arrancar el contenedor únicamente se genera `/tmp/laravel-cache/config.php` (`config:cache`) con las variables de entorno en vivo.
-2. **Caché multinivel y latencia**: `StorefrontCache` usa `L0` (memoria por petición) → `L1` (`apcu` compartido en los workers FPM del contenedor) → `L2` (`database` en Neon para sincronizar el entero `storefront:catalog_epoch`), y `RateLimiter` se ejecuta sobre `apc` (`CACHE_LIMITER=apc`). Configurar `SESSION_DRIVER=cookie` (cifrada con `APP_KEY`) en Vercel elimina lecturas/escrituras de `sessions` en Postgres por cada navegación.
-3. **Migraciones y variables**: Ejecutar `php artisan migrate --force` contra el endpoint directo de Neon (no `-pooler`) antes de promover tráfico, y mantener `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql`, `DB_PGSQL_DISABLE_PREPARES=true`, `DB_SSLMODE=require`, `LOG_CHANNEL=stderr`, `PAYMENTS_WEBHOOK_SECRET` y `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION=false`.
-4. **Despliegues VPS/Docker tradicionales**: Ejecutar un worker dedicado (`php artisan queue:work --tries=3`) y opcionalmente SSR Node (`php artisan inertia:start-ssr`).
+El repositorio incluye [`vercel.json`](vercel.json), [`Dockerfile.vercel`](Dockerfile.vercel), [`docker-compose.yml`](docker-compose.yml), [`.env.staging.example`](.env.staging.example), `.vercelignore` y [`.dockerignore`](.dockerignore) con paridad local/producción (**PHP 8.4-fpm-bookworm** + `opcache + jit + apcu + pdo_pgsql`, `nginx`, **Node 22** SSR y **PostgreSQL 18** con `shared_preload_libraries=pg_stat_statements`):
+1. **Separación Build vs Runtime**: Durante el build OCI se optimiza Composer, se compilan assets de cliente (`public/build/`) y SSR (`bootstrap/ssr/ssr.js` vía `npm run build:ssr`) y se pregeneran `route:cache`, `view:cache` y `data:cache-structures`. Al arrancar [`docker/entrypoint.sh`](docker/entrypoint.sh) se genera `/tmp/laravel-cache/config.php` (`config:cache`), se inicia `php artisan inertia:start-ssr` (si `INERTIA_SSR_ENABLED=true`) y opcionalmente el worker (`QUEUE_WORKER_ENABLED=true`).
+2. **Caché multinivel y prevención de stampede**: `StorefrontCache` usa `L0` (memoria por petición) → `L1` (`apcu`) → `L2` (`database` o `redis`) con `Cache::lock(...)` distribuido para evitar reconstrucciones concurrentes ante expiración de caché; `RateLimiter` se ejecuta sobre `apc` (`CACHE_LIMITER=apc`).
+3. **Observabilidad y seguridad operativa**: `RequestContextMiddleware` propaga `X-Request-Id`, `stderr_json` emite logs estructurados en JSON para contenedores, `Sentry\Laravel` captura excepciones y consultas/peticiones lentas (`DB_SLOW_QUERY_MS`, `APP_SLOW_REQUEST_MS`), y `TrustProxies` restringe IPs confiables mediante `TRUSTED_PROXIES`.
+4. **Migraciones y staging**: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) valida PHP 8.4 + PostgreSQL 18 + `apcu` + `typescript:transform` + `build:ssr`, mientras [`.github/workflows/staging.yml`](.github/workflows/staging.yml) contempla migración y smoke checks antes de promover tráfico. En producción real, ejecutar `php artisan migrate --force` contra endpoint directo sin pooler y mantener `APP_ENV=production`, `APP_DEBUG=false`, `DB_SSLMODE=require`, `PAYMENTS_WEBHOOK_SECRET` (>= 24 caracteres) y `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION=false`.
 
 ---
 

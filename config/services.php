@@ -36,11 +36,14 @@ return [
     ],
 
     'payments' => [
+        'driver' => env('PAYMENTS_DRIVER', 'sandbox'),
         'webhook_secret' => env('PAYMENTS_WEBHOOK_SECRET'),
-        'allow_sandbox_confirmation' => (bool) env(
-            'PAYMENTS_ALLOW_SANDBOX_CONFIRMATION',
-            env('APP_ENV', 'production') !== 'production'
-        ),
+        'allow_sandbox_confirmation' => env('APP_ENV', 'production') !== 'production'
+            && filter_var(
+                env('PAYMENTS_ALLOW_SANDBOX_CONFIRMATION', env('APP_ENV', 'production') !== 'production'),
+                FILTER_VALIDATE_BOOLEAN
+            ),
+        'cron_secret' => env('QUEUE_DRAIN_TOKEN'),
     ],
 
     'google' => [

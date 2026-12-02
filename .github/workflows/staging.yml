@@ -1,0 +1,60 @@
+name: staging-verify
+
+on:
+  push:
+    branches:
+      - develop
+      - staging
+  workflow_dispatch:
+
+jobs:
+  migrate-and-smoke:
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer Dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare Staging Environment
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DIRECT_DATABASE_URL }}
+        run: |
+          if [ -n "${DATABASE_URL:-}" ]; then
+            cp .env.staging.example .env
+          fi
+
+      - name: Dry-Run and Execute Migrations Against Staging Branch
+        env:
+          APP_KEY: ${{ secrets.STAGING_APP_KEY }}
+          DATABASE_URL: ${{ secrets.STAGING_DIRECT_DATABASE_URL }}
+          DB_SSLMODE: require
+        run: |
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "STAGING_DIRECT_DATABASE_URL not configured; skipping staging migrations."
+            exit 0
+          fi
+          php artisan migrate:status --no-interaction
+          php artisan migrate --pretend --force --no-interaction
+          php artisan migrate --force --no-interaction
+
+      - name: Smoke Test Staging Health Endpoint
+        env:
+          STAGING_APP_URL: ${{ vars.STAGING_APP_URL }}
+        run: |
+          if [ -z "${STAGING_APP_URL:-}" ]; then
+            echo "STAGING_APP_URL not configured; skipping staging health check."
+            exit 0
+          fi
+          curl -fsS "${STAGING_APP_URL}/healthz"

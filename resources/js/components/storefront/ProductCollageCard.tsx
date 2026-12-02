@@ -61,6 +61,7 @@ export function ProductCollageCard({ product, onAdded, tilt = 'none' }: ProductC
                     <img
                         src={product.imagePath}
                         alt={product.name}
+                        loading="lazy"
                         decoding="async"
                         className="aspect-[16/11] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-105 group-hover:grayscale-0"
                     />

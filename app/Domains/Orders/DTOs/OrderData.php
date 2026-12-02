@@ -31,6 +31,8 @@ class OrderData extends Data
         public int $subtotalCop,
         public int $discountCop,
         public int $shippingCop,
+        public int $taxRatePercent,
+        public int $taxCop,
         public int $pointsRedeemed,
         public int $pointsDiscountCop,
         public int $pointsEarned,
@@ -40,6 +42,8 @@ class OrderData extends Data
         public string $shippingZone,
         public array $shippingAddressSnapshot,
         public ?string $trackingCode,
+        public ?string $documentType,
+        public ?string $documentId,
         public ?string $notes,
         public string $createdAt,
         public ?string $paidAt,
@@ -64,6 +68,8 @@ class OrderData extends Data
             subtotalCop: $order->subtotal_cop,
             discountCop: $order->discount_cop,
             shippingCop: $order->shipping_cop,
+            taxRatePercent: $order->tax_rate_percent ?? 19,
+            taxCop: $order->tax_cop ?? 0,
             pointsRedeemed: $order->points_redeemed,
             pointsDiscountCop: $order->points_discount_cop,
             pointsEarned: $order->points_earned,
@@ -73,6 +79,8 @@ class OrderData extends Data
             shippingZone: $order->shipping_zone,
             shippingAddressSnapshot: $order->shipping_address_snapshot,
             trackingCode: $order->tracking_code,
+            documentType: $order->document_type,
+            documentId: $order->document_id,
             notes: $order->notes,
             createdAt: $order->created_at->toIso8601String(),
             paidAt: $order->paid_at?->toIso8601String(),
@@ -83,4 +91,3 @@ class OrderData extends Data
         );
     }
 }
-

@@ -1,9 +1,8 @@
 /* prettier-ignore */
-import {
-createInertiaApp
-} from '@inertiajs/react';
+import { createInertiaApp } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import ReactDOMServer from 'react-dom/server';
+import { route as ziggyRoute } from 'ziggy-js';
 
 createServer((page) =>
     createInertiaApp({
@@ -15,7 +14,17 @@ createServer((page) =>
             });
             return pages[`./pages/${name}.tsx`];
         },
-        // prettier-ignore
-        setup: ({ App, props }) => <App {...props} />,
+        setup: ({ App, props }) => {
+            const ziggyConfig = props.initialPage?.props?.ziggy;
+            if (ziggyConfig) {
+                globalThis.route = (name, params, absolute) =>
+                    ziggyRoute(name, params, absolute, {
+                        ...ziggyConfig,
+                        location: new URL(ziggyConfig.location),
+                    });
+            }
+
+            return <App {...props} />;
+        },
     }),
 );

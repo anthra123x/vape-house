@@ -39,7 +39,9 @@ class StorefrontAndCartTest extends TestCase
     {
         $variant = ProductVariant::query()->where('sku', 'EB10K-MNG-50')->firstOrFail();
 
-        $this->post('/verificacion-edad')
+        $this->post('/verificacion-edad', [
+            'birth_date' => '1995-05-15',
+        ])
             ->assertRedirect()
             ->assertCookie('vaprz_age_18', '1');
 

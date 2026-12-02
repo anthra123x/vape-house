@@ -22,6 +22,8 @@ class PlaceOrderRequest extends FormRequest
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'recipient_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:32'],
+            'document_type' => ['required', 'string', 'in:CC,CE,PPT,PAS'],
+            'document_id' => ['required', 'string', 'min:5', 'max:20', 'regex:/^[A-Za-z0-9\-]+$/'],
             'department' => ['required', 'string', 'max:80'],
             'city' => ['required', 'string', 'max:80'],
             'address_line' => ['required', 'string', 'max:200'],
@@ -32,13 +34,17 @@ class PlaceOrderRequest extends FormRequest
             'save_address' => ['nullable', 'boolean'],
             'address_label' => ['nullable', 'string', 'max:64'],
             'confirm_age' => ['accepted'],
+            'accept_legal' => ['accepted'],
         ];
     }
 
     public function messages(): array
     {
         return [
+            'document_id.required' => 'Ingresa tu número de cédula o documento para verificación de entrega 18+.',
+            'document_id.regex' => 'El número de documento solo puede contener letras, números y guiones.',
             'confirm_age.accepted' => 'Debes confirmar que eres mayor de 18 años para realizar la compra.',
+            'accept_legal.accepted' => 'Debes aceptar los Términos y Condiciones y la Política de Tratamiento de Datos.',
         ];
     }
 
@@ -61,6 +67,8 @@ class PlaceOrderRequest extends FormRequest
             pointsToRedeem: (int) ($validated['points_to_redeem'] ?? 0),
             saveAddress: (bool) ($validated['save_address'] ?? true),
             addressLabel: $validated['address_label'] ?? 'Principal',
+            documentType: strtoupper($validated['document_type']),
+            documentId: strtoupper(trim($validated['document_id'])),
         );
     }
 }
