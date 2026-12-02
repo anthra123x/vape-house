@@ -11,6 +11,8 @@ class StorefrontCache
 {
     private const EPOCH_KEY = 'storefront:catalog_epoch';
 
+    private const SCHEMA_VERSION = 's2';
+
     private const EPOCH_TTL_SECONDS = 86400;
 
     private static ?int $requestEpoch = null;
@@ -146,7 +148,7 @@ class StorefrontCache
 
     private static function versionedKey(string $key): string
     {
-        return 'storefront:v'.self::epoch().":{$key}";
+        return 'storefront:'.self::SCHEMA_VERSION.':v'.self::epoch().":{$key}";
     }
 
     private static function l1Store(): ?Repository

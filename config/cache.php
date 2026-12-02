@@ -17,9 +17,9 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
-    'limiter' => env('CACHE_LIMITER'),
+    'limiter' => env('CACHE_LIMITER') ?: null,
 
-    'storefront_l1' => env('CACHE_STOREFRONT_L1'),
+    'storefront_l1' => env('CACHE_STOREFRONT_L1') ?: null,
 
     /*
     |--------------------------------------------------------------------------
