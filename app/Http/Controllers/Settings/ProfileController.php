@@ -33,6 +33,8 @@ class ProfileController extends Controller
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
+            $request->user()->google_id = null;
+            $request->user()->avatar_url = null;
         }
 
         $request->user()->save();
@@ -45,9 +47,15 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validate([
-            'password' => ['required', 'current_password'],
-        ]);
+        if ($request->user()->password !== null) {
+            $request->validate([
+                'password' => ['required', 'current_password'],
+            ]);
+        } else {
+            $request->validate([
+                'confirm_phrase' => ['required', 'in:ELIMINAR'],
+            ]);
+        }
 
         $user = $request->user();
 

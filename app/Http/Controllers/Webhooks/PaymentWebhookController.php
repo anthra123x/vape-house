@@ -31,10 +31,16 @@ class PaymentWebhookController extends Controller
             return response()->json(['acknowledged' => true]);
         }
 
-        if (! $orderService->confirmPaymentByOrderNumber($validated['order_number'])) {
-            return response()->json(['message' => 'Orden no encontrada.'], 404);
-        }
+        $outcome = $orderService->confirmPaymentFromWebhook(
+            $validated['order_number'],
+            hash('sha256', $rawBody),
+            $validated['status']
+        );
 
-        return response()->json(['acknowledged' => true]);
+        return match ($outcome) {
+            'not_found' => response()->json(['message' => 'Orden no encontrada.'], 404),
+            'duplicate' => response()->json(['acknowledged' => true, 'duplicate' => true]),
+            default => response()->json(['acknowledged' => true]),
+        };
     }
 }

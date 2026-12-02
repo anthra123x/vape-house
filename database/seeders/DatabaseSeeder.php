@@ -132,7 +132,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => 620,
                 'capacity_ml' => 18.0,
                 'coil_resistance' => '1.0 Ω QUAQ Mesh',
-                'image_path' => '/images/products/vape-disposable.jpg',
+                'image_path' => '/images/products/vape-disposable.webp',
                 'badge_text' => 'TOP DROP',
                 'is_featured' => true,
                 'variants' => [
@@ -153,7 +153,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => 1000,
                 'capacity_ml' => 2.0,
                 'coil_resistance' => '0.6 Ω / 0.8 Ω',
-                'image_path' => '/images/products/vape-pod.jpg',
+                'image_path' => '/images/products/vape-pod.webp',
                 'badge_text' => 'PRO KIT',
                 'is_featured' => true,
                 'variants' => [
@@ -173,7 +173,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => null,
                 'capacity_ml' => 30.0,
                 'coil_resistance' => 'Apto Pods 0.8–1.2 Ω',
-                'image_path' => '/images/products/vape-eliquid.jpg',
+                'image_path' => '/images/products/vape-eliquid.webp',
                 'badge_text' => '30ML SALT',
                 'is_featured' => true,
                 'variants' => [
@@ -194,7 +194,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => 600,
                 'capacity_ml' => 16.0,
                 'coil_resistance' => 'Dual Mesh',
-                'image_path' => '/images/products/vape-disposable.jpg',
+                'image_path' => '/images/products/vape-disposable.webp',
                 'badge_text' => '15K PUFFS',
                 'is_featured' => true,
                 'variants' => [
@@ -214,7 +214,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => 1000,
                 'capacity_ml' => 3.0,
                 'coil_resistance' => '0.4 Ω COREX 2.0',
-                'image_path' => '/images/products/vape-pod.jpg',
+                'image_path' => '/images/products/vape-pod.webp',
                 'badge_text' => 'BEST SELLER',
                 'is_featured' => true,
                 'variants' => [
@@ -234,7 +234,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => null,
                 'capacity_ml' => 2.0,
                 'coil_resistance' => '0.6 Ω / 0.8 Ω',
-                'image_path' => '/images/products/vape-accessories.jpg',
+                'image_path' => '/images/products/vape-accessories.webp',
                 'badge_text' => 'PACK X3',
                 'is_featured' => true,
                 'variants' => [
@@ -254,7 +254,7 @@ class DatabaseSeeder extends Seeder
                 'battery_mah' => 550,
                 'capacity_ml' => 6.0,
                 'coil_resistance' => '1.2 Ω Mesh',
-                'image_path' => '/images/products/vape-disposable.jpg',
+                'image_path' => '/images/products/vape-disposable.webp',
                 'badge_text' => 'COMPACTO',
                 'is_featured' => false,
                 'variants' => [
@@ -328,6 +328,7 @@ class DatabaseSeeder extends Seeder
                 'min_order_cop' => 80000,
                 'max_discount_cop' => 35000,
                 'max_uses' => 500,
+                'max_uses_per_user' => 1,
                 'requires_account' => true,
                 'is_active' => true,
             ]
@@ -343,6 +344,7 @@ class DatabaseSeeder extends Seeder
                 'min_order_cop' => 130000,
                 'max_discount_cop' => null,
                 'max_uses' => 250,
+                'max_uses_per_user' => 1,
                 'requires_account' => true,
                 'is_active' => true,
             ]
@@ -358,6 +360,7 @@ class DatabaseSeeder extends Seeder
                 'min_order_cop' => 95000,
                 'max_discount_cop' => null,
                 'max_uses' => null,
+                'max_uses_per_user' => null,
                 'requires_account' => true,
                 'is_active' => true,
             ]

@@ -14,6 +14,7 @@ use App\Domains\Orders\DTOs\PlaceOrderInputData;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Promotions\Models\Coupon;
+use App\Domains\Promotions\Models\CouponRedemption;
 use App\Domains\Promotions\Models\LoyaltyTransaction;
 use App\Domains\Promotions\Services\PromotionEngineService;
 use App\Domains\Shared\Enums\OrderStatus;
@@ -41,12 +42,11 @@ class PlaceOrderAction
     {
         $existing = Order::query()
             ->with('items', 'user')
+            ->where('user_id', $user->id)
             ->where('idempotency_key', $input->idempotencyKey)
             ->first();
 
         if ($existing) {
-            abort_unless($existing->user_id === $user->id, 403);
-
             return OrderData::fromModel($existing);
         }
 
@@ -68,12 +68,11 @@ class PlaceOrderAction
 
             // Re-check idempotency inside the user row lock to absorb simultaneous duplicate submissions.
             $existingInsideLock = Order::query()
+                ->where('user_id', $lockedUser->id)
                 ->where('idempotency_key', $input->idempotencyKey)
                 ->first();
 
             if ($existingInsideLock) {
-                abort_unless($existingInsideLock->user_id === $lockedUser->id, 403);
-
                 return $existingInsideLock;
             }
 
@@ -150,7 +149,7 @@ class PlaceOrderAction
             }
 
             $orderBeforePoints = $afterDiscount + $shippingQuote->effectiveCostCop;
-            $maxRedeemable = $this->promotionEngine->calculateMaxRedeemablePoints($lockedUser, $orderBeforePoints);
+            $maxRedeemable = $this->promotionEngine->calculateMaxRedeemablePoints($lockedUser, $afterDiscount);
             $pointsRedeemed = min(max(0, $input->pointsToRedeem), $maxRedeemable);
             $pointValueCop = max(1, (int) config('store.loyalty.point_value_cop', 50));
             $pointsDiscountCop = $pointsRedeemed * $pointValueCop;
@@ -216,6 +215,13 @@ class PlaceOrderAction
 
             if ($lockedCoupon && $couponCode !== null) {
                 $lockedCoupon->increment('uses_count');
+
+                CouponRedemption::create([
+                    'coupon_id' => $lockedCoupon->id,
+                    'user_id' => $lockedUser->id,
+                    'order_id' => $order->id,
+                    'discount_cop' => $discountCop,
+                ]);
             }
 
             if ($pointsRedeemed > 0) {
@@ -234,6 +240,8 @@ class PlaceOrderAction
 
             return $order;
         });
+
+        CartService::flushMemory();
 
         if ($input->saveAddress) {
             $alreadyExists = $user->addresses()

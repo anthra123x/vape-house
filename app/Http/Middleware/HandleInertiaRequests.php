@@ -56,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                     'lifetime_spent_cop' => $user->lifetime_spent_cop ?? 0,
                     'age_verified_at' => $user->age_verified_at?->toIso8601String(),
                     'email_verified_at' => $user->email_verified_at?->toIso8601String(),
+                    'has_password' => $user->password !== null,
                 ] : null,
             ],
             'cart' => fn () => $this->cartService->getCartData($request),

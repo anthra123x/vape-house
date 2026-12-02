@@ -1,4 +1,5 @@
-import { useForm } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
 // Components...
@@ -12,8 +13,21 @@ import HeadingSmall from '@/components/heading-small';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 export default function DeleteUser() {
+    const { auth } = usePage<SharedData>().props;
+    const hasPassword = auth.user?.has_password !== false;
     const passwordInput = useRef<HTMLInputElement>(null);
-    const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
+    const {
+        data,
+        setData,
+        delete: destroy,
+        processing,
+        reset,
+        errors,
+        clearErrors,
+    } = useForm({
+        password: '',
+        confirm_phrase: '',
+    });
 
     const deleteUser: FormEventHandler = (e) => {
         e.preventDefault();
@@ -47,28 +61,49 @@ export default function DeleteUser() {
                     <DialogContent>
                         <DialogTitle>Are you sure you want to delete your account?</DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password
-                            to confirm you would like to permanently delete your account.
+                            {hasPassword
+                                ? 'Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.'
+                                : 'Una vez eliminada tu cuenta, todos sus datos serán borrados permanentemente. Escribe ELIMINAR para confirmar.'}
                         </DialogDescription>
                         <form className="space-y-6" onSubmit={deleteUser}>
-                            <div className="grid gap-2">
-                                <Label htmlFor="password" className="sr-only">
-                                    Password
-                                </Label>
+                            {hasPassword ? (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="password" className="sr-only">
+                                        Password
+                                    </Label>
 
-                                <Input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    ref={passwordInput}
-                                    value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
-                                    placeholder="Password"
-                                    autoComplete="current-password"
-                                />
+                                    <Input
+                                        id="password"
+                                        type="password"
+                                        name="password"
+                                        ref={passwordInput}
+                                        value={data.password}
+                                        onChange={(e) => setData('password', e.target.value)}
+                                        placeholder="Password"
+                                        autoComplete="current-password"
+                                    />
 
-                                <InputError message={errors.password} />
-                            </div>
+                                    <InputError message={errors.password} />
+                                </div>
+                            ) : (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="confirm_phrase" className="sr-only">
+                                        Confirmación
+                                    </Label>
+
+                                    <Input
+                                        id="confirm_phrase"
+                                        type="text"
+                                        name="confirm_phrase"
+                                        value={data.confirm_phrase}
+                                        onChange={(e) => setData('confirm_phrase', e.target.value)}
+                                        placeholder="Escribe ELIMINAR para confirmar"
+                                        autoComplete="off"
+                                    />
+
+                                    <InputError message={errors.confirm_phrase} />
+                                </div>
+                            )}
 
                             <DialogFooter>
                                 <DialogClose asChild>

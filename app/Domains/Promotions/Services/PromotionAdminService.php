@@ -23,12 +23,13 @@ class PromotionAdminService
             'min_order_cop' => (int) $data['min_order_cop'],
             'max_discount_cop' => isset($data['max_discount_cop']) && $data['max_discount_cop'] !== '' ? (int) $data['max_discount_cop'] : null,
             'max_uses' => isset($data['max_uses']) && $data['max_uses'] !== '' ? (int) $data['max_uses'] : null,
+            'max_uses_per_user' => isset($data['max_uses_per_user']) && $data['max_uses_per_user'] !== '' ? (int) $data['max_uses_per_user'] : null,
             'requires_account' => (bool) $data['requires_account'],
             'expires_at' => $data['expires_at'] ?? null,
             'is_active' => true,
         ]);
 
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('promotions');
 
         return $coupon;
     }
@@ -36,7 +37,7 @@ class PromotionAdminService
     public function toggleCoupon(Coupon $coupon): Coupon
     {
         $coupon->update(['is_active' => ! $coupon->is_active]);
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('promotions');
 
         return $coupon->refresh();
     }
@@ -56,7 +57,7 @@ class PromotionAdminService
             'is_active' => true,
         ]);
 
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('promotions');
 
         return $rule;
     }
@@ -64,7 +65,7 @@ class PromotionAdminService
     public function toggleGiftRule(GiftRule $giftRule): GiftRule
     {
         $giftRule->update(['is_active' => ! $giftRule->is_active]);
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('promotions');
 
         return $giftRule->refresh();
     }

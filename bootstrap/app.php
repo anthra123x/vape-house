@@ -32,12 +32,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->validateCsrfTokens(except: [
-            'webhooks/*',
+            'webhooks/pagos',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (DomainException $e, Request $request) {
-            if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            if (($request->expectsJson() || $request->is('webhooks/*')) && ! $request->header('X-Inertia')) {
                 return response()->json([
                     'message' => $e->getMessage(),
                     'errors' => [$e->errorKey => [$e->getMessage()]],
@@ -54,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            if (($request->expectsJson() || $request->is('webhooks/*')) && ! $request->header('X-Inertia')) {
                 return response()->json([
                     'message' => 'No se pudo procesar la operación solicitada.',
                 ], 500);

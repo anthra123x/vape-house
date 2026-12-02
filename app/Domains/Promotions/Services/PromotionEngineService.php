@@ -9,6 +9,7 @@ use App\Domains\Promotions\DTOs\LoyaltyTransactionData;
 use App\Domains\Promotions\DTOs\PromotionProgressData;
 use App\Domains\Promotions\Exceptions\InvalidCouponException;
 use App\Domains\Promotions\Models\Coupon;
+use App\Domains\Promotions\Models\CouponRedemption;
 use App\Domains\Promotions\Models\GiftRule;
 use App\Domains\Promotions\Models\LoyaltyTransaction;
 use App\Domains\Shared\Enums\DiscountType;
@@ -59,6 +60,21 @@ class PromotionEngineService
             }
 
             return null;
+        }
+
+        if ($user !== null && $coupon->max_uses_per_user !== null) {
+            $userRedemptions = CouponRedemption::query()
+                ->where('coupon_id', $coupon->id)
+                ->where('user_id', $user->id)
+                ->count();
+
+            if ($userRedemptions >= $coupon->max_uses_per_user) {
+                if ($throwOnInvalid) {
+                    throw new InvalidCouponException("Ya alcanzaste el límite de uso para el cupón '{$code}'.");
+                }
+
+                return null;
+            }
         }
 
         if ($subtotalCop < $coupon->min_order_cop) {

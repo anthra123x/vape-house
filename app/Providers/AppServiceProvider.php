@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domains\Cart\Services\CartService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Payments\Gateways\SimulatedColombiaGateway;
 use App\Domains\Shared\Support\StorefrontCache;
@@ -35,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(RequestHandled::class, static function (): void {
             StorefrontCache::flushMemory();
+            CartService::flushMemory();
         });
     }
 
@@ -75,6 +77,26 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('webhooks', function (Request $request): Limit {
             return Limit::perMinute(120)->by('ip:'.$request->ip());
+        });
+
+        RateLimiter::for('login-ip', function (Request $request): Limit {
+            return Limit::perMinute(30)->by('ip:'.$request->ip());
+        });
+
+        RateLimiter::for('storefront-read', function (Request $request): Limit {
+            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
+
+            if ($request->filled('search')) {
+                return Limit::perMinute(45)->by($key);
+            }
+
+            return Limit::perMinute(180)->by($key);
+        });
+
+        RateLimiter::for('account-read', function (Request $request): Limit {
+            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
+
+            return Limit::perMinute(90)->by($key);
         });
     }
 }

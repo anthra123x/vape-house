@@ -26,7 +26,7 @@ class StoreProductRequest extends FormRequest
             'battery_mah' => ['nullable', 'integer', 'min:1', 'max:50000'],
             'capacity_ml' => ['nullable', 'numeric', 'min:0.1', 'max:1000'],
             'coil_resistance' => ['nullable', 'string', 'max:32'],
-            'image_path' => ['required', 'string', 'max:255', 'regex:/^(\/[a-zA-Z0-9_\-\/.]+|https:\/\/[^\s]+)$/'],
+            'image_path' => ['required', 'string', 'max:255', 'regex:/^(?:\/(?!\/)(?!.*\.\.)[a-zA-Z0-9_\-\/]+\.(?:jpg|jpeg|png|webp)|https:\/\/[^\s]+)$/'],
             'badge_text' => ['nullable', 'string', 'max:48'],
             'is_featured' => ['nullable', 'boolean'],
             'flavor' => ['required', 'string', 'max:120'],

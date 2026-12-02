@@ -28,6 +28,7 @@ export interface User {
     lifetime_spent_cop: number;
     age_verified_at: string | null;
     email_verified_at: string | null;
+    has_password?: boolean;
     avatar?: string;
     [key: string]: unknown;
 }

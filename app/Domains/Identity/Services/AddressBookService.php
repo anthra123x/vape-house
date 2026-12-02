@@ -5,6 +5,7 @@ namespace App\Domains\Identity\Services;
 use App\Domains\Identity\DTOs\UpsertAddressData;
 use App\Domains\Identity\DTOs\UserAddressData;
 use App\Domains\Identity\Models\UserAddress;
+use App\Domains\Shared\Exceptions\DomainException;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +24,21 @@ class AddressBookService
             ->map(fn (UserAddress $address) => UserAddressData::fromModel($address));
     }
 
+    private const MAX_ADDRESSES_PER_USER = 20;
+
     public function create(User $user, UpsertAddressData $input): UserAddressData
     {
         return DB::transaction(function () use ($user, $input): UserAddressData {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($user->addresses()->count() >= self::MAX_ADDRESSES_PER_USER) {
+                throw new DomainException(
+                    'Alcanzaste el límite máximo de '.self::MAX_ADDRESSES_PER_USER.' direcciones guardadas.',
+                    'address_line',
+                    422
+                );
+            }
+
             $hasAny = $user->addresses()->exists();
             $makeDefault = $input->isDefault || ! $hasAny;
 
@@ -74,4 +87,3 @@ class AddressBookService
         });
     }
 }
-

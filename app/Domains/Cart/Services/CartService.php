@@ -21,19 +21,45 @@ class CartService
 {
     public const COOKIE_NAME = 'vaprz_cart_token';
 
+    private const MAX_CART_LINES = 40;
+
+    private static ?Cart $requestCart = null;
+
+    private static bool $requestCartLoaded = false;
+
+    private static ?string $requestScope = null;
+
+    private static ?CartData $requestCartData = null;
+
+    private static ?string $requestDataScope = null;
+
     public function __construct(
         private readonly PromotionEngineService $promotionEngine,
     ) {}
 
+    public static function flushMemory(): void
+    {
+        self::$requestCart = null;
+        self::$requestCartLoaded = false;
+        self::$requestScope = null;
+        self::$requestCartData = null;
+        self::$requestDataScope = null;
+    }
+
     public function resolveOrCreateCart(Request $request): Cart
     {
+        $scope = $this->resolveScope($request);
+        if ($scope !== 'g:anon' && self::$requestScope === $scope && self::$requestCart !== null) {
+            return self::$requestCart;
+        }
+
         $user = $request->user();
         $token = $this->readSessionToken($request);
 
         if ($user) {
             $userCart = Cart::query()->where('user_id', $user->id)->first();
             if ($userCart) {
-                return $userCart;
+                return $this->rememberCart($scope, $userCart);
             }
         }
 
@@ -44,7 +70,7 @@ class CartService
                     $tokenCart->update(['user_id' => $user->id]);
                 }
 
-                return $tokenCart;
+                return $this->rememberCart($scope, $tokenCart);
             }
         }
 
@@ -62,45 +88,60 @@ class CartService
         ));
 
         try {
-            return Cart::create([
+            $created = Cart::create([
                 'user_id' => $user?->id,
                 'session_token' => $newToken,
             ]);
+
+            return $this->rememberCart($user ? 'u:'.$user->id : 'g:'.$newToken, $created);
         } catch (UniqueConstraintViolationException) {
             if ($user) {
                 $existingUserCart = Cart::query()->where('user_id', $user->id)->first();
                 if ($existingUserCart) {
-                    return $existingUserCart;
+                    return $this->rememberCart('u:'.$user->id, $existingUserCart);
                 }
             }
 
-            return Cart::query()->where('session_token', $newToken)->firstOrFail();
+            $existingTokenCart = Cart::query()->where('session_token', $newToken)->firstOrFail();
+
+            return $this->rememberCart('g:'.$newToken, $existingTokenCart);
         }
     }
 
     public function findExistingCart(Request $request): ?Cart
     {
+        $scope = $this->resolveScope($request);
+        if ($scope !== 'g:anon' && self::$requestScope === $scope && self::$requestCartLoaded) {
+            return self::$requestCart;
+        }
+
         $user = $request->user();
         if ($user) {
             $userCart = Cart::query()->where('user_id', $user->id)->first();
             if ($userCart) {
-                return $userCart;
+                return $this->rememberCart($scope, $userCart);
             }
         }
 
         $token = $this->readSessionToken($request);
+        $cart = $token ? Cart::query()->where('session_token', $token)->first() : null;
 
-        return $token ? Cart::query()->where('session_token', $token)->first() : null;
+        return $this->rememberCart($scope, $cart);
     }
 
     public function getCartData(Request $request): CartData
     {
+        $scope = $this->resolveScope($request);
+        if ($scope !== 'g:anon' && self::$requestDataScope === $scope && self::$requestCartData !== null) {
+            return self::$requestCartData;
+        }
+
         $cart = $this->findExistingCart($request);
 
         if (! $cart) {
             $promotions = $this->promotionEngine->evaluateGifts(0, $request->user());
 
-            return new CartData(
+            $empty = new CartData(
                 id: 0,
                 items: [],
                 itemsCount: 0,
@@ -111,9 +152,22 @@ class CartService
                 appliedCoupon: null,
                 promotions: $promotions,
             );
+
+            if ($scope !== 'g:anon') {
+                self::$requestDataScope = $scope;
+                self::$requestCartData = $empty;
+            }
+
+            return $empty;
         }
 
-        return $this->hydrateCartData($cart, $request->user());
+        $hydrated = $this->hydrateCartData($cart, $request->user());
+        if ($scope !== 'g:anon') {
+            self::$requestDataScope = $scope;
+            self::$requestCartData = $hydrated;
+        }
+
+        return $hydrated;
     }
 
     public function hydrateCartData(Cart $cart, ?User $user): CartData
@@ -171,8 +225,6 @@ class CartService
                 $appliedCoupon = $this->promotionEngine->evaluateCoupon($usable, $subtotalCop);
                 $discountCop = $appliedCoupon->discountCop;
                 $freeShippingFromCoupon = $appliedCoupon->freeShipping;
-            } else {
-                $cart->update(['coupon_id' => null]);
             }
         }
 
@@ -194,6 +246,7 @@ class CartService
 
     public function addItem(Request $request, int $variantId, int $quantity): CartData
     {
+        self::flushMemory();
         $cart = $this->resolveOrCreateCart($request);
 
         DB::transaction(function () use ($cart, $variantId, $quantity): void {
@@ -225,6 +278,14 @@ class CartService
             if ($existing) {
                 $existing->update(['quantity' => $targetQty]);
             } else {
+                if (CartItem::query()->where('cart_id', $cart->id)->count() >= self::MAX_CART_LINES) {
+                    throw new DomainException(
+                        'Alcanzaste el límite máximo de '.self::MAX_CART_LINES.' productos distintos en tu carrito.',
+                        'variant_id',
+                        422
+                    );
+                }
+
                 CartItem::create([
                     'cart_id' => $cart->id,
                     'product_variant_id' => $variant->id,
@@ -233,58 +294,89 @@ class CartService
             }
         });
 
-        return $this->hydrateCartData($cart, $request->user());
+        self::flushMemory();
+
+        return $this->hydrateCartData($cart->refresh(), $request->user());
     }
 
     public function updateItemQuantity(Request $request, CartItem $item, int $quantity): CartData
     {
+        self::flushMemory();
         $cart = $this->resolveOrCreateCart($request);
         abort_unless($item->cart_id === $cart->id, 403);
 
         if ($quantity <= 0) {
             $item->delete();
+            self::flushMemory();
 
-            return $this->hydrateCartData($cart, $request->user());
+            return $this->hydrateCartData($cart->refresh(), $request->user());
         }
 
-        $item->load('variant.product');
-        if ($item->variant->availableStock() < $quantity) {
-            throw new InsufficientStockException(
-                "Solo hay {$item->variant->availableStock()} unidades disponibles de {$item->variant->flavor}."
-            );
-        }
+        DB::transaction(function () use ($cart, $item, $quantity): void {
+            Cart::query()->whereKey($cart->id)->lockForUpdate()->firstOrFail();
 
-        $item->update(['quantity' => $quantity]);
+            $lockedItem = CartItem::query()
+                ->whereKey($item->id)
+                ->where('cart_id', $cart->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        return $this->hydrateCartData($cart, $request->user());
+            $variant = ProductVariant::query()
+                ->with('product')
+                ->whereKey($lockedItem->product_variant_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $variant->is_active || ! $variant->product->is_active) {
+                throw new DomainException('Esta variante no está disponible actualmente.', 'variant_id', 422);
+            }
+
+            if ($variant->availableStock() < $quantity) {
+                throw new InsufficientStockException(
+                    "Solo hay {$variant->availableStock()} unidades disponibles de {$variant->flavor}."
+                );
+            }
+
+            $lockedItem->update(['quantity' => $quantity]);
+        });
+
+        self::flushMemory();
+
+        return $this->hydrateCartData($cart->refresh(), $request->user());
     }
 
     public function removeItem(Request $request, CartItem $item): CartData
     {
+        self::flushMemory();
         $cart = $this->resolveOrCreateCart($request);
         abort_unless($item->cart_id === $cart->id, 403);
         $item->delete();
+        self::flushMemory();
 
-        return $this->hydrateCartData($cart, $request->user());
+        return $this->hydrateCartData($cart->refresh(), $request->user());
     }
 
     public function applyCoupon(Request $request, string $code): CartData
     {
+        self::flushMemory();
         $cart = $this->resolveOrCreateCart($request);
         $current = $this->hydrateCartData($cart, $request->user());
 
         $coupon = $this->promotionEngine->findUsableCoupon($code, $current->subtotalCop, $request->user());
         $cart->update(['coupon_id' => $coupon?->id]);
+        self::flushMemory();
 
-        return $this->hydrateCartData($cart, $request->user());
+        return $this->hydrateCartData($cart->refresh(), $request->user());
     }
 
     public function removeCoupon(Request $request): CartData
     {
+        self::flushMemory();
         $cart = $this->resolveOrCreateCart($request);
         $cart->update(['coupon_id' => null]);
+        self::flushMemory();
 
-        return $this->hydrateCartData($cart, $request->user());
+        return $this->hydrateCartData($cart->refresh(), $request->user());
     }
 
     public function readSessionToken(Request $request): ?string
@@ -292,5 +384,26 @@ class CartService
         $token = $request->cookie(self::COOKIE_NAME);
 
         return is_string($token) && Str::isUuid($token) ? $token : null;
+    }
+
+    private function resolveScope(Request $request): string
+    {
+        $user = $request->user();
+        if ($user) {
+            return 'u:'.$user->id;
+        }
+
+        return 'g:'.($this->readSessionToken($request) ?? 'anon');
+    }
+
+    private function rememberCart(string $scope, ?Cart $cart): ?Cart
+    {
+        if ($scope !== 'g:anon') {
+            self::$requestScope = $scope;
+            self::$requestCart = $cart;
+            self::$requestCartLoaded = true;
+        }
+
+        return $cart;
     }
 }

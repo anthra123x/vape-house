@@ -29,10 +29,15 @@ Route::get('/healthz', HealthController::class)
     ])
     ->name('healthz');
 
-Route::get('/', HomeController::class)->name('home');
+Route::get('/', HomeController::class)
+    ->middleware('throttle:storefront-read')
+    ->name('home');
 
-Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/catalogo', [CatalogController::class, 'index'])
+    ->middleware('throttle:storefront-read')
+    ->name('catalog.index');
 Route::get('/productos/{slug}', [CatalogController::class, 'show'])
+    ->middleware('throttle:storefront-read')
     ->where('slug', '[a-z0-9-]+')
     ->name('catalog.show');
 
@@ -59,7 +64,9 @@ Route::prefix('carrito')->name('cart.')->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->middleware('throttle:account-read')
+        ->name('dashboard');
 
     Route::post('/cuenta/direcciones', [AddressController::class, 'store'])
         ->middleware('throttle:cart-write')
@@ -71,11 +78,14 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('throttle:cart-write')
         ->name('addresses.destroy');
 
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+        ->middleware('throttle:account-read')
+        ->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])
         ->middleware('throttle:checkout')
         ->name('checkout.store');
     Route::get('/checkout/ordenes/{order}', [CheckoutController::class, 'showOrder'])
+        ->middleware('throttle:account-read')
         ->name('checkout.order');
     Route::post('/checkout/ordenes/{order}/confirmar-pago', [CheckoutController::class, 'confirmSimulatedPayment'])
         ->middleware('throttle:checkout')
