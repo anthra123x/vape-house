@@ -56,7 +56,7 @@ COPY resources/ resources/
 COPY public/ public/
 COPY --from=php_vendor /var/www/html/vendor/tightenco/ziggy ./vendor/tightenco/ziggy
 
-RUN npm run build \
+RUN npm run build:ssr \
     && rm -f public/hot \
     && find public/build/assets -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) -exec gzip -k -9 {} +
 
@@ -70,8 +70,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip4 \
     libonig5 \
     libxml2 \
+    libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=frontend_build /usr/local/bin/node /usr/local/bin/node
 COPY --from=php_vendor /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=php_vendor /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 
@@ -89,6 +91,7 @@ COPY routes/ routes/
 COPY resources/views/ resources/views/
 COPY public/ public/
 COPY --from=frontend_build /app/public/build ./public/build
+COPY --from=frontend_build /app/bootstrap/ssr ./bootstrap/ssr
 
 RUN rm -f public/hot \
     && mkdir -p storage/framework/sessions storage/logs \
@@ -101,5 +104,8 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD php -r 'exit(@file_get_contents("http://127.0.0.1:" . (getenv("PORT") ?: "80") . "/healthz") === false ? 1 : 0);'
 
 CMD ["/usr/local/bin/entrypoint.sh"]

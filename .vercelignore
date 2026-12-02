@@ -17,6 +17,7 @@ storage/framework/views/*
 tests
 .phpunit.result.cache
 .phpunit.cache
+docker-compose.yml
 **/*README.agent.md
 *.agent.md
 database/*.sqlite*

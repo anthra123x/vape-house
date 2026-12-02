@@ -1,0 +1,48 @@
+name: staging-verify
+
+on:
+  push:
+    branches:
+      - develop
+      - staging
+  workflow_dispatch:
+
+jobs:
+  migrate-and-smoke:
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer Dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare Staging Environment
+        if: ${{ secrets.STAGING_DIRECT_DATABASE_URL != '' }}
+        run: cp .env.staging.example .env
+
+      - name: Dry-Run and Execute Migrations Against Staging Branch
+        if: ${{ secrets.STAGING_DIRECT_DATABASE_URL != '' }}
+        env:
+          APP_KEY: ${{ secrets.STAGING_APP_KEY }}
+          DATABASE_URL: ${{ secrets.STAGING_DIRECT_DATABASE_URL }}
+          DB_SSLMODE: require
+        run: |
+          php artisan migrate:status --no-interaction
+          php artisan migrate --pretend --force --no-interaction
+          php artisan migrate --force --no-interaction
+
+      - name: Smoke Test Staging Health Endpoint
+        if: ${{ vars.STAGING_APP_URL != '' }}
+        run: |
+          curl -fsS "${{ vars.STAGING_APP_URL }}/healthz"
