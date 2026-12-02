@@ -22,13 +22,20 @@ export CACHE_STOREFRONT_L1="${CACHE_STOREFRONT_L1:-apc}"
 export DATA_CACHE_STORE="${DATA_CACHE_STORE:-file}"
 
 php /var/www/html/artisan config:cache --no-interaction
-chown -R www-data:www-data /tmp/laravel-* /tmp/nginx_*
+chown www-data:www-data /tmp/laravel-* /tmp/nginx_*
+rm -f /tmp/php-fpm.sock
 
 PORT_VALUE="${PORT:-80}"
 sed "s/__PORT__/${PORT_VALUE}/g" /etc/nginx/nginx.conf.template > /tmp/nginx.conf
 
 php-fpm -F &
 FPM_PID=$!
+
+i=0
+while [ ! -S /tmp/php-fpm.sock ] && [ "$i" -lt 40 ]; do
+    sleep 0.05
+    i=$((i + 1))
+done
 
 nginx -c /tmp/nginx.conf -g "daemon off;" &
 NGINX_PID=$!

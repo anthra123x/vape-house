@@ -93,7 +93,7 @@ class ShippingRateService
             'notes' => $input->notes,
         ]);
 
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('shipping');
 
         return ShippingRateData::fromModel($rate);
     }
@@ -113,7 +113,7 @@ class ShippingRateService
             'notes' => $input->notes,
         ]);
 
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('shipping');
 
         return ShippingRateData::fromModel($rate->refresh());
     }

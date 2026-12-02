@@ -22,9 +22,16 @@ class HealthController extends Controller
         }
 
         try {
-            $probeKey = 'healthz:probe';
-            Cache::put($probeKey, '1', 10);
-            $cacheOk = Cache::get($probeKey) === '1';
+            $l1 = config('cache.storefront_l1');
+            if (is_string($l1) && $l1 !== '') {
+                $store = Cache::store($l1);
+                $store->put('healthz:probe', '1', 10);
+                $cacheOk = $store->get('healthz:probe') === '1';
+            } else {
+                // Avoid write-locks on Postgres cache table during read-only health probes.
+                Cache::get('healthz:readonly_probe');
+                $cacheOk = true;
+            }
         } catch (Throwable) {
             $cacheOk = false;
         }

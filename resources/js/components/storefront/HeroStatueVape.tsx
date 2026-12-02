@@ -183,7 +183,14 @@ export function HeroStatueVape() {
     if (reducedMotion) {
         return (
             <div className="relative z-10 mx-auto aspect-[896/1200] w-full max-w-[390px] overflow-hidden border-2 border-[#0D0D0C] bg-[#0D0D0C] shadow-[10px_10px_0px_0px_#C8DF2D] sm:max-w-[405px]">
-                <img src="/images/collage/hero-statue-vape.jpg" alt="Escultura clásica usando vape VAPRZ" className="h-full w-full object-cover" />
+                <img
+                    src="/images/collage/hero-statue-vape.webp"
+                    alt="Escultura clásica usando vape VAPRZ"
+                    width={896}
+                    height={1200}
+                    fetchPriority="high"
+                    className="h-full w-full object-cover"
+                />
             </div>
         );
     }
@@ -209,8 +216,11 @@ export function HeroStatueVape() {
         >
             {/* Layer 1: Clean static monochrome halftone bust & collage frame */}
             <img
-                src="/images/collage/hero-statue-base.jpg"
+                src="/images/collage/hero-statue-base.webp"
                 alt="Escultura clásica usando vape VAPRZ"
+                width={896}
+                height={1200}
+                fetchPriority="high"
                 className="pointer-events-none h-full w-full object-cover"
                 draggable={false}
             />
@@ -218,9 +228,11 @@ export function HeroStatueVape() {
             {/* Layer 2: Original photographic rising ambient curls around lower bust & pedestal */}
             <img
                 ref={ambientRef}
-                src="/images/collage/hero-smoke-ambient.png"
+                src="/images/collage/hero-smoke-ambient.webp"
                 alt=""
                 aria-hidden="true"
+                width={896}
+                height={1200}
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
                 style={{ opacity: 0.72 }}
                 draggable={false}
@@ -237,8 +249,10 @@ export function HeroStatueVape() {
                 }}
             >
                 <img
-                    src="/images/collage/hero-arm-vape.png"
+                    src="/images/collage/hero-arm-vape.webp"
                     alt=""
+                    width={1024}
+                    height={1340}
                     className="absolute top-0 left-0 max-w-none"
                     style={{ width: '114.2857%', height: '111.6667%' }}
                     draggable={false}
@@ -260,9 +274,11 @@ export function HeroStatueVape() {
             {/* Layer 4: Original photographic exhale smoke plume pouring out of statue lips */}
             <img
                 ref={exhaleRef}
-                src="/images/collage/hero-smoke-exhale.png"
+                src="/images/collage/hero-smoke-exhale.webp"
                 alt=""
                 aria-hidden="true"
+                width={896}
+                height={1200}
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-[transform,opacity,clip-path]"
                 style={{
                     transformOrigin: '55.1% 45.7%',

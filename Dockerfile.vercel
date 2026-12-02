@@ -41,6 +41,7 @@ RUN rm -f bootstrap/cache/*.php \
         --no-interaction \
         --no-progress \
     && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file php artisan route:cache --no-interaction \
+    && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file php artisan event:cache --no-interaction \
     && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file php artisan view:cache --no-interaction \
     && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file CACHE_PREFIX=vaprz_ php artisan data:cache-structures --no-interaction
 
@@ -55,7 +56,9 @@ COPY resources/ resources/
 COPY public/ public/
 COPY --from=php_vendor /var/www/html/vendor/tightenco/ziggy ./vendor/tightenco/ziggy
 
-RUN npm run build && rm -f public/hot
+RUN npm run build \
+    && rm -f public/hot \
+    && find public/build/assets -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) -exec gzip -k -9 {} +
 
 FROM php:8.4-fpm-bookworm AS runtime
 WORKDIR /var/www/html

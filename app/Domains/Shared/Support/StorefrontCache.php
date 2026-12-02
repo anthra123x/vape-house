@@ -9,46 +9,87 @@ use Throwable;
 
 class StorefrontCache
 {
-    private const EPOCH_KEY = 'storefront:catalog_epoch';
-
-    private const SCHEMA_VERSION = 's2';
+    private const SCHEMA_VERSION = 's3';
 
     private const EPOCH_TTL_SECONDS = 86400;
 
-    private static ?int $requestEpoch = null;
+    private const L1_EPOCH_TTL_SECONDS = 4;
+
+    /**
+     * Domain-scoped invalidation keys so stock updates never flush shipping,
+     * promotions, or static taxonomy caches.
+     *
+     * @var array<string, string>
+     */
+    private const DOMAIN_EPOCH_KEYS = [
+        'catalog' => 'storefront:catalog_epoch',
+        'catalog_meta' => 'storefront:catalog_meta_epoch',
+        'shipping' => 'storefront:shipping_epoch',
+        'promotions' => 'storefront:promotions_epoch',
+    ];
+
+    /**
+     * @var array<string, int>
+     */
+    private static array $requestEpochs = [];
 
     /**
      * @var array<string, mixed>
      */
     private static array $requestItems = [];
 
-    public static function epoch(): int
+    public static function epoch(string $domain = 'catalog'): int
     {
-        if (self::$requestEpoch !== null) {
-            return self::$requestEpoch;
+        $domain = self::normalizeDomain($domain);
+
+        if (array_key_exists($domain, self::$requestEpochs)) {
+            return self::$requestEpochs[$domain];
+        }
+
+        $epochKey = self::DOMAIN_EPOCH_KEYS[$domain];
+        $l1 = self::l1Store();
+
+        if ($l1 !== null) {
+            try {
+                $l1Epoch = $l1->get($epochKey);
+                if (is_numeric($l1Epoch) && (int) $l1Epoch > 0) {
+                    return self::$requestEpochs[$domain] = (int) $l1Epoch;
+                }
+            } catch (Throwable) {
+                // Fall back to L2 store cleanly when APCu is unavailable
+            }
         }
 
         $epoch = (int) Cache::remember(
-            self::EPOCH_KEY,
+            $epochKey,
             self::EPOCH_TTL_SECONDS,
             static fn (): int => 1
         );
 
-        return self::$requestEpoch = $epoch;
+        if ($l1 !== null) {
+            try {
+                $l1->put($epochKey, $epoch, self::L1_EPOCH_TTL_SECONDS);
+            } catch (Throwable) {
+                // Non-fatal L1 warm failure
+            }
+        }
+
+        return self::$requestEpochs[$domain] = max(1, $epoch);
     }
 
     /**
-     * Caches read-heavy storefront queries versioned by the catalog epoch using:
-     * L0 per-request memoization -> L1 container shared APCu (when active) -> L2 default cache store.
+     * Caches read-heavy storefront queries versioned by domain epoch:
+     * L0 per-request memo -> L1 container APCu (with micro-cached epoch) -> L2 default store.
      *
      * @template TReturn
      *
      * @param  Closure(): TReturn  $resolver
      * @return TReturn
      */
-    public static function remember(string $key, int $ttlSeconds, Closure $resolver): mixed
+    public static function remember(string $key, int $ttlSeconds, Closure $resolver, ?string $domain = null): mixed
     {
-        $versionedKey = self::versionedKey($key);
+        $resolvedDomain = $domain ?? self::inferDomain($key);
+        $versionedKey = self::versionedKey($key, $resolvedDomain);
 
         if (array_key_exists($versionedKey, self::$requestItems)) {
             return self::$requestItems[$versionedKey];
@@ -79,9 +120,10 @@ class StorefrontCache
         return self::$requestItems[$versionedKey] = $value;
     }
 
-    public static function get(string $key): mixed
+    public static function get(string $key, ?string $domain = null): mixed
     {
-        $versionedKey = self::versionedKey($key);
+        $resolvedDomain = $domain ?? self::inferDomain($key);
+        $versionedKey = self::versionedKey($key, $resolvedDomain);
 
         if (array_key_exists($versionedKey, self::$requestItems)) {
             return self::$requestItems[$versionedKey];
@@ -115,9 +157,10 @@ class StorefrontCache
         return null;
     }
 
-    public static function put(string $key, mixed $value, int $ttlSeconds): void
+    public static function put(string $key, mixed $value, int $ttlSeconds, ?string $domain = null): void
     {
-        $versionedKey = self::versionedKey($key);
+        $resolvedDomain = $domain ?? self::inferDomain($key);
+        $versionedKey = self::versionedKey($key, $resolvedDomain);
         self::$requestItems[$versionedKey] = $value;
 
         $l1 = self::l1Store();
@@ -132,23 +175,71 @@ class StorefrontCache
         Cache::put($versionedKey, $value, $ttlSeconds);
     }
 
-    public static function invalidate(): void
+    public static function invalidate(?string $domain = null): void
     {
-        $next = self::epoch() + 1;
-        Cache::forever(self::EPOCH_KEY, $next);
-        self::$requestEpoch = $next;
+        $domains = $domain === null
+            ? array_keys(self::DOMAIN_EPOCH_KEYS)
+            : [self::normalizeDomain($domain)];
+
+        $l1 = self::l1Store();
+
+        foreach ($domains as $target) {
+            $epochKey = self::DOMAIN_EPOCH_KEYS[$target];
+
+            // Ensure epoch key exists before atomic increment so concurrent purchases never lose updates.
+            Cache::add($epochKey, 1, self::EPOCH_TTL_SECONDS);
+            $next = Cache::increment($epochKey);
+
+            if (! is_int($next) || $next <= 1) {
+                $next = self::epoch($target) + 1;
+                Cache::put($epochKey, $next, self::EPOCH_TTL_SECONDS);
+            }
+
+            self::$requestEpochs[$target] = $next;
+
+            if ($l1 !== null) {
+                try {
+                    $l1->put($epochKey, $next, self::L1_EPOCH_TTL_SECONDS);
+                } catch (Throwable) {
+                    // Non-fatal L1 refresh
+                }
+            }
+        }
+
         self::$requestItems = [];
     }
 
     public static function flushMemory(): void
     {
-        self::$requestEpoch = null;
+        self::$requestEpochs = [];
         self::$requestItems = [];
     }
 
-    private static function versionedKey(string $key): string
+    private static function versionedKey(string $key, string $domain): string
     {
-        return 'storefront:'.self::SCHEMA_VERSION.':v'.self::epoch().":{$key}";
+        return 'storefront:'.self::SCHEMA_VERSION.":{$domain}:v".self::epoch($domain).":{$key}";
+    }
+
+    private static function inferDomain(string $key): string
+    {
+        if (str_starts_with($key, 'shipping:')) {
+            return 'shipping';
+        }
+
+        if (str_starts_with($key, 'coupons:') || str_starts_with($key, 'gifts:')) {
+            return 'promotions';
+        }
+
+        if ($key === 'categories' || $key === 'brands') {
+            return 'catalog_meta';
+        }
+
+        return 'catalog';
+    }
+
+    private static function normalizeDomain(string $domain): string
+    {
+        return array_key_exists($domain, self::DOMAIN_EPOCH_KEYS) ? $domain : 'catalog';
     }
 
     private static function l1Store(): ?Repository
@@ -158,14 +249,10 @@ class StorefrontCache
             return null;
         }
 
-        if ($storeName === 'apc' && (! function_exists('apcu_enabled') || ! apcu_enabled())) {
+        try {
+            return Cache::store($storeName);
+        } catch (Throwable) {
             return null;
         }
-
-        if ($storeName === config('cache.default')) {
-            return null;
-        }
-
-        return Cache::store($storeName);
     }
 }

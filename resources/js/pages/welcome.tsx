@@ -330,8 +330,10 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
                                 <div className="relative rotate-3 border-2 border-[#EAE8E0]/20 bg-[#181816] p-1.5 shadow-xl">
                                     <TapeStrip className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-6" />
                                     <img
-                                        src="/images/collage/about-studio.jpg"
+                                        src="/images/collage/about-studio.webp"
                                         alt="Tienda física VAPRZ"
+                                        width={1200}
+                                        height={896}
                                         decoding="async"
                                         className="aspect-[4/3] w-full object-cover contrast-125 grayscale"
                                     />
@@ -415,8 +417,10 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
                         <div className="relative flex items-end justify-end sm:col-span-5">
                             <span className="font-hand absolute top-2 right-2 -rotate-12 text-3xl font-bold text-[#0D0D0C]">let's go!</span>
                             <img
-                                src="/images/collage/urban-hand-vape.jpg"
+                                src="/images/collage/urban-hand-vape.webp"
                                 alt="Mano sosteniendo pod VAPRZ"
+                                width={896}
+                                height={1200}
                                 decoding="async"
                                 className="max-h-[360px] w-auto object-contain mix-blend-multiply brightness-110 contrast-125"
                             />

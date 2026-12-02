@@ -6,7 +6,6 @@ use App\Domains\Catalog\DTOs\CatalogFilterData;
 use App\Domains\Catalog\Models\Brand;
 use App\Domains\Catalog\Models\Category;
 use App\Domains\Catalog\Models\Product;
-use App\Domains\Catalog\Models\ProductVariant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -57,16 +56,14 @@ class CatalogRepository
         }
 
         match ($filter->sort) {
-            'price_asc' => $query->orderBy(
-                ProductVariant::selectRaw('MIN(price_cop)')
-                    ->whereColumn('product_variants.product_id', 'products.id')
-                    ->where('is_active', true)
-            ),
-            'price_desc' => $query->orderByDesc(
-                ProductVariant::selectRaw('MIN(price_cop)')
-                    ->whereColumn('product_variants.product_id', 'products.id')
-                    ->where('is_active', true)
-            ),
+            'price_asc' => $query
+                ->withMin(['variants as min_active_price_cop' => fn (Builder $q) => $q->where('is_active', true)], 'price_cop')
+                ->orderBy('min_active_price_cop')
+                ->orderBy('id'),
+            'price_desc' => $query
+                ->withMin(['variants as min_active_price_cop' => fn (Builder $q) => $q->where('is_active', true)], 'price_cop')
+                ->orderByDesc('min_active_price_cop')
+                ->orderBy('id'),
             'newest' => $query->orderByDesc('created_at'),
             default => $query->orderByDesc('is_featured')->orderBy('id'),
         };

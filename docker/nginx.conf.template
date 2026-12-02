@@ -26,6 +26,7 @@ http {
     access_log /dev/stdout combined;
 
     gzip on;
+    gzip_static on;
     gzip_vary on;
     gzip_proxied any;
     gzip_min_length 512;
@@ -39,6 +40,16 @@ http {
         application/xml+rss
         text/javascript
         image/svg+xml;
+
+    open_file_cache max=1000 inactive=60s;
+    open_file_cache_valid 60s;
+    open_file_cache_min_uses 1;
+    open_file_cache_errors off;
+
+    upstream php_fpm {
+        server unix:/tmp/php-fpm.sock;
+        keepalive 16;
+    }
 
     server {
         listen 0.0.0.0:__PORT__ default_server;
@@ -82,7 +93,8 @@ http {
         location ~ \.php$ {
             try_files $uri =404;
             fastcgi_split_path_info ^(.+\.php)(/.+)$;
-            fastcgi_pass 127.0.0.1:9000;
+            fastcgi_pass php_fpm;
+            fastcgi_keep_conn on;
             fastcgi_index index.php;
             include /etc/nginx/fastcgi_params;
             fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;

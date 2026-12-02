@@ -65,7 +65,8 @@ class CreateProductWithVariantAction
                 ]);
             }
 
-            StorefrontCache::invalidate();
+            StorefrontCache::invalidate('catalog');
+            StorefrontCache::invalidate('catalog_meta');
 
             return $product;
         });

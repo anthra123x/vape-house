@@ -64,7 +64,7 @@ class InventoryService
             ]);
         }
 
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('catalog');
 
         return $variants;
     }
@@ -84,7 +84,7 @@ class InventoryService
                 'quantity_delta' => $delta,
                 'reason' => $reason,
             ]);
-            StorefrontCache::invalidate();
+            StorefrontCache::invalidate('catalog');
         }
 
         return $locked->refresh();
@@ -131,6 +131,6 @@ class InventoryService
             ]);
         }
 
-        StorefrontCache::invalidate();
+        StorefrontCache::invalidate('catalog');
     }
 }

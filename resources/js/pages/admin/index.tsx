@@ -103,7 +103,7 @@ export default function AdminIndex({
         battery_mah: '650',
         capacity_ml: '16.0',
         coil_resistance: '1.0 Ω Mesh',
-        image_path: '/images/products/vape-disposable.jpg',
+        image_path: '/images/products/vape-disposable.webp',
         badge_text: 'NEW DROP',
         is_featured: true,
         flavor: 'Menta Polar',
@@ -651,10 +651,10 @@ export default function AdminIndex({
                                     onChange={(e) => productForm.setData('image_path', e.target.value)}
                                     className="border border-[#0D0D0C] bg-[#EAE8E0] px-2 py-2"
                                 >
-                                    <option value="/images/products/vape-disposable.jpg">Foto Desechable</option>
-                                    <option value="/images/products/vape-pod.jpg">Foto Pod Kit</option>
-                                    <option value="/images/products/vape-eliquid.jpg">Foto E-Liquid</option>
-                                    <option value="/images/products/vape-accessories.jpg">Foto Accesorios</option>
+                                    <option value="/images/products/vape-disposable.webp">Foto Desechable</option>
+                                    <option value="/images/products/vape-pod.webp">Foto Pod Kit</option>
+                                    <option value="/images/products/vape-eliquid.webp">Foto E-Liquid</option>
+                                    <option value="/images/products/vape-accessories.webp">Foto Accesorios</option>
                                 </select>
                             </div>
                             <BrushButton type="submit" disabled={productForm.processing} className="w-full">

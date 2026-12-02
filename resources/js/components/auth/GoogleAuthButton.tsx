@@ -19,10 +19,7 @@ export function GoogleAuthButton({ label = 'CONTINUAR CON GOOGLE', error }: Goog
                         fill="#34A853"
                         d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.09A12 12 0 0 0 12 24Z"
                     />
-                    <path
-                        fill="#FBBC05"
-                        d="M5.28 14.3a7.18 7.18 0 0 1 0-4.6V6.61H1.27a12 12 0 0 0 0 10.78l4.01-3.09Z"
-                    />
+                    <path fill="#FBBC05" d="M5.28 14.3a7.18 7.18 0 0 1 0-4.6V6.61H1.27a12 12 0 0 0 0 10.78l4.01-3.09Z" />
                     <path
                         fill="#EA4335"
                         d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4.01 3.09C6.23 6.86 8.88 4.75 12 4.75Z"
@@ -34,4 +31,3 @@ export function GoogleAuthButton({ label = 'CONTINUAR CON GOOGLE', error }: Goog
         </div>
     );
 }
-
