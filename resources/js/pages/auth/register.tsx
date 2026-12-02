@@ -1,4 +1,5 @@
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
+import { UrbanDatePicker } from '@/components/urban/UrbanDatePicker';
 import { BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { SharedData } from '@/types';
@@ -86,7 +87,7 @@ export default function Register() {
                             {errors.email && <p className="mt-1 text-[#B91C1C]">{errors.email}</p>}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
                                 <label htmlFor="phone" className="block font-bold uppercase">
                                     Celular (opcional)
@@ -104,13 +105,13 @@ export default function Register() {
                                 <label htmlFor="birth_date" className="block font-bold uppercase">
                                     Nacimiento ({store.minAge}+) *
                                 </label>
-                                <input
+                                <UrbanDatePicker
                                     id="birth_date"
-                                    type="date"
-                                    required
                                     value={data.birth_date}
-                                    onChange={(e) => setData('birth_date', e.target.value)}
-                                    className="mt-1 w-full border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                                    onChange={(val) => setData('birth_date', val)}
+                                    required
+                                    align="right"
+                                    className="mt-1"
                                 />
                                 {errors.birth_date && <p className="mt-1 text-[#B91C1C]">{errors.birth_date}</p>}
                             </div>

@@ -1,22 +1,16 @@
+import { UrbanDatePicker } from '@/components/urban/UrbanDatePicker';
 import { AcidAsterisk, BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
 
 export function AgeGateModal() {
     const { ageGateAccepted, ageGateBlocked, store, errors } = usePage<SharedData>().props;
-    const birthDateInputRef = useRef<HTMLInputElement>(null);
     const [birthDate, setBirthDate] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [acceptedLocal, setAcceptedLocal] = useState(false);
     const [denied, setDenied] = useState(Boolean(ageGateBlocked));
     const [clientError, setClientError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (birthDateInputRef.current?.value) {
-            setBirthDate((prev) => prev || birthDateInputRef.current?.value || '');
-        }
-    }, []);
 
     if (ageGateAccepted || acceptedLocal) {
         return null;
@@ -88,15 +82,7 @@ export function AgeGateModal() {
                             <label htmlFor="age-gate-birth-date" className="block text-[11px] font-bold tracking-wider uppercase">
                                 Fecha de nacimiento (18+ obligatorio)
                             </label>
-                            <input
-                                ref={birthDateInputRef}
-                                id="age-gate-birth-date"
-                                type="date"
-                                required
-                                value={birthDate}
-                                onChange={(e) => setBirthDate(e.target.value)}
-                                className="mt-1.5 w-full border-2 border-[#0D0D0C] bg-[#F4F2EA] px-3 py-2 text-sm font-medium"
-                            />
+                            <UrbanDatePicker id="age-gate-birth-date" value={birthDate} onChange={setBirthDate} required className="mt-1.5" />
                             {(clientError || serverError) && (
                                 <p className="mt-1.5 text-xs font-semibold text-[#B91C1C]">{clientError || serverError}</p>
                             )}

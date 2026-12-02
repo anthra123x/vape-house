@@ -1,4 +1,5 @@
 import { CheckoutFormData } from '@/components/checkout/CheckoutAddressSection';
+import { UrbanDatePicker } from '@/components/urban/UrbanDatePicker';
 import { formatCop } from '@/lib/money';
 import { StoreConfig, User } from '@/types';
 import { Link } from '@inertiajs/react';
@@ -131,13 +132,12 @@ export function CheckoutPaymentAgeSection({
                     <label htmlFor="checkout-birth-date" className="block text-[11px] font-bold uppercase">
                         Fecha de nacimiento (verificación {store.minAge}+ requerida) *
                     </label>
-                    <input
+                    <UrbanDatePicker
                         id="checkout-birth-date"
-                        type="date"
                         value={data.birth_date}
-                        onChange={(e) => onChangeField('birth_date', e.target.value)}
-                        className="mt-1 border border-[#0D0D0C] bg-[#EAE8E0] px-3 py-2 text-sm"
+                        onChange={(val) => onChangeField('birth_date', val)}
                         required
+                        className="mt-1 max-w-xs"
                     />
                     {errors.birth_date && <p className="mt-1 text-xs text-[#B91C1C]">{errors.birth_date}</p>}
                 </div>
