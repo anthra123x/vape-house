@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Services\OrderService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Http\Controllers\Controller;
@@ -32,16 +31,9 @@ class PaymentWebhookController extends Controller
             return response()->json(['acknowledged' => true]);
         }
 
-        $order = Order::query()
-            ->with('user')
-            ->where('order_number', $validated['order_number'])
-            ->first();
-
-        if (! $order) {
+        if (! $orderService->confirmPaymentByOrderNumber($validated['order_number'])) {
             return response()->json(['message' => 'Orden no encontrada.'], 404);
         }
-
-        $orderService->confirmPayment($order, $order->user);
 
         return response()->json(['acknowledged' => true]);
     }

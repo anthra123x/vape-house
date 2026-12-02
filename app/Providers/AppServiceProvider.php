@@ -4,9 +4,12 @@ namespace App\Providers;
 
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Payments\Gateways\SimulatedColombiaGateway;
+use App\Domains\Shared\Support\StorefrontCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -29,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRoutePatterns();
         $this->configureRateLimiters();
+
+        Event::listen(RequestHandled::class, static function (): void {
+            StorefrontCache::flushMemory();
+        });
     }
 
     private function configureRoutePatterns(): void

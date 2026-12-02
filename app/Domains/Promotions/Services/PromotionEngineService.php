@@ -2,12 +2,15 @@
 
 namespace App\Domains\Promotions\Services;
 
+use App\Domains\Promotions\DTOs\CouponData;
 use App\Domains\Promotions\DTOs\CouponEvaluationData;
 use App\Domains\Promotions\DTOs\GiftRuleData;
+use App\Domains\Promotions\DTOs\LoyaltyTransactionData;
 use App\Domains\Promotions\DTOs\PromotionProgressData;
 use App\Domains\Promotions\Exceptions\InvalidCouponException;
 use App\Domains\Promotions\Models\Coupon;
 use App\Domains\Promotions\Models\GiftRule;
+use App\Domains\Promotions\Models\LoyaltyTransaction;
 use App\Domains\Shared\Enums\DiscountType;
 use App\Domains\Shared\Support\MoneyCop;
 use App\Domains\Shared\Support\StorefrontCache;
@@ -92,6 +95,87 @@ class PromotionEngineService
             discountCop: $discountCop,
             freeShipping: $freeShipping,
         );
+    }
+
+    /**
+     * @return array<int, CouponData>
+     */
+    public function activeHomeCoupons(int $limit = 3): array
+    {
+        $now = now();
+
+        $entries = StorefrontCache::remember('coupons:active_meta', 120, static function (): array {
+            return Coupon::query()
+                ->where('is_active', true)
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (Coupon $coupon): array => [
+                    'startsAt' => $coupon->starts_at?->toIso8601String(),
+                    'expiresAt' => $coupon->expires_at?->toIso8601String(),
+                    'dto' => CouponData::fromModel($coupon),
+                ])
+                ->values()
+                ->all();
+        });
+
+        return collect($entries)
+            ->filter(function (array $entry) use ($now): bool {
+                $startsOk = $entry['startsAt'] === null || $now->greaterThanOrEqualTo($entry['startsAt']);
+                $expiresOk = $entry['expiresAt'] === null || $now->lessThanOrEqualTo($entry['expiresAt']);
+
+                return $startsOk && $expiresOk;
+            })
+            ->map(fn (array $entry): CouponData => $entry['dto'])
+            ->take($limit)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, CouponData>
+     */
+    public function listAvailableCoupons(): array
+    {
+        return StorefrontCache::remember('coupons:all_active', 180, static function (): array {
+            return Coupon::query()
+                ->where('is_active', true)
+                ->orderBy('min_order_cop')
+                ->get()
+                ->map(fn (Coupon $coupon): CouponData => CouponData::fromModel($coupon))
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * @return array<int, GiftRuleData>
+     */
+    public function listAllActiveGiftRules(): array
+    {
+        return StorefrontCache::remember('gifts:all_active', 180, static function (): array {
+            return GiftRule::query()
+                ->with('giftVariant.product')
+                ->where('is_active', true)
+                ->orderBy('min_order_cop')
+                ->get()
+                ->map(fn (GiftRule $rule): GiftRuleData => GiftRuleData::fromModel($rule))
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * @return array<int, LoyaltyTransactionData>
+     */
+    public function listLoyaltyTransactionsForUser(User $user, int $limit = 20): array
+    {
+        return $user->loyaltyTransactions()
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get()
+            ->map(fn (LoyaltyTransaction $tx): LoyaltyTransactionData => LoyaltyTransactionData::fromModel($tx))
+            ->values()
+            ->all();
     }
 
     /**

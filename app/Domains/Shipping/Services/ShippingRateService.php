@@ -21,23 +21,28 @@ class ShippingRateService
         ?string $department = null,
         ?string $city = null,
     ): Collection {
-        $rates = StorefrontCache::remember('shipping:active_rates', 300, static function (): Collection {
+        $rates = StorefrontCache::remember('shipping:active_rates', 300, static function (): array {
             return ShippingRate::query()
                 ->where('is_active', true)
                 ->orderBy('base_rate_cop')
-                ->get();
+                ->get()
+                ->map(fn (ShippingRate $rate): ShippingRateData => ShippingRateData::fromModel($rate))
+                ->values()
+                ->all();
         });
 
-        $matching = $rates->filter(function (ShippingRate $rate) use ($department, $city): bool {
+        $ratesCollection = collect($rates);
+
+        $matching = $ratesCollection->filter(function (ShippingRateData $rate) use ($department, $city): bool {
             $deptOk = ! $rate->department || ! $department || strcasecmp($rate->department, trim($department)) === 0;
             $cityOk = ! $rate->city || ! $city || strcasecmp($rate->city, trim($city)) === 0;
 
             return $deptOk && $cityOk;
         });
 
-        $effectiveSet = $matching->isNotEmpty() ? $matching : $rates;
+        $effectiveSet = $matching->isNotEmpty() ? $matching : $ratesCollection;
 
-        return $effectiveSet->values()->map(fn (ShippingRate $rate) => $this->toQuote(
+        return $effectiveSet->values()->map(fn (ShippingRateData $rate) => $this->toQuote(
             $rate,
             $subtotalAfterDiscountCop,
             $hasFreeShippingCoupon
@@ -58,7 +63,7 @@ class ShippingRateService
             throw new DomainException('La tarifa de envío seleccionada no está disponible.', 'shipping_rate_id', 422);
         }
 
-        return $this->toQuote($rate, $subtotalAfterDiscountCop, $hasFreeShippingCoupon);
+        return $this->toQuote(ShippingRateData::fromModel($rate), $subtotalAfterDiscountCop, $hasFreeShippingCoupon);
     }
 
     /**
@@ -113,25 +118,25 @@ class ShippingRateService
         return ShippingRateData::fromModel($rate->refresh());
     }
 
-    private function toQuote(ShippingRate $rate, int $subtotalAfterDiscountCop, bool $hasFreeShippingCoupon): ShippingQuoteData
+    private function toQuote(ShippingRateData $rate, int $subtotalAfterDiscountCop, bool $hasFreeShippingCoupon): ShippingQuoteData
     {
-        $meetsThreshold = $rate->free_shipping_threshold_cop !== null
-            && $subtotalAfterDiscountCop >= $rate->free_shipping_threshold_cop;
+        $meetsThreshold = $rate->freeShippingThresholdCop !== null
+            && $subtotalAfterDiscountCop >= $rate->freeShippingThresholdCop;
 
         $isFree = $hasFreeShippingCoupon || $meetsThreshold;
 
         return new ShippingQuoteData(
             rateId: $rate->id,
-            carrierName: $rate->carrier_name,
-            zoneName: $rate->zone_name,
+            carrierName: $rate->carrierName,
+            zoneName: $rate->zoneName,
             department: $rate->department,
             city: $rate->city,
-            baseRateCop: $rate->base_rate_cop,
-            effectiveCostCop: $isFree ? 0 : $rate->base_rate_cop,
+            baseRateCop: $rate->baseRateCop,
+            effectiveCostCop: $isFree ? 0 : $rate->baseRateCop,
             isFree: $isFree,
-            freeShippingThresholdCop: $rate->free_shipping_threshold_cop,
-            estimatedDaysMin: $rate->estimated_days_min,
-            estimatedDaysMax: $rate->estimated_days_max,
+            freeShippingThresholdCop: $rate->freeShippingThresholdCop,
+            estimatedDaysMin: $rate->estimatedDaysMin,
+            estimatedDaysMax: $rate->estimatedDaysMax,
             notes: $rate->notes,
         );
     }

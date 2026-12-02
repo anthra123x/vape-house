@@ -3,7 +3,6 @@ set -eu
 
 mkdir -p \
     /tmp/laravel-cache \
-    /tmp/laravel-views \
     /tmp/laravel-sessions \
     /tmp/nginx_client_body \
     /tmp/nginx_proxy \
@@ -11,26 +10,18 @@ mkdir -p \
     /tmp/nginx_uwsgi \
     /tmp/nginx_scgi
 
-if [ -d /var/www/html/bootstrap/cache ]; then
-    cp -f /var/www/html/bootstrap/cache/*.php /tmp/laravel-cache/ 2>/dev/null || true
-fi
-
-export APP_PACKAGES_CACHE="/tmp/laravel-cache/packages.php"
-export APP_SERVICES_CACHE="/tmp/laravel-cache/services.php"
+# Only runtime-env-dependent config needs caching at container boot;
+# packages, services, routes, views, and DTO structures are pre-baked during image build.
 export APP_CONFIG_CACHE="/tmp/laravel-cache/config.php"
-export APP_ROUTES_CACHE="/tmp/laravel-cache/routes-v7.php"
-export APP_EVENTS_CACHE="/tmp/laravel-cache/events.php"
-export VIEW_COMPILED_PATH="/tmp/laravel-views"
 
-# Default stateless-friendly production drivers when running ephemeral container functions
 export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
-export SESSION_DRIVER="${SESSION_DRIVER:-database}"
+export SESSION_DRIVER="${SESSION_DRIVER:-cookie}"
 export CACHE_STORE="${CACHE_STORE:-database}"
+export CACHE_LIMITER="${CACHE_LIMITER:-apc}"
+export CACHE_STOREFRONT_L1="${CACHE_STOREFRONT_L1:-apc}"
+export DATA_CACHE_STORE="${DATA_CACHE_STORE:-file}"
 
-php /var/www/html/artisan package:discover --ansi --no-interaction >/dev/null 2>&1 || true
 php /var/www/html/artisan config:cache --no-interaction
-php /var/www/html/artisan route:cache --no-interaction
-php /var/www/html/artisan view:cache --no-interaction
 chown -R www-data:www-data /tmp/laravel-* /tmp/nginx_*
 
 PORT_VALUE="${PORT:-80}"

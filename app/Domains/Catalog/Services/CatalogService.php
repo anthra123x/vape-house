@@ -13,7 +13,6 @@ use App\Domains\Catalog\Models\Product;
 use App\Domains\Catalog\Repositories\CatalogRepository;
 use App\Domains\Shared\Support\StorefrontCache;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 
 class CatalogService
 {
@@ -49,8 +48,7 @@ class CatalogService
             || $filter->nicotine === -1;
 
         if (! $isInvalidSentinel && $page <= 20) {
-            $epoch = StorefrontCache::epoch();
-            $cacheKey = 'storefront:v'.$epoch.':catalog:'.md5((string) json_encode([
+            $cacheKey = 'catalog:'.md5((string) json_encode([
                 $filter->search,
                 $filter->category,
                 $filter->brand,
@@ -60,7 +58,7 @@ class CatalogService
                 $page,
             ]));
 
-            $cached = Cache::get($cacheKey);
+            $cached = StorefrontCache::get($cacheKey);
             if (is_array($cached)) {
                 return $cached;
             }
@@ -69,7 +67,7 @@ class CatalogService
 
             // Only cache searches that yield real matches to avoid cache-key exhaustion from fuzzing.
             if ($filter->search === null || $fresh['items'] !== []) {
-                Cache::put($cacheKey, $fresh, $filter->search === null ? 300 : 45);
+                StorefrontCache::put($cacheKey, $fresh, $filter->search === null ? 300 : 45);
             }
 
             return $fresh;
@@ -83,30 +81,20 @@ class CatalogService
      */
     public function getProductDetail(string $slug): array
     {
-        $epoch = StorefrontCache::epoch();
-        $cacheKey = "storefront:v{$epoch}:product:".sha1($slug);
+        return StorefrontCache::remember('product:'.sha1($slug), 300, function () use ($slug): array {
+            $product = $this->repository->findActiveBySlug($slug);
+            abort_if($product === null, 404);
 
-        $cached = Cache::get($cacheKey);
-        if (is_array($cached)) {
-            return $cached;
-        }
+            $related = $this->repository->relatedProducts($product)
+                ->map(fn (Product $item) => ProductCardData::fromModel($item))
+                ->values()
+                ->all();
 
-        $product = $this->repository->findActiveBySlug($slug);
-        abort_if($product === null, 404);
-
-        $related = $this->repository->relatedProducts($product)
-            ->map(fn (Product $item) => ProductCardData::fromModel($item))
-            ->values()
-            ->all();
-
-        $payload = [
-            'product' => ProductDetailData::fromModel($product),
-            'related' => $related,
-        ];
-
-        Cache::put($cacheKey, $payload, 300);
-
-        return $payload;
+            return [
+                'product' => ProductDetailData::fromModel($product),
+                'related' => $related,
+            ];
+        });
     }
 
     /**

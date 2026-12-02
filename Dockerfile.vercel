@@ -18,7 +18,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
         bcmath \
         opcache \
-    && rm -rf /var/lib/apt/lists/*
+    && pecl install apcu \
+    && docker-php-ext-enable apcu \
+    && rm -rf /var/lib/apt/lists/* /tmp/pear
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -30,12 +32,17 @@ COPY database/ database/
 COPY routes/ routes/
 COPY resources/views/ resources/views/
 
-RUN rm -f bootstrap/cache/*.php && composer install \
-    --no-dev \
-    --prefer-dist \
-    --optimize-autoloader \
-    --no-interaction \
-    --no-progress
+RUN rm -f bootstrap/cache/*.php \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+    && composer install \
+        --no-dev \
+        --prefer-dist \
+        --optimize-autoloader \
+        --no-interaction \
+        --no-progress \
+    && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file php artisan route:cache --no-interaction \
+    && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file php artisan view:cache --no-interaction \
+    && APP_ENV=production CACHE_STORE=file DATA_CACHE_STORE=file CACHE_PREFIX=vaprz_ php artisan data:cache-structures --no-interaction
 
 FROM node:22-slim AS frontend_build
 WORKDIR /app
@@ -67,6 +74,8 @@ COPY --from=php_vendor /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 
 COPY --from=php_vendor /var/www/html/vendor ./vendor
 COPY --from=php_vendor /var/www/html/bootstrap/cache ./bootstrap/cache
+COPY --from=php_vendor /var/www/html/storage/framework/views ./storage/framework/views
+COPY --from=php_vendor /var/www/html/storage/framework/cache/data ./storage/framework/cache/data
 
 COPY artisan composer.json composer.lock ./
 COPY app/ app/
@@ -79,7 +88,7 @@ COPY public/ public/
 COPY --from=frontend_build /app/public/build ./public/build
 
 RUN rm -f public/hot \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+    && mkdir -p storage/framework/sessions storage/logs \
     && chown -R www-data:www-data storage bootstrap/cache
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-vercel.ini

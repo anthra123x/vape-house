@@ -40,6 +40,22 @@ class OrderService
         return OrderData::fromModel($order->load(['items', 'user']));
     }
 
+    public function confirmPaymentByOrderNumber(string $orderNumber): bool
+    {
+        $order = Order::query()
+            ->with('user')
+            ->where('order_number', $orderNumber)
+            ->first();
+
+        if (! $order) {
+            return false;
+        }
+
+        $this->confirmPayment($order, $order->user);
+
+        return true;
+    }
+
     public function confirmPayment(Order $order, User $actor): OrderData
     {
         return DB::transaction(function () use ($order): OrderData {

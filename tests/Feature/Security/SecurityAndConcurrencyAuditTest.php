@@ -359,4 +359,60 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             ->assertRedirect('/')
             ->assertCookie('vaprz_age_18', '1');
     }
+
+    public function test_should_deduplicate_storefront_cache_queries_within_single_request(): void
+    {
+        config([
+            'cache.default' => 'database',
+            'session.driver' => 'cookie',
+        ]);
+
+        // Warm storefront cache
+        $this->get('/')->assertOk();
+
+        $queries = [];
+        DB::listen(static function ($query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        // Request 2 should read catalog_epoch at most once and execute zero domain model queries
+        $this->get('/')->assertOk();
+
+        $catalogQueries = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"products"')
+            || str_contains($sql, '"coupons"')
+            || str_contains($sql, '"gift_rules"')
+            || str_contains($sql, '"shipping_rates"'));
+        $epochReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"cache"') && str_contains(strtolower($sql), 'select'));
+
+        $this->assertCount(0, $catalogQueries, 'Warm home request should not query catalog/promo tables.');
+        // Wait: L2 DB cache without APCu still reads keys from cache, but catalog_epoch lookup count must be 1
+        $epochBindingsQueries = 0;
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/')->assertOk();
+        foreach (DB::getQueryLog() as $entry) {
+            foreach ($entry['bindings'] as $b) {
+                if (is_string($b) && str_contains($b, 'storefront:catalog_epoch')) {
+                    $epochBindingsQueries++;
+                }
+            }
+        }
+        DB::disableQueryLog();
+
+        $this->assertLessThanOrEqual(1, $epochBindingsQueries, 'catalog_epoch must be fetched at most once per HTTP request.');
+        $this->assertGreaterThanOrEqual(1, count($epochReads));
+    }
+
+    public function test_should_return_404_when_webhook_references_unknown_order(): void
+    {
+        config(['services.payments.webhook_secret' => 'prod-strong-webhook-secret-audit-1234']);
+
+        $payload = json_encode(['order_number' => 'VAPRZ-NO-EXISTE', 'status' => 'approved'], JSON_THROW_ON_ERROR);
+        $sig = hash_hmac('sha256', $payload, 'prod-strong-webhook-secret-audit-1234');
+
+        $this->call('POST', '/webhooks/pagos', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PAYMENT_SIGNATURE' => $sig,
+        ], $payload)->assertStatus(404);
+    }
 }

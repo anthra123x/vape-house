@@ -108,8 +108,11 @@ Sincronizado con [`.env.example`](.env.example):
 | `DB_PGSQL_DISABLE_PREPARES` | boolean | No | Desactiva prepared statements nombrados en `pdo_pgsql` (compatible con PgBouncer `-pooler`) | `true` |
 | `SESSION_DRIVER` | string | Sí | Almacenamiento de sesiones | `database` |
 | `QUEUE_CONNECTION` | string | Sí | Motor de colas | `database` |
-| `CACHE_STORE` | string | Sí | Driver de caché (`file` en local, `redis` en producción multi-nodo) | `file` |
+| `CACHE_STORE` | string | Sí | Driver L2 de caché (`file` en local, `database` o `redis` en producción) | `file` |
 | `CACHE_PREFIX` | string | No | Prefijo de llaves en caché | `vaprz_` |
+| `CACHE_LIMITER` | string | No | Store dedicado para `RateLimiter` (`apc` en contenedor Vercel) | `""` |
+| `CACHE_STOREFRONT_L1` | string | No | Caché L1 en memoria compartida por contenedor (`apc` en contenedor Vercel) | `""` |
+| `DATA_CACHE_STORE` | string | No | Store de estructuras `spatie/laravel-data` precompiladas (`file` en runtime) | `file` |
 | `PAYMENTS_WEBHOOK_SECRET` | string | Sí (prod) | Secreto HMAC-SHA256 obligatorio en producción para `webhooks/pagos` | `""` |
 | `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION` | boolean | No | Habilita confirmación manual sandbox fuera de producción | `false` |
 | `STORE_BRAND_NAME` | string | Sí | Marca en cabecera/pie de página | `"VAPRZ"` |
@@ -203,10 +206,11 @@ Para servir renderizado en servidor (SSR) en producción, ejecutar simultáneame
 
 ## Despliegue y contenedores
 
-El repositorio incluye [`Dockerfile.vercel`](Dockerfile.vercel), `.vercelignore` y [`.dockerignore`](.dockerignore) listos para despliegue en **Vercel Functions (Container Image)** con `nginx` + `php-fpm 8.4` (`opcache` + `pdo_pgsql`) y assets Vite precompilados sobre **Neon PostgreSQL**:
-1. Configurar las variables de entorno en producción (`APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_URL` / credenciales Neon con `DB_SSLMODE=require`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `LOG_CHANNEL=stderr`, `PAYMENTS_WEBHOOK_SECRET`, `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION=false`).
-2. Ejecutar migraciones contra Neon PostgreSQL (`php artisan migrate --force`) antes de promover tráfico.
-3. En despliegues fuera de Vercel (VPS/Docker clásico), ejecutar además un worker dedicado para `php artisan queue:work --tries=3` y servidor SSR si se habilita `build:ssr`.
+El repositorio incluye [`vercel.json`](vercel.json), [`Dockerfile.vercel`](Dockerfile.vercel), `.vercelignore` y [`.dockerignore`](.dockerignore) con arquitectura explícita de despliegue para **Vercel Functions (Container Image)** (`php-fpm 8.4` con `opcache + jit + apcu + pdo_pgsql`, `nginx` y assets Vite precompilados) en `iad1`, junto a **Neon PostgreSQL (`aws-us-east-1`)**:
+1. **Separación Build vs Runtime**: Durante el build OCI se optimiza Composer, se compilan assets Vite y se pregeneran `route:cache`, `view:cache` y `data:cache-structures`. Al arrancar el contenedor únicamente se genera `/tmp/laravel-cache/config.php` (`config:cache`) con las variables de entorno en vivo.
+2. **Caché multinivel y latencia**: `StorefrontCache` usa `L0` (memoria por petición) → `L1` (`apcu` compartido en los workers FPM del contenedor) → `L2` (`database` en Neon para sincronizar el entero `storefront:catalog_epoch`), y `RateLimiter` se ejecuta sobre `apc` (`CACHE_LIMITER=apc`). Configurar `SESSION_DRIVER=cookie` (cifrada con `APP_KEY`) en Vercel elimina lecturas/escrituras de `sessions` en Postgres por cada navegación.
+3. **Migraciones y variables**: Ejecutar `php artisan migrate --force` contra el endpoint directo de Neon (no `-pooler`) antes de promover tráfico, y mantener `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql`, `DB_PGSQL_DISABLE_PREPARES=true`, `DB_SSLMODE=require`, `LOG_CHANNEL=stderr`, `PAYMENTS_WEBHOOK_SECRET` y `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION=false`.
+4. **Despliegues VPS/Docker tradicionales**: Ejecutar un worker dedicado (`php artisan queue:work --tries=3`) y opcionalmente SSR Node (`php artisan inertia:start-ssr`).
 
 ---
 
