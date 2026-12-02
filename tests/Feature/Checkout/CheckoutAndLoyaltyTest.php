@@ -42,11 +42,14 @@ class CheckoutAndLoyaltyTest extends TestCase
             'payment_method' => PaymentMethod::WompiPse->value,
             'recipient_name' => 'Joven Prueba',
             'phone' => '3001112233',
+            'document_type' => 'CC',
+            'document_id' => '1000111222',
             'department' => 'Bogotá D.C.',
             'city' => 'Bogotá',
             'address_line' => 'Calle 10 # 5-20',
             'birth_date' => now()->subYears(16)->toDateString(),
             'confirm_age' => true,
+            'accept_legal' => true,
         ])->assertSessionHasErrors('birth_date');
 
         $this->assertDatabaseCount('orders', 0);
@@ -80,12 +83,15 @@ class CheckoutAndLoyaltyTest extends TestCase
             'payment_method' => PaymentMethod::WompiPse->value,
             'recipient_name' => 'Mateo Rojas',
             'phone' => '3205550199',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
             'department' => 'Bogotá D.C.',
             'city' => 'Bogotá',
             'address_line' => 'Cra 7 # 54-32 Apto 402',
             'points_to_redeem' => 100, // 100 * 50 = 5.000 COP discount
             'save_address' => false,
             'confirm_age' => true,
+            'accept_legal' => true,
         ];
 
         $this->post('/checkout', $payload)->assertRedirect();
@@ -137,4 +143,3 @@ class CheckoutAndLoyaltyTest extends TestCase
         $this->assertSame(80 + $order->points_earned, $customer->refresh()->loyalty_points);
     }
 }
-

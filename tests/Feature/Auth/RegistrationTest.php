@@ -21,6 +21,8 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'birth_date' => '1995-05-15',
+            'accept_privacy' => true,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);

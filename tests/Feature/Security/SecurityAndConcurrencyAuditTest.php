@@ -121,11 +121,14 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             'payment_method' => PaymentMethod::WompiPse->value,
             'recipient_name' => 'Mateo Rojas',
             'phone' => '3205550199',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
             'department' => 'Bogotá D.C.',
             'city' => 'Bogotá',
             'address_line' => 'Cra 7 # 54-32',
             'save_address' => false,
             'confirm_age' => true,
+            'accept_legal' => true,
         ])->assertRedirect();
 
         $order = Order::query()->firstOrFail();
@@ -153,11 +156,14 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             'payment_method' => PaymentMethod::Contraentrega->value,
             'recipient_name' => 'Mateo Rojas',
             'phone' => '3205550199',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
             'department' => 'Bogotá D.C.',
             'city' => 'Bogotá',
             'address_line' => 'Cra 7 # 54-32',
             'save_address' => false,
             'confirm_age' => true,
+            'accept_legal' => true,
         ])->assertRedirect();
 
         $order = Order::query()->firstOrFail();
@@ -196,11 +202,14 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             'payment_method' => PaymentMethod::WompiPse->value,
             'recipient_name' => 'Test User',
             'phone' => '3001112233',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
             'department' => 'Bogotá D.C.',
             'city' => 'Bogotá',
             'address_line' => 'Cra 1 # 2-3',
             'birth_date' => '99999-01-01',
             'confirm_age' => true,
+            'accept_legal' => true,
         ])->assertSessionHasErrors('birth_date');
 
         $customer->forceFill(['age_verified_at' => now(), 'birth_date' => '1995-01-01'])->save();
@@ -359,11 +368,11 @@ class SecurityAndConcurrencyAuditTest extends TestCase
     {
         config(['cache.default' => 'database']);
 
-        $this->from('/')->post('/verificacion-edad')
+        $this->from('/')->post('/verificacion-edad', ['birth_date' => '1994-05-12'])
             ->assertRedirect('/')
             ->assertCookie('vaprz_age_18', '1');
 
-        $this->from('/')->post('/verificacion-edad')
+        $this->from('/')->post('/verificacion-edad', ['birth_date' => '1994-05-12'])
             ->assertRedirect('/')
             ->assertCookie('vaprz_age_18', '1');
     }
