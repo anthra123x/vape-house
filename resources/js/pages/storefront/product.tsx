@@ -1,8 +1,10 @@
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
+import { WhatsAppInquiryAction } from '@/components/storefront/WhatsAppContact';
 import { BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { formatCop } from '@/lib/money';
-import { Head, Link, router } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Battery, Check, Droplet, Flame, Minus, Plus, ShieldAlert, Zap } from 'lucide-react';
 import { useState } from 'react';
 
@@ -12,6 +14,7 @@ interface ProductShowProps {
 }
 
 export default function ProductShow({ product, related }: ProductShowProps) {
+    const { store } = usePage<SharedData>().props;
     const { card } = product;
     const defaultVariant = card.variants.find((v) => v.id === card.defaultVariantId) ?? card.variants[0];
 
@@ -224,6 +227,8 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                         : 'SIN STOCK'}
                                 </BrushButton>
                             </div>
+
+                            <WhatsAppInquiryAction whatsapp={store.whatsapp} productName={card.name} variantLabel={activeVariant?.flavor} />
 
                             <div className="mt-5 flex items-start gap-2.5 border border-[#0D0D0C]/20 bg-[#DFDDD3] p-3 text-xs text-[#43423C]">
                                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#0D0D0C]" />

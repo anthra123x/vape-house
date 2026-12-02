@@ -107,4 +107,21 @@ class StorefrontAndCartTest extends TestCase
             'user_id' => $user->id,
         ]);
     }
+
+    public function test_should_share_whatsapp_contact_configuration_across_disabled_and_enabled_states(): void
+    {
+        config()->set('store.whatsapp.number', '');
+        $disabledPage = $this->get('/');
+        $disabledPage->assertOk();
+        $this->assertFalse($disabledPage->inertiaProps('store.whatsapp.enabled'));
+        $this->assertNull($disabledPage->inertiaProps('store.whatsapp.number'));
+
+        config()->set('store.whatsapp.number', '573105551234');
+        config()->set('store.whatsapp.display', '+57 310 555 1234');
+        $enabledPage = $this->get('/');
+        $enabledPage->assertOk();
+        $this->assertTrue($enabledPage->inertiaProps('store.whatsapp.enabled'));
+        $this->assertSame('573105551234', $enabledPage->inertiaProps('store.whatsapp.number'));
+        $this->assertSame('+57 310 555 1234', $enabledPage->inertiaProps('store.whatsapp.display'));
+    }
 }

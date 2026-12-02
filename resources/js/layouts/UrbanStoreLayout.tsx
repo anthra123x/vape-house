@@ -1,9 +1,10 @@
 import { AgeGateModal } from '@/components/storefront/AgeGateModal';
 import { CartDrawer } from '@/components/storefront/CartDrawer';
+import { buildWhatsAppUrl, formatWhatsAppDisplay, WhatsAppFloatingWidget } from '@/components/storefront/WhatsAppContact';
 import { AcidAsterisk, BrushButton } from '@/components/urban/UrbanPrimitives';
 import { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Menu, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 
 interface UrbanStoreLayoutProps {
@@ -17,7 +18,11 @@ export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeE
     const currentUrl = usePage().url;
     const [internalCartOpen, setInternalCartOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [whatsappOpen, setWhatsappOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+
+    const whatsappUrl = buildWhatsAppUrl(store.whatsapp);
+    const whatsappDisplay = formatWhatsAppDisplay(store.whatsapp);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 18);
@@ -162,6 +167,30 @@ export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeE
                                     INICIAR SESIÓN / REGISTRARSE
                                 </Link>
                             )}
+                            {whatsappUrl ? (
+                                <a
+                                    href={whatsappUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="inline-flex items-center gap-2 text-[#0D0D0C]"
+                                >
+                                    <MessageCircle className="h-3.5 w-3.5 text-[#16A34A]" />
+                                    <span>WHATSAPP DIRECTO</span>
+                                </a>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setMobileMenuOpen(false);
+                                        setWhatsappOpen(true);
+                                    }}
+                                    className="inline-flex cursor-pointer items-center gap-2 text-left text-[#0D0D0C]"
+                                >
+                                    <MessageCircle className="h-3.5 w-3.5 text-[#16A34A]" />
+                                    <span>WHATSAPP (PRÓXIMAMENTE)</span>
+                                </button>
+                            )}
                         </div>
                     </div>
                 )}
@@ -249,7 +278,33 @@ export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeE
                     <div>
                         <h4 className="text-[11px] font-bold tracking-[0.18em] text-[#EAE8E0] uppercase">CONTACTO</h4>
                         <ul className="mt-3 space-y-2 text-xs text-[#A6A49B]">
-                            <li>hola@vaprz.co</li>
+                            <li>
+                                <a href={`mailto:${store.whatsapp.contactEmail}`} className="hover:text-[#C8DF2D]">
+                                    {store.whatsapp.contactEmail}
+                                </a>
+                            </li>
+                            <li>
+                                {whatsappUrl ? (
+                                    <a
+                                        href={whatsappUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 text-[#C8DF2D] hover:underline"
+                                    >
+                                        <MessageCircle className="h-3.5 w-3.5" />
+                                        <span>WhatsApp: {whatsappDisplay}</span>
+                                    </a>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setWhatsappOpen(true)}
+                                        className="inline-flex cursor-pointer items-center gap-1.5 text-[#C8DF2D] hover:underline"
+                                    >
+                                        <MessageCircle className="h-3.5 w-3.5" />
+                                        <span>WhatsApp · Próximamente</span>
+                                    </button>
+                                )}
+                            </li>
                             <li>Bogotá D.C., Chapinero · Envíos Colombia</li>
                             <li>Precios en Pesos Colombianos (COP)</li>
                         </ul>
@@ -265,6 +320,8 @@ export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeE
                     </div>
                 </div>
             </footer>
+
+            <WhatsAppFloatingWidget whatsapp={store.whatsapp} open={whatsappOpen} onOpenChange={setWhatsappOpen} />
         </div>
     );
 }

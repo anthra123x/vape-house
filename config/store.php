@@ -10,5 +10,9 @@ return [
         'cop_per_point' => (int) env('STORE_LOYALTY_COP_PER_POINT', 1000),
         'point_value_cop' => (int) env('STORE_LOYALTY_POINT_VALUE_COP', 50),
     ],
+    'whatsapp' => [
+        'number' => preg_replace('/\D+/', '', (string) env('STORE_WHATSAPP_NUMBER', '')) ?: '',
+        'display' => env('STORE_WHATSAPP_DISPLAY', ''),
+        'default_message' => env('STORE_WHATSAPP_MESSAGE', 'Hola VAPRZ, quiero asesoría sobre vapers, sabores y envíos.'),
+    ],
 ];
-

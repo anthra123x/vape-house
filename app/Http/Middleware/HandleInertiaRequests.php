@@ -26,6 +26,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $whatsappDigits = preg_replace('/\D+/', '', (string) config('store.whatsapp.number')) ?: null;
 
         return array_merge(parent::share($request), [
             'name' => config('app.name'),
@@ -35,6 +36,13 @@ class HandleInertiaRequests extends Middleware
                 'currency' => config('store.currency'),
                 'minAge' => config('store.min_age'),
                 'loyaltyPointValueCop' => config('store.loyalty.point_value_cop'),
+                'whatsapp' => [
+                    'enabled' => $whatsappDigits !== null,
+                    'number' => $whatsappDigits,
+                    'display' => config('store.whatsapp.display') ?: null,
+                    'defaultMessage' => config('store.whatsapp.default_message'),
+                    'contactEmail' => 'hola@vaprz.co',
+                ],
             ],
             'auth' => [
                 'user' => $user ? [

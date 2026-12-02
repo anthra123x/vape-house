@@ -1,11 +1,20 @@
 import { LucideIcon } from 'lucide-react';
 
+export interface StoreWhatsappConfig {
+    enabled: boolean;
+    number: string | null;
+    display: string | null;
+    defaultMessage: string;
+    contactEmail: string;
+}
+
 export interface StoreConfig {
     brandName: string;
     brandTagline: string;
     currency: string;
     minAge: number;
     loyaltyPointValueCop: number;
+    whatsapp: StoreWhatsappConfig;
 }
 
 export interface User {
