@@ -62,6 +62,8 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                         <img
                             src={product.imagePath}
                             alt={product.name}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full max-h-[420px] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-105 group-hover:grayscale-0"
                         />
                         <span className="absolute bottom-4 left-4 bg-[#C8DF2D] px-3 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase">

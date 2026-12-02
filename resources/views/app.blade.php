@@ -9,8 +9,31 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
+        <link
+            id="vaprz-google-fonts"
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+            media="print"
+        >
+        <script type="text/javascript" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+            (function () {
+                var el = document.getElementById('vaprz-google-fonts');
+                if (!el) return;
+                if (el.sheet) {
+                    el.media = 'all';
+                    return;
+                }
+                el.addEventListener('load', function () {
+                    el.media = 'all';
+                }, { once: true });
+            })();
+        </script>
+        <noscript>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+        </noscript>
+        @if (($page['component'] ?? null) === 'welcome')
+            <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
+        @endif
 
         @routes(null, \Illuminate\Support\Facades\Vite::cspNonce())
         @viteReactRefresh
