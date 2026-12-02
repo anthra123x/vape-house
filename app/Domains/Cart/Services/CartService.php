@@ -10,6 +10,7 @@ use App\Domains\Catalog\Models\ProductVariant;
 use App\Domains\Inventory\Exceptions\InsufficientStockException;
 use App\Domains\Promotions\Services\PromotionEngineService;
 use App\Domains\Shared\Exceptions\DomainException;
+use App\Domains\Shared\Support\MoneyCop;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -147,6 +148,8 @@ class CartService
                 itemsCount: 0,
                 subtotalCop: 0,
                 discountCop: 0,
+                taxRatePercent: (int) config('store.legal.iva_rate', 19),
+                includedIvaCop: 0,
                 freeShippingFromCoupon: false,
                 estimatedEarnablePoints: 0,
                 appliedCoupon: null,
@@ -229,6 +232,7 @@ class CartService
         }
 
         $afterDiscount = max(0, $subtotalCop - $discountCop);
+        $taxBreakdown = MoneyCop::splitIncludedIva($afterDiscount);
         $promotions = $this->promotionEngine->evaluateGifts($afterDiscount, $user);
 
         return new CartData(
@@ -237,6 +241,8 @@ class CartService
             itemsCount: $itemsCount,
             subtotalCop: $subtotalCop,
             discountCop: $discountCop,
+            taxRatePercent: $taxBreakdown['rate'],
+            includedIvaCop: $taxBreakdown['ivaCop'],
             freeShippingFromCoupon: $freeShippingFromCoupon,
             estimatedEarnablePoints: $this->promotionEngine->calculateEarnablePoints($afterDiscount),
             appliedCoupon: $appliedCoupon,

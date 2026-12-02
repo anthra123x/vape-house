@@ -17,7 +17,7 @@ class RegisterUserAction
     ) {}
 
     /**
-     * @param  array{name: string, email: string, phone?: ?string, birth_date?: ?string, password: string}  $validated
+     * @param  array{name: string, email: string, phone?: ?string, document_type?: ?string, document_id?: ?string, birth_date: string, password: string}  $validated
      */
     public function execute(array $validated, ?string $guestCartToken): User
     {
@@ -26,11 +26,16 @@ class RegisterUserAction
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'] ?? null,
+                'document_type' => isset($validated['document_type']) ? strtoupper($validated['document_type']) : 'CC',
+                'document_id' => isset($validated['document_id']) && trim((string) $validated['document_id']) !== ''
+                    ? strtoupper(trim((string) $validated['document_id']))
+                    : null,
                 'password' => Hash::make($validated['password']),
             ]);
 
             $user->forceFill([
                 'role' => UserRole::Customer,
+                'privacy_accepted_at' => now(),
             ])->save();
 
             if (! empty($validated['birth_date'])) {

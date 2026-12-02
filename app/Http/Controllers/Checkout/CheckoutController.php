@@ -27,6 +27,7 @@ class CheckoutController extends Controller
         AddressBookService $addressBook,
         ShippingRateService $shippingRates,
         PromotionEngineService $promotionEngine,
+        PaymentGatewayInterface $gateway,
     ): Response|RedirectResponse {
         $cart = $cartService->getCartData($request);
         if ($cart->itemsCount === 0) {
@@ -47,15 +48,25 @@ class CheckoutController extends Controller
 
         $maxRedeemablePoints = $promotionEngine->calculateMaxRedeemablePoints($user, $afterDiscount);
 
+        $paymentMethods = array_map(fn (PaymentMethod $m) => [
+            'value' => $m->value,
+            'label' => $m->label(),
+            'enabled' => $gateway->supportsMethod($m),
+        ], PaymentMethod::cases());
+
+        $defaultPaymentMethod = collect($paymentMethods)->firstWhere('enabled', true)['value']
+            ?? PaymentMethod::Contraentrega->value;
+
         return Inertia::render('checkout/index', [
             'addresses' => $addresses->values()->all(),
             'shippingQuotes' => $quotes,
             'maxRedeemablePoints' => $maxRedeemablePoints,
             'idempotencyKey' => (string) Str::uuid(),
-            'paymentMethods' => array_map(fn (PaymentMethod $m) => [
-                'value' => $m->value,
-                'label' => $m->label(),
-            ], PaymentMethod::cases()),
+            'paymentMethods' => $paymentMethods,
+            'defaultPaymentMethod' => $defaultPaymentMethod,
+            'userDocumentType' => $user->document_type ?: 'CC',
+            'userDocumentId' => $user->document_id ?? '',
+            'userBirthDate' => $user->birth_date?->toDateString() ?? $request->session()->get('age_verified_birth_date', ''),
         ]);
     }
 
@@ -79,6 +90,8 @@ class CheckoutController extends Controller
         return Inertia::render('checkout/order', [
             'order' => $orderDto,
             'paymentInfo' => $paymentInfo,
+            'canConfirmSandboxPayment' => ! app()->environment('production')
+                && (bool) config('services.payments.allow_sandbox_confirmation', false),
         ]);
     }
 

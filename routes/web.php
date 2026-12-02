@@ -5,10 +5,12 @@ use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Internal\QueueDrainController;
 use App\Http\Controllers\Storefront\AgeVerificationController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\LegalController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -44,6 +46,16 @@ Route::get('/productos/{slug}', [CatalogController::class, 'show'])
 Route::post('/verificacion-edad', [AgeVerificationController::class, 'store'])
     ->middleware('throttle:age-verify')
     ->name('age.verify');
+
+Route::get('/terminos', [LegalController::class, 'terms'])
+    ->middleware('throttle:storefront-read')
+    ->name('legal.terms');
+Route::get('/privacidad', [LegalController::class, 'privacy'])
+    ->middleware('throttle:storefront-read')
+    ->name('legal.privacy');
+Route::get('/retracto', [LegalController::class, 'retract'])
+    ->middleware('throttle:storefront-read')
+    ->name('legal.retract');
 
 Route::prefix('carrito')->name('cart.')->group(function () {
     Route::post('/agregar', [CartController::class, 'add'])
@@ -117,6 +129,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 Route::post('/webhooks/pagos', [PaymentWebhookController::class, 'handle'])
     ->middleware('throttle:webhooks')
     ->name('webhooks.payments');
+
+Route::post('/internal/queue/drain', QueueDrainController::class)
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        VerifyCsrfToken::class,
+        HandleInertiaRequests::class,
+    ])
+    ->middleware('throttle:webhooks')
+    ->name('internal.queue.drain');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

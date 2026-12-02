@@ -21,10 +21,11 @@ class CartData extends Data
         public int $itemsCount,
         public int $subtotalCop,
         public int $discountCop,
+        public int $taxRatePercent,
+        public int $includedIvaCop,
         public bool $freeShippingFromCoupon,
         public int $estimatedEarnablePoints,
         public ?CouponEvaluationData $appliedCoupon,
         public PromotionProgressData $promotions,
     ) {}
 }
-

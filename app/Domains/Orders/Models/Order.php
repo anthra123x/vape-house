@@ -26,6 +26,8 @@ class Order extends Model
         'subtotal_cop',
         'discount_cop',
         'shipping_cop',
+        'tax_rate_percent',
+        'tax_cop',
         'points_redeemed',
         'points_discount_cop',
         'points_earned',
@@ -36,7 +38,10 @@ class Order extends Model
         'shipping_zone',
         'shipping_address_snapshot',
         'tracking_code',
+        'document_type',
+        'document_id',
         'age_verified_at',
+        'legal_accepted_at',
         'notes',
         'paid_at',
     ];
@@ -50,12 +55,15 @@ class Order extends Model
             'subtotal_cop' => 'integer',
             'discount_cop' => 'integer',
             'shipping_cop' => 'integer',
+            'tax_rate_percent' => 'integer',
+            'tax_cop' => 'integer',
             'points_redeemed' => 'integer',
             'points_discount_cop' => 'integer',
             'points_earned' => 'integer',
             'total_cop' => 'integer',
             'shipping_address_snapshot' => 'array',
             'age_verified_at' => 'datetime',
+            'legal_accepted_at' => 'datetime',
             'paid_at' => 'datetime',
         ];
     }
@@ -75,4 +83,3 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 }
-

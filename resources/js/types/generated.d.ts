@@ -8,6 +8,8 @@ declare namespace App {
                     itemsCount: number;
                     subtotalCop: number;
                     discountCop: number;
+                    taxRatePercent: number;
+                    includedIvaCop: number;
                     freeShippingFromCoupon: boolean;
                     estimatedEarnablePoints: number;
                     appliedCoupon: App.Domains.Promotions.DTOs.CouponEvaluationData | null;
@@ -141,6 +143,8 @@ declare namespace App {
                     subtotalCop: number;
                     discountCop: number;
                     shippingCop: number;
+                    taxRatePercent: number;
+                    taxCop: number;
                     pointsRedeemed: number;
                     pointsDiscountCop: number;
                     pointsEarned: number;
@@ -150,6 +154,8 @@ declare namespace App {
                     shippingZone: string;
                     shippingAddressSnapshot: Record<string, string | null>;
                     trackingCode: string | null;
+                    documentType: string | null;
+                    documentId: string | null;
                     notes: string | null;
                     createdAt: string;
                     paidAt: string | null;
@@ -180,6 +186,8 @@ declare namespace App {
                     pointsToRedeem: number;
                     saveAddress: boolean;
                     addressLabel: string | null;
+                    documentType: string;
+                    documentId: string | null;
                 };
             }
         }
@@ -191,6 +199,7 @@ declare namespace App {
                     status: App.Domains.Shared.Enums.PaymentStatus;
                     redirectUrl: string | null;
                     instructions: string;
+                    isSandbox: boolean;
                 };
             }
         }
