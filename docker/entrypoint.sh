@@ -42,11 +42,15 @@ FPM_PID=$!
 nginx -c /tmp/nginx.conf -g "daemon off;" &
 NGINX_PID=$!
 
+STOPPING=0
+
 cleanup() {
+    STOPPING=1
     kill -TERM "$NGINX_PID" 2>/dev/null || true
     kill -TERM "$FPM_PID" 2>/dev/null || true
     wait "$NGINX_PID" 2>/dev/null || true
     wait "$FPM_PID" 2>/dev/null || true
+    exit 0
 }
 
 trap cleanup INT TERM
@@ -55,5 +59,8 @@ while kill -0 "$FPM_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
     sleep 1
 done
 
+if [ "$STOPPING" -eq 1 ]; then
+    exit 0
+fi
+
 cleanup
-exit 1

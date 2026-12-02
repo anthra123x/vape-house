@@ -1,6 +1,19 @@
 <?php
 
 use Illuminate\Support\Str;
+use Pdo\Pgsql;
+
+$pgsqlOptions = extension_loaded('pdo_pgsql') ? [
+    PDO::ATTR_PERSISTENT => false,
+] : [];
+
+$pgsqlDisablePreparesAttr = defined('Pdo\\Pgsql::ATTR_DISABLE_PREPARES')
+    ? Pgsql::ATTR_DISABLE_PREPARES
+    : (defined('PDO::PGSQL_ATTR_DISABLE_PREPARES') ? PDO::PGSQL_ATTR_DISABLE_PREPARES : null);
+
+if ($pgsqlDisablePreparesAttr !== null && filter_var(env('DB_PGSQL_DISABLE_PREPARES', true), FILTER_VALIDATE_BOOLEAN)) {
+    $pgsqlOptions[$pgsqlDisablePreparesAttr] = true;
+}
 
 return [
 
@@ -95,6 +108,7 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'options' => $pgsqlOptions,
         ],
 
         'sqlsrv' => [

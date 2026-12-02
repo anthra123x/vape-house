@@ -20,6 +20,8 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -322,5 +324,39 @@ class SecurityAndConcurrencyAuditTest extends TestCase
             saveAddress: false,
             addressLabel: 'Envío',
         ));
+    }
+
+    public function test_should_render_non_debug_query_exception_without_leaking_sql_or_crashing_view_finder(): void
+    {
+        Route::get('/_audit/query-error', static function (): void {
+            DB::select('SELECT * FROM non_existent_table_audit_probe');
+        });
+
+        config(['app.debug' => false]);
+
+        $htmlResponse = $this->get('/_audit/query-error');
+        $htmlResponse->assertStatus(500);
+        $this->assertStringNotContainsString('SQLSTATE', (string) $htmlResponse->getContent());
+        $this->assertStringNotContainsString('No hint path defined', (string) $htmlResponse->getContent());
+        $this->assertStringNotContainsString('non_existent_table_audit_probe', (string) $htmlResponse->getContent());
+
+        $jsonResponse = $this->getJson('/_audit/query-error');
+        $jsonResponse->assertStatus(500)
+            ->assertExactJson([
+                'message' => 'No se pudo procesar la operación solicitada.',
+            ]);
+    }
+
+    public function test_should_confirm_age_gate_with_database_cache_rate_limiter(): void
+    {
+        config(['cache.default' => 'database']);
+
+        $this->from('/')->post('/verificacion-edad')
+            ->assertRedirect('/')
+            ->assertCookie('vaprz_age_18', '1');
+
+        $this->from('/')->post('/verificacion-edad')
+            ->assertRedirect('/')
+            ->assertCookie('vaprz_age_18', '1');
     }
 }

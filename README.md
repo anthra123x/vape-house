@@ -105,6 +105,7 @@ Sincronizado con [`.env.example`](.env.example):
 | `DB_USERNAME` | string | Sí | Usuario de conexión | `postgres` |
 | `DB_PASSWORD` | string | Sí | Contraseña de PostgreSQL | `""` |
 | `DB_SSLMODE` | string | No | Modo TLS (`prefer` o `require`) | `prefer` |
+| `DB_PGSQL_DISABLE_PREPARES` | boolean | No | Desactiva prepared statements nombrados en `pdo_pgsql` (compatible con PgBouncer `-pooler`) | `true` |
 | `SESSION_DRIVER` | string | Sí | Almacenamiento de sesiones | `database` |
 | `QUEUE_CONNECTION` | string | Sí | Motor de colas | `database` |
 | `CACHE_STORE` | string | Sí | Driver de caché (`file` en local, `redis` en producción multi-nodo) | `file` |

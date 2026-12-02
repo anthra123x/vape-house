@@ -60,6 +60,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 500);
             }
 
-            return response()->view('errors::500', [], 500);
+            return response(
+                '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>500 | Error interno</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0a;color:#f4f4ef;font-family:system-ui,-apple-system,sans-serif;padding:2rem"><main style="max-width:34rem;border:1px solid #2a2a28;padding:2rem;background:#111110"><h1 style="margin:0 0 .75rem;font-size:1.25rem;letter-spacing:.04em;text-transform:uppercase">500 · Error interno</h1><p style="margin:0;color:#b8b8b0;line-height:1.5">No se pudo procesar la operación solicitada. Intenta de nuevo en unos momentos.</p></main></body></html>',
+                500,
+                ['Content-Type' => 'text/html; charset=UTF-8']
+            );
         });
     })->create();
