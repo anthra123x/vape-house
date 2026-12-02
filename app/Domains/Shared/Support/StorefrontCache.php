@@ -3,6 +3,7 @@
 namespace App\Domains\Shared\Support;
 
 use Closure;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -107,17 +108,94 @@ class StorefrontCache
             }
         }
 
-        $value = Cache::remember($versionedKey, $ttlSeconds, $resolver);
+        $l2Value = Cache::get($versionedKey);
+        if ($l2Value !== null) {
+            self::warmL1($l1, $versionedKey, $l2Value, $ttlSeconds);
 
-        if ($l1 !== null && $value !== null) {
-            try {
-                $l1->put($versionedKey, $value, $ttlSeconds);
-            } catch (Throwable) {
-                // Non-fatal L1 warm failure
-            }
+            return self::$requestItems[$versionedKey] = $l2Value;
         }
 
+        $value = self::resolveWithStampedeLock($versionedKey, $ttlSeconds, $resolver, $l1);
+
         return self::$requestItems[$versionedKey] = $value;
+    }
+
+    /**
+     * Prevents cache stampedes on cold keys using distributed double-checked locking.
+     *
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $resolver
+     * @return TReturn
+     */
+    private static function resolveWithStampedeLock(
+        string $versionedKey,
+        int $ttlSeconds,
+        Closure $resolver,
+        ?Repository $l1,
+    ): mixed {
+        try {
+            return Cache::lock("lock:{$versionedKey}", 10)->block(3, static function () use (
+                $versionedKey,
+                $ttlSeconds,
+                $resolver,
+                $l1,
+            ) {
+                if ($l1 !== null) {
+                    try {
+                        $l1Value = $l1->get($versionedKey);
+                        if ($l1Value !== null) {
+                            return $l1Value;
+                        }
+                    } catch (Throwable) {
+                        // Continue to L2 check
+                    }
+                }
+
+                $l2Value = Cache::get($versionedKey);
+                if ($l2Value !== null) {
+                    self::warmL1($l1, $versionedKey, $l2Value, $ttlSeconds);
+
+                    return $l2Value;
+                }
+
+                $fresh = $resolver();
+                if ($fresh !== null) {
+                    Cache::put($versionedKey, $fresh, $ttlSeconds);
+                    self::warmL1($l1, $versionedKey, $fresh, $ttlSeconds);
+                }
+
+                return $fresh;
+            });
+        } catch (LockTimeoutException|Throwable) {
+            $fallback = Cache::get($versionedKey);
+            if ($fallback !== null) {
+                self::warmL1($l1, $versionedKey, $fallback, $ttlSeconds);
+
+                return $fallback;
+            }
+
+            $fresh = $resolver();
+            if ($fresh !== null) {
+                Cache::put($versionedKey, $fresh, $ttlSeconds);
+                self::warmL1($l1, $versionedKey, $fresh, $ttlSeconds);
+            }
+
+            return $fresh;
+        }
+    }
+
+    private static function warmL1(?Repository $l1, string $versionedKey, mixed $value, int $ttlSeconds): void
+    {
+        if ($l1 === null || $value === null) {
+            return;
+        }
+
+        try {
+            $l1->put($versionedKey, $value, $ttlSeconds);
+        } catch (Throwable) {
+            // Non-fatal L1 warm failure
+        }
     }
 
     public static function get(string $key, ?string $domain = null): mixed

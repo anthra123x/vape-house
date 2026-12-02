@@ -6,15 +6,22 @@ use App\Domains\Cart\Services\CartService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Payments\Gateways\SimulatedColombiaGateway;
 use App\Domains\Shared\Support\StorefrontCache;
+use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,7 +32,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Model::preventLazyLoading(! $this->app->isProduction());
+        $this->configureTrustedProxies();
+        $this->configureLazyLoadingVisibility();
+        $this->configureSlowQueryLogging();
 
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
@@ -38,6 +47,69 @@ class AppServiceProvider extends ServiceProvider
             StorefrontCache::flushMemory();
             CartService::flushMemory();
         });
+    }
+
+    private function configureTrustedProxies(): void
+    {
+        TrustProxies::withHeaders(
+            Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO
+        );
+
+        $configured = config('app.trusted_proxies');
+        if (! is_string($configured) || trim($configured) === '') {
+            TrustProxies::at([]);
+
+            return;
+        }
+
+        $trimmed = trim($configured);
+        if ($trimmed === '*' || $trimmed === '**') {
+            TrustProxies::at($trimmed);
+
+            return;
+        }
+
+        $proxies = array_values(array_filter(array_map('trim', explode(',', $trimmed))));
+        TrustProxies::at($proxies);
+    }
+
+    private function configureLazyLoadingVisibility(): void
+    {
+        Model::preventLazyLoading();
+
+        if ($this->app->isProduction()) {
+            Model::handleLazyLoadingViolationUsing(static function (Model $model, string $relation): void {
+                $message = sprintf('Attempted to lazy load [%s] on model [%s].', $relation, $model::class);
+                Log::error($message, [
+                    'model' => $model::class,
+                    'relation' => $relation,
+                ]);
+                report(new RuntimeException($message));
+            });
+
+            return;
+        }
+
+        Model::handleLazyLoadingViolationUsing(null);
+    }
+
+    private function configureSlowQueryLogging(): void
+    {
+        $thresholdMs = max(50, (int) config('app.slow_query_ms', 250));
+
+        DB::whenQueryingForLongerThan(
+            CarbonInterval::milliseconds($thresholdMs),
+            static function (Connection $connection, QueryExecuted $event): void {
+                Log::warning('Slow database query detected', [
+                    'connection' => $connection->getName(),
+                    'time_ms' => round($event->time, 2),
+                    'sql' => $event->sql,
+                ]);
+            }
+        );
     }
 
     private function configureRoutePatterns(): void

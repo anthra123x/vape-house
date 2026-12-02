@@ -9,10 +9,14 @@ use Throwable;
 
 class HealthController extends Controller
 {
+    private const STALE_QUEUE_THRESHOLD_SECONDS = 300;
+
     public function __invoke(): JsonResponse
     {
         $databaseOk = false;
         $cacheOk = false;
+        $queueOk = true;
+        $pendingJobs = 0;
 
         try {
             DB::selectOne('SELECT 1');
@@ -36,14 +40,38 @@ class HealthController extends Controller
             $cacheOk = false;
         }
 
-        $allOk = $databaseOk && $cacheOk;
+        if ($databaseOk && config('queue.default') === 'database') {
+            try {
+                $stats = DB::table('jobs')
+                    ->whereNull('reserved_at')
+                    ->selectRaw('COUNT(*) AS cnt, MIN(created_at) AS oldest_created_at')
+                    ->first();
+
+                $pendingJobs = (int) ($stats->cnt ?? 0);
+                $oldestCreatedAt = $stats?->oldest_created_at;
+
+                if ($pendingJobs > 0 && is_numeric($oldestCreatedAt)) {
+                    $ageSeconds = max(0, time() - (int) $oldestCreatedAt);
+                    if ($ageSeconds > self::STALE_QUEUE_THRESHOLD_SECONDS) {
+                        $queueOk = false;
+                    }
+                }
+            } catch (Throwable) {
+                $queueOk = false;
+            }
+        }
+
+        $allOk = $databaseOk && $cacheOk && $queueOk;
 
         return response()->json([
             'status' => $allOk ? 'ok' : 'degraded',
             'checks' => [
                 'database' => $databaseOk ? 'ok' : 'error',
                 'cache' => $cacheOk ? 'ok' : 'error',
+                'queue' => $queueOk ? 'ok' : 'degraded',
             ],
+            'queue_pending' => $pendingJobs,
+            'sentry' => filled(config('sentry.dsn')) ? 'configured' : 'unconfigured',
         ], $allOk ? 200 : 503);
     }
 }
