@@ -1,6 +1,7 @@
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 interface LoginProps {
@@ -9,6 +10,7 @@ interface LoginProps {
 }
 
 export default function Login({ status, canResetPassword }: LoginProps) {
+    const pageErrors = (usePage().props as { errors?: Record<string, string> }).errors;
     const { data, setData, post, processing, errors, reset } = useForm<{
         email: string;
         password: string;
@@ -41,7 +43,17 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                     {status && <div className="mt-4 border border-[#0D0D0C] bg-[#C8DF2D] p-2.5 text-xs font-bold">{status}</div>}
 
-                    <form onSubmit={submit} className="mt-6 space-y-4 text-xs">
+                    <div className="mt-6">
+                        <GoogleAuthButton label="CONTINUAR CON GOOGLE" error={pageErrors?.google} />
+                    </div>
+
+                    <div className="my-5 flex items-center gap-3 text-[10px] font-bold tracking-[0.18em] text-[#57564F] uppercase">
+                        <span className="h-px flex-1 bg-[#0D0D0C]/20" />
+                        <span>o con tu correo</span>
+                        <span className="h-px flex-1 bg-[#0D0D0C]/20" />
+                    </div>
+
+                    <form onSubmit={submit} className="space-y-4 text-xs">
                         <div>
                             <label htmlFor="email" className="block font-bold uppercase">
                                 Correo electrónico
