@@ -9,7 +9,7 @@ declare global {
     const route: typeof routeFn;
 }
 
-const appName = import.meta.env.VITE_APP_NAME || 'VAPRZ Bogotá';
+const appName = (import.meta.env.VITE_APP_NAME || 'VAPRZ').replace(/\s+Bogot[aá]/iu, '').trim() || 'VAPRZ';
 
 createInertiaApp({
     title: (title) => (title ? `${title} · ${appName}` : appName),

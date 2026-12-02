@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'VAPRZ Bogotá') }}</title>
+        <title inertia>{{ config('store.brand_name', 'VAPRZ') }}</title>
         <meta name="description" content="Tienda de vapers, pods, desechables y sales de nicotina en Colombia. Envíos nacionales, cupones, regalos por compra y Club VAPRZ.">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">

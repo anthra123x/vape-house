@@ -60,7 +60,7 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
 
     return (
         <UrbanStoreLayout cartOpenExternal={cartOpen} onCartOpenChangeExternal={setCartOpen}>
-            <Head title="Vape House Bogotá · Desechables, Pods & Sales" />
+            <Head title="Vape House · Desechables, Pods & Sales" />
 
             {/* 1. HERO SECTION ON PAPER BACKGROUND */}
             <section className="relative overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-16">
