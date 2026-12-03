@@ -97,7 +97,7 @@ Sincronizado con [`.env.example`](.env.example):
 | `APP_DEBUG` | boolean | Sí | Modo depuración (desactivar en producción) | `true` |
 | `APP_TIMEZONE` | string | Sí | Zona horaria del sistema | `America/Bogota` |
 | `APP_URL` | url | Sí | URL base de la aplicación | `http://127.0.0.1:8000` |
-| `APP_SLOW_REQUEST_MS` | integer | No | Umbral en ms para registrar respuestas HTTP lentas | `1000` |
+| `APP_SLOW_REQUEST_MS` | integer | No | Umbral en ms para registrar respuestas HTTP lentas | `400` |
 | `TRUSTED_PROXIES` | string | Sí (prod) | Subredes/IPs confiables para cabeceras proxy (`Request::setTrustedProxies`) | `127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` |
 | `APP_LOCALE` | string | No | Idioma principal | `es` |
 | `SENTRY_LARAVEL_DSN` | string | No | DSN de Sentry para errores y trazas en runtime | `""` |
@@ -111,9 +111,9 @@ Sincronizado con [`.env.example`](.env.example):
 | `DB_PASSWORD` | string | Sí | Contraseña de PostgreSQL | `""` |
 | `DB_SSLMODE` | string | No | Modo TLS (`prefer` o `require`) | `prefer` |
 | `DB_PGSQL_DISABLE_PREPARES` | boolean | No | Desactiva prepared statements nombrados en `pdo_pgsql` (compatible con PgBouncer `-pooler`) | `true` |
-| `DB_SLOW_QUERY_MS` | integer | No | Umbral en ms para alertar consultas SQL lentas | `250` |
+| `DB_SLOW_QUERY_MS` | integer | No | Umbral en ms para alertar consultas SQL lentas | `80` |
 | `SESSION_DRIVER` | string | Sí | Almacenamiento de sesiones (`database` local, `cookie` recomendado en serverless) | `database` |
-| `QUEUE_CONNECTION` | string | Sí | Motor de colas | `database` |
+| `QUEUE_CONNECTION` | string | Sí | Motor de colas (`sync` por defecto sin worker externo, `database` si hay worker) | `sync` |
 | `QUEUE_WORKER_ENABLED` | boolean | No | Arranca `queue:work` dentro del contenedor si no hay worker externo | `false` |
 | `QUEUE_DRAIN_TOKEN` | string | Sí (serverless) | Bearer token para drenar la cola vía `POST /internal/queue/drain` | `""` |
 | `CACHE_STORE` | string | Sí | Driver L2 de caché (`file` en local, `database` o `redis` en producción) | `file` |
@@ -192,9 +192,12 @@ Para servir renderizado en servidor (SSR) en producción, ejecutar simultáneame
 | :--- | :--- | :--- | :--- |
 | `GET` | `/up` | Público | Healthcheck HTTP nativo de Laravel |
 | `GET` | `/healthz` | Público | Healthcheck JSON (PostgreSQL, caché, estado de cola `queue_pending` y `sentry`) sin sesión |
-| `GET` | `/` | Público | Portada editorial con drops destacados, categorías y beneficios |
-| `GET` | `/catalogo` | Público | Catálogo filtrable (`search`, `category`, `brand`, `nicotine`, `sort`) |
-| `GET` | `/productos/{slug}` | Público | Detalle de producto, ficha técnica y selector de sabor/nicotina |
+| `GET` | `/sitemap.xml` | Público | Sitemap XML cacheado en borde (`s-maxage=300`) sin sesión |
+| `GET` | `/` | Público | Portada editorial stateless con `Cache-Control: public, s-maxage=60` para anónimos |
+| `GET` | `/catalogo` | Público | Catálogo filtrable (`search`, `category`, `brand`, `nicotine`, `sort`) cacheable para anónimos |
+| `GET` | `/productos/{slug}` | Público | Detalle de producto cacheable para anónimos |
+| `GET` | `/storefront/csrf` | Público | Inicializa cookie `XSRF-TOKEN` bajo demanda antes de mutaciones anónimas |
+| `GET` | `/storefront/context` | Público | Hidrata en cliente `auth`, `cart` y estado 18+ cuando el HTML vino de caché CDN |
 | `GET` | `/terminos` | Público | Términos y condiciones de uso y verificación 18+ |
 | `GET` | `/privacidad` | Público | Política de tratamiento de datos personales |
 | `GET` | `/retracto` | Público | Derecho de retracto, reversiones y garantías |
@@ -233,8 +236,8 @@ Para servir renderizado en servidor (SSR) en producción, ejecutar simultáneame
 ## Despliegue y contenedores
 
 El repositorio incluye [`vercel.json`](vercel.json), [`Dockerfile.vercel`](Dockerfile.vercel), [`docker-compose.yml`](docker-compose.yml), [`.env.staging.example`](.env.staging.example), `.vercelignore` y [`.dockerignore`](.dockerignore) con paridad local/producción (**PHP 8.4-fpm-bookworm** + `opcache + jit + apcu + pdo_pgsql`, `nginx`, **Node 22** SSR y **PostgreSQL 18** con `shared_preload_libraries=pg_stat_statements`):
-1. **Separación Build vs Runtime**: Durante el build OCI se optimiza Composer, se compilan assets de cliente (`public/build/`) y SSR (`bootstrap/ssr/ssr.js` vía `npm run build:ssr`) y se pregeneran `route:cache`, `view:cache` y `data:cache-structures`. Al arrancar [`docker/entrypoint.sh`](docker/entrypoint.sh) se genera `/tmp/laravel-cache/config.php` (`config:cache`), se inicia `php artisan inertia:start-ssr` (si `INERTIA_SSR_ENABLED=true`) y opcionalmente el worker (`QUEUE_WORKER_ENABLED=true`).
-2. **Caché multinivel y prevención de stampede**: `StorefrontCache` usa `L0` (memoria por petición) → `L1` (`apcu`) → `L2` (`database` o `redis`) con `Cache::lock(...)` distribuido para evitar reconstrucciones concurrentes ante expiración de caché; `RateLimiter` se ejecuta sobre `apc` (`CACHE_LIMITER=apc`).
+1. **Separación Build vs Runtime**: Durante el build OCI se optimiza Composer, se compilan assets de cliente (`public/build/`) y SSR (`bootstrap/ssr/ssr.js` vía `npm run build:ssr`) y se pregeneran `route:cache`, `view:cache` y `data:cache-structures`. Al arrancar [`docker/entrypoint.sh`](docker/entrypoint.sh) se genera `/tmp/laravel-cache/config.php` (`config:cache`), se supervisa `node bootstrap/ssr/ssr.js` con autorestart (`INERTIA_SSR_ENABLED=true`, timeout 2s vía `InertiaHttpGateway`) y opcionalmente el worker (`QUEUE_WORKER_ENABLED=true`), con Nginx emitiendo tiempos `rt/urt/ucs/rid` y `pm.max_children=10` en PHP-FPM.
+2. **Entrega stateless en borde y caché multinivel**: `OptionalStorefrontSessionMiddleware` omite cookies de sesión/CSRF en `GET` anónimos de vitrina (`Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300`, `Vary: Accept-Encoding, X-Inertia`), evitando `Set-Cookie` innecesarios y reduciendo Ziggy a un único bloque filtrado en `config/ziggy.php`. `StorefrontCache` coordina `L0` → `L1` (`apcu`) → `L2` (`database`/`redis`) con épocas para `catalog`, `catalog_meta`, `promotions`, `shipping`, `home` (`HomePayloadService`) y `admin` (`AdminDashboardService`).
 3. **Observabilidad y seguridad operativa**: `RequestContextMiddleware` propaga `X-Request-Id`, `stderr_json` emite logs estructurados en JSON para contenedores, `Sentry\Laravel` captura excepciones y consultas/peticiones lentas (`DB_SLOW_QUERY_MS`, `APP_SLOW_REQUEST_MS`), y `TrustProxies` restringe IPs confiables mediante `TRUSTED_PROXIES`.
 4. **Migraciones y staging**: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) valida PHP 8.4 + PostgreSQL 18 + `apcu` + `typescript:transform` + `build:ssr`, mientras [`.github/workflows/staging.yml`](.github/workflows/staging.yml) contempla migración y smoke checks antes de promover tráfico. En producción real, ejecutar `php artisan migrate --force` contra endpoint directo sin pooler y mantener `APP_ENV=production`, `APP_DEBUG=false`, `DB_SSLMODE=require`, `PAYMENTS_WEBHOOK_SECRET` (>= 24 caracteres) y `PAYMENTS_ALLOW_SANDBOX_CONFIRMATION=false`.
 

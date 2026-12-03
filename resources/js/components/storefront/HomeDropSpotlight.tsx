@@ -1,5 +1,6 @@
 import { BrushButton, TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { formatCop } from '@/lib/money';
+import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { Link, router } from '@inertiajs/react';
 import { ArrowUpRight, Check, PackageCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -31,11 +32,12 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
         product.capacityMl ? `${product.capacityMl} ML` : null,
     ].filter(Boolean) as string[];
 
-    const handleAddSpotlight = () => {
+    const handleAddSpotlight = async () => {
         const variantId = activeVariant?.id ?? product.defaultVariantId;
         if (!variantId || stock <= 0) return;
 
         setAdding(true);
+        await ensureCsrfCookie();
         router.post(
             route('cart.add'),
             {

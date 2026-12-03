@@ -56,6 +56,7 @@ export interface FlashMessages {
 
 export interface SharedData {
     name: string;
+    publicStorefrontCache?: boolean;
     quote?: { message: string; author: string };
     store: StoreConfig;
     auth: Auth;

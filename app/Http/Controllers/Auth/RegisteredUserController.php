@@ -6,6 +6,7 @@ use App\Domains\Cart\Services\CartService;
 use App\Domains\Identity\Actions\RegisterUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterUserRequest;
+use App\Http\Support\StorefrontStateCookies;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -29,6 +30,7 @@ class RegisteredUserController extends Controller
         );
 
         Auth::login($user);
+        StorefrontStateCookies::markAuthenticated($request, $user);
 
         return to_route('dashboard');
     }

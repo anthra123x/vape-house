@@ -3,8 +3,8 @@ import { HomeCatalogShowcase } from '@/components/storefront/HomeCatalogShowcase
 import { HomeCategoriesSection } from '@/components/storefront/HomeCategoriesSection';
 import { HomeHeroSection } from '@/components/storefront/HomeHeroSection';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
-import { SharedData } from '@/types';
-import { Head, usePage } from '@inertiajs/react';
+import { useStorefrontSession } from '@/lib/storefrontContext';
+import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 
 interface WelcomeProps {
@@ -16,7 +16,7 @@ interface WelcomeProps {
 }
 
 export default function Welcome({ featuredDrops, categories, activeCoupons, activeGifts, shippingHighlights }: WelcomeProps) {
-    const { auth, store } = usePage<SharedData>().props;
+    const { auth, store } = useStorefrontSession();
     const [cartOpen, setCartOpen] = useState(false);
 
     return (

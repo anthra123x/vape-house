@@ -4,6 +4,7 @@ import { WhatsAppInquiryAction } from '@/components/storefront/WhatsAppContact';
 import { BrushButton, LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { formatCop } from '@/lib/money';
+import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Check, Minus, Plus, ShieldAlert } from 'lucide-react';
@@ -26,9 +27,10 @@ export default function ProductShow({ product, related }: ProductShowProps) {
 
     const activeVariant = card.variants.find((v) => v.id === selectedVariantId) ?? defaultVariant;
 
-    const handleAddToCart = () => {
+    const handleAddToCart = async () => {
         if (!activeVariant || activeVariant.availableStock <= 0) return;
         setAdding(true);
+        await ensureCsrfCookie();
         router.post(
             route('cart.add'),
             { variant_id: activeVariant.id, quantity },

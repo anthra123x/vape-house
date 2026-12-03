@@ -3,8 +3,7 @@ import { CartDrawer } from '@/components/storefront/CartDrawer';
 import { StoreFooter } from '@/components/storefront/StoreFooter';
 import { StoreHeader } from '@/components/storefront/StoreHeader';
 import { buildWhatsAppUrl, formatWhatsAppDisplay, WhatsAppFloatingWidget } from '@/components/storefront/WhatsAppContact';
-import { SharedData } from '@/types';
-import { usePage } from '@inertiajs/react';
+import { useStorefrontSession } from '@/lib/storefrontContext';
 import { type ReactNode, useEffect, useState } from 'react';
 
 interface UrbanStoreLayoutProps {
@@ -14,7 +13,7 @@ interface UrbanStoreLayoutProps {
 }
 
 export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeExternal }: UrbanStoreLayoutProps) {
-    const { store, cart, flash } = usePage<SharedData>().props;
+    const { store, cart, flash } = useStorefrontSession();
     const [internalCartOpen, setInternalCartOpen] = useState(false);
     const [whatsappOpen, setWhatsappOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);

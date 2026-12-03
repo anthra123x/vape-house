@@ -7,13 +7,15 @@
         <title inertia>{{ config('store.brand_name', 'VAPRZ') }}</title>
         <meta name="description" content="Tienda de vapers, pods, desechables y sales de nicotina en Colombia. Envíos nacionales, cupones, regalos por compra y Club VAPRZ.">
 
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+
         <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-latin.woff2" crossorigin>
         <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-latin.woff2" crossorigin>
         @if (($page['component'] ?? null) === 'welcome')
             <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
         @endif
 
-        @routes(null, \Illuminate\Support\Facades\Vite::cspNonce())
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead

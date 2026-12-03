@@ -28,4 +28,21 @@ class CartData extends Data
         public ?CouponEvaluationData $appliedCoupon,
         public PromotionProgressData $promotions,
     ) {}
+
+    public static function blank(?int $taxRatePercent = null): self
+    {
+        return new self(
+            id: 0,
+            items: [],
+            itemsCount: 0,
+            subtotalCop: 0,
+            discountCop: 0,
+            taxRatePercent: $taxRatePercent ?? (int) config('store.legal.iva_rate', 19),
+            includedIvaCop: 0,
+            freeShippingFromCoupon: false,
+            estimatedEarnablePoints: 0,
+            appliedCoupon: null,
+            promotions: new PromotionProgressData([], null, 0, false),
+        );
+    }
 }

@@ -6,6 +6,7 @@ use App\Domains\Cart\Services\CartService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Payments\Gateways\SimulatedColombiaGateway;
 use App\Domains\Shared\Support\StorefrontCache;
+use App\Support\InertiaHttpGateway;
 use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Connection;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Ssr\Gateway;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PaymentGatewayInterface::class, SimulatedColombiaGateway::class);
+        $this->app->bind(Gateway::class, InertiaHttpGateway::class);
     }
 
     public function boot(): void

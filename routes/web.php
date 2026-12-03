@@ -11,11 +11,16 @@ use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\LegalController;
+use App\Http\Controllers\Storefront\SitemapController;
+use App\Http\Controllers\Storefront\StorefrontContextController;
 use App\Http\Controllers\Webhooks\PaymentWebhookController;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\OptionalStorefrontSessionMiddleware;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -26,36 +31,73 @@ Route::get('/healthz', HealthController::class)
         AddQueuedCookiesToResponse::class,
         StartSession::class,
         ShareErrorsFromSession::class,
+        ValidateCsrfToken::class,
         VerifyCsrfToken::class,
         HandleInertiaRequests::class,
+        AddLinkHeadersForPreloadedAssets::class,
     ])
     ->name('healthz');
 
-Route::get('/', HomeController::class)
+Route::get('/sitemap.xml', SitemapController::class)
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        ValidateCsrfToken::class,
+        VerifyCsrfToken::class,
+        HandleInertiaRequests::class,
+        AddLinkHeadersForPreloadedAssets::class,
+    ])
     ->middleware('throttle:storefront-read')
-    ->name('home');
+    ->name('sitemap');
 
-Route::get('/catalogo', [CatalogController::class, 'index'])
+Route::middleware(OptionalStorefrontSessionMiddleware::class)
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        ValidateCsrfToken::class,
+        VerifyCsrfToken::class,
+    ])
+    ->group(function () {
+        Route::get('/', HomeController::class)
+            ->middleware('throttle:storefront-read')
+            ->name('home');
+
+        Route::get('/catalogo', [CatalogController::class, 'index'])
+            ->middleware('throttle:storefront-read')
+            ->name('catalog.index');
+        Route::get('/productos/{slug}', [CatalogController::class, 'show'])
+            ->middleware('throttle:storefront-read')
+            ->where('slug', '[a-z0-9-]+')
+            ->name('catalog.show');
+
+        Route::get('/terminos', [LegalController::class, 'terms'])
+            ->middleware('throttle:storefront-read')
+            ->name('legal.terms');
+        Route::get('/privacidad', [LegalController::class, 'privacy'])
+            ->middleware('throttle:storefront-read')
+            ->name('legal.privacy');
+        Route::get('/retracto', [LegalController::class, 'retract'])
+            ->middleware('throttle:storefront-read')
+            ->name('legal.retract');
+    });
+
+Route::get('/storefront/csrf', [StorefrontContextController::class, 'csrf'])
+    ->withoutMiddleware([HandleInertiaRequests::class, AddLinkHeadersForPreloadedAssets::class])
     ->middleware('throttle:storefront-read')
-    ->name('catalog.index');
-Route::get('/productos/{slug}', [CatalogController::class, 'show'])
+    ->name('storefront.csrf');
+
+Route::get('/storefront/context', [StorefrontContextController::class, 'context'])
+    ->withoutMiddleware([HandleInertiaRequests::class, AddLinkHeadersForPreloadedAssets::class])
     ->middleware('throttle:storefront-read')
-    ->where('slug', '[a-z0-9-]+')
-    ->name('catalog.show');
+    ->name('storefront.context');
 
 Route::post('/verificacion-edad', [AgeVerificationController::class, 'store'])
     ->middleware('throttle:age-verify')
     ->name('age.verify');
-
-Route::get('/terminos', [LegalController::class, 'terms'])
-    ->middleware('throttle:storefront-read')
-    ->name('legal.terms');
-Route::get('/privacidad', [LegalController::class, 'privacy'])
-    ->middleware('throttle:storefront-read')
-    ->name('legal.privacy');
-Route::get('/retracto', [LegalController::class, 'retract'])
-    ->middleware('throttle:storefront-read')
-    ->name('legal.retract');
 
 Route::prefix('carrito')->name('cart.')->group(function () {
     Route::post('/agregar', [CartController::class, 'add'])
@@ -136,8 +178,10 @@ Route::post('/internal/queue/drain', QueueDrainController::class)
         AddQueuedCookiesToResponse::class,
         StartSession::class,
         ShareErrorsFromSession::class,
+        ValidateCsrfToken::class,
         VerifyCsrfToken::class,
         HandleInertiaRequests::class,
+        AddLinkHeadersForPreloadedAssets::class,
     ])
     ->middleware('throttle:webhooks')
     ->name('internal.queue.drain');

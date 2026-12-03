@@ -1,4 +1,5 @@
 import { formatCop } from '@/lib/money';
+import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { router } from '@inertiajs/react';
 import { Tag, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
@@ -12,10 +13,11 @@ export function CartCouponSection({ appliedCoupon, couponError }: CartCouponSect
     const [couponCode, setCouponCode] = useState('');
     const [applyingCoupon, setApplyingCoupon] = useState(false);
 
-    const handleApplyCoupon = (e: FormEvent) => {
+    const handleApplyCoupon = async (e: FormEvent) => {
         e.preventDefault();
         if (!couponCode.trim()) return;
         setApplyingCoupon(true);
+        await ensureCsrfCookie();
         router.post(
             route('cart.coupon.apply'),
             { code: couponCode.trim() },
@@ -27,7 +29,8 @@ export function CartCouponSection({ appliedCoupon, couponError }: CartCouponSect
         );
     };
 
-    const handleRemoveCoupon = () => {
+    const handleRemoveCoupon = async () => {
+        await ensureCsrfCookie();
         router.delete(route('cart.coupon.remove'), { preserveScroll: true });
     };
 

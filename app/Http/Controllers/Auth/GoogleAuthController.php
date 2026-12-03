@@ -6,6 +6,7 @@ use App\Domains\Cart\Services\CartService;
 use App\Domains\Identity\Actions\AuthenticateWithGoogleAction;
 use App\Domains\Shared\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
+use App\Http\Support\StorefrontStateCookies;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -87,6 +88,7 @@ class GoogleAuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        StorefrontStateCookies::markAuthenticated($request, $user);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -108,4 +110,3 @@ class GoogleAuthController extends Controller
         return url(route('auth.google.callback', absolute: false));
     }
 }
-

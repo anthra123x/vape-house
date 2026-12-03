@@ -118,7 +118,7 @@ class ShippingRateService
         return ShippingRateData::fromModel($rate->refresh());
     }
 
-    private function toQuote(ShippingRateData $rate, int $subtotalAfterDiscountCop, bool $hasFreeShippingCoupon): ShippingQuoteData
+    public function toQuote(ShippingRateData $rate, int $subtotalAfterDiscountCop, bool $hasFreeShippingCoupon): ShippingQuoteData
     {
         $meetsThreshold = $rate->freeShippingThresholdCop !== null
             && $subtotalAfterDiscountCop >= $rate->freeShippingThresholdCop;

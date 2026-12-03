@@ -3,6 +3,7 @@
 use App\Domains\Shared\Exceptions\DomainException;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\OptionalStorefrontSessionMiddleware;
 use App\Http\Middleware\RequestContextMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Database\QueryException;
@@ -11,6 +12,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -25,8 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             HandleInertiaRequests::class,
-            AddLinkHeadersForPreloadedAssets::class,
+            AddLinkHeadersForPreloadedAssets::using(3),
         ]);
+
+        $middleware->prependToPriorityList(ThrottleRequests::class, OptionalStorefrontSessionMiddleware::class);
+        $middleware->prependToPriorityList(ThrottleRequestsWithRedis::class, OptionalStorefrontSessionMiddleware::class);
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,

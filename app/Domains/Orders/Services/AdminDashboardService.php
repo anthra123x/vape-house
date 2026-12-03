@@ -11,6 +11,7 @@ use App\Domains\Promotions\DTOs\GiftRuleData;
 use App\Domains\Promotions\Models\Coupon;
 use App\Domains\Promotions\Models\GiftRule;
 use App\Domains\Shared\Enums\OrderStatus;
+use App\Domains\Shared\Support\StorefrontCache;
 use App\Domains\Shipping\Services\ShippingRateService;
 use App\Models\User;
 
@@ -24,6 +25,16 @@ class AdminDashboardService
      * @return array<string, mixed>
      */
     public function getOverviewProps(): array
+    {
+        return StorefrontCache::remember('admin:overview:v1', 30, function (): array {
+            return $this->buildOverviewProps();
+        }, 'admin');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildOverviewProps(): array
     {
         $orderStats = Order::query()
             ->selectRaw(

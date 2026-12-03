@@ -23,6 +23,7 @@ use App\Domains\Shared\Enums\PaymentMethod;
 use App\Domains\Shared\Enums\PaymentStatus;
 use App\Domains\Shared\Exceptions\DomainException;
 use App\Domains\Shared\Support\MoneyCop;
+use App\Domains\Shared\Support\StorefrontCache;
 use App\Domains\Shipping\Services\ShippingRateService;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -276,6 +277,7 @@ class PlaceOrderAction
         });
 
         CartService::flushMemory();
+        StorefrontCache::invalidate('admin');
 
         if ($input->saveAddress) {
             $alreadyExists = $user->addresses()

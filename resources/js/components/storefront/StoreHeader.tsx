@@ -1,5 +1,5 @@
 import { AcidAsterisk, BrushButton } from '@/components/urban/UrbanPrimitives';
-import { SharedData } from '@/types';
+import { useStorefrontSession } from '@/lib/storefrontContext';
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ interface StoreHeaderProps {
 }
 
 export function StoreHeader({ scrolled, itemsCount, whatsappUrl, onOpenCart, onOpenWhatsapp }: StoreHeaderProps) {
-    const { store, auth } = usePage<SharedData>().props;
+    const { store, auth } = useStorefrontSession();
     const currentUrl = usePage().url;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

@@ -65,6 +65,7 @@ class InventoryService
         }
 
         StorefrontCache::invalidate('catalog');
+        StorefrontCache::invalidate('promotions');
 
         return $variants;
     }
@@ -85,6 +86,7 @@ class InventoryService
                 'reason' => $reason,
             ]);
             StorefrontCache::invalidate('catalog');
+            StorefrontCache::invalidate('promotions');
         }
 
         return $locked->refresh();
@@ -132,5 +134,6 @@ class InventoryService
         }
 
         StorefrontCache::invalidate('catalog');
+        StorefrontCache::invalidate('promotions');
     }
 }

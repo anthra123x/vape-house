@@ -116,4 +116,17 @@ class CatalogRepository
             ->orderBy('name')
             ->get();
     }
+
+    /**
+     * @return Collection<int, Product>
+     */
+    public function activeSitemapProducts(): Collection
+    {
+        return Product::query()
+            ->where('is_active', true)
+            ->select(['id', 'slug', 'updated_at'])
+            ->orderByDesc('is_featured')
+            ->orderBy('id')
+            ->get();
+    }
 }

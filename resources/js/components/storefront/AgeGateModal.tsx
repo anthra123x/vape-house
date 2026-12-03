@@ -1,22 +1,34 @@
 import { UrbanDatePicker } from '@/components/urban/UrbanDatePicker';
 import { AcidAsterisk, BrushButton, LimeHighlight, TapeStrip } from '@/components/urban/UrbanPrimitives';
-import { SharedData } from '@/types';
-import { router, usePage } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { ensureCsrfCookie, hasClientCookie, useStorefrontSession } from '@/lib/storefrontContext';
+import { router } from '@inertiajs/react';
+import { FormEvent, useEffect, useState } from 'react';
 
 export function AgeGateModal() {
-    const { ageGateAccepted, ageGateBlocked, store, errors } = usePage<SharedData>().props;
+    const { ageGateAccepted, ageGateBlocked, publicStorefrontCache, hydratedFromClient, store, errors } = useStorefrontSession();
     const [birthDate, setBirthDate] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [acceptedLocal, setAcceptedLocal] = useState(false);
     const [denied, setDenied] = useState(Boolean(ageGateBlocked));
+    const [clientReady, setClientReady] = useState(!publicStorefrontCache);
     const [clientError, setClientError] = useState<string | null>(null);
 
-    if (ageGateAccepted || acceptedLocal) {
+    useEffect(() => {
+        if (!publicStorefrontCache) {
+            setClientReady(true);
+            return;
+        }
+        if (hasClientCookie('vaprz_age_hint') && !hydratedFromClient) {
+            return;
+        }
+        setClientReady(true);
+    }, [publicStorefrontCache, hydratedFromClient]);
+
+    if (!clientReady || ageGateAccepted || acceptedLocal) {
         return null;
     }
 
-    const handleConfirm = (e: FormEvent) => {
+    const handleConfirm = async (e: FormEvent) => {
         e.preventDefault();
         setClientError(null);
 
@@ -26,6 +38,7 @@ export function AgeGateModal() {
         }
 
         setSubmitting(true);
+        await ensureCsrfCookie();
         router.post(
             route('age.verify'),
             { birth_date: birthDate },

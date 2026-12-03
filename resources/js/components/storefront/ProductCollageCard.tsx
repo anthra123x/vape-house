@@ -1,5 +1,6 @@
 import { TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { formatCop } from '@/lib/money';
+import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { Link, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -30,10 +31,11 @@ export function ProductCollageCard({ product, onAdded, tilt = 'none' }: ProductC
             ? `${product.capacityMl} ML`
             : null;
 
-    const handleQuickAdd = () => {
+    const handleQuickAdd = async () => {
         const variantId = activeVariant?.id ?? product.defaultVariantId;
         if (!variantId || activeStock <= 0) return;
         setAdding(true);
+        await ensureCsrfCookie();
         router.post(
             route('cart.add'),
             {

@@ -76,7 +76,21 @@ cleanup() {
 
 trap 'cleanup 0' INT TERM
 
+SSR_RESTARTS=0
+MAX_SSR_RESTARTS=3
+
 while kill -0 "$FPM_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
+    if [ -n "${SSR_PID:-}" ] && ! kill -0 "$SSR_PID" 2>/dev/null; then
+        if [ "$STOPPING" -eq 0 ] && [ "${INERTIA_SSR_ENABLED}" = "true" ] && [ "$SSR_RESTARTS" -lt "$MAX_SSR_RESTARTS" ]; then
+            SSR_RESTARTS=$((SSR_RESTARTS + 1))
+            echo "[entrypoint] SSR process (pid=$SSR_PID) exited unexpectedly; restarting ($SSR_RESTARTS/$MAX_SSR_RESTARTS)" >&2
+            node /var/www/html/bootstrap/ssr/ssr.js &
+            SSR_PID=$!
+        else
+            echo "[entrypoint] SSR process exited permanently; shutting down" >&2
+            cleanup 1
+        fi
+    fi
     sleep 1
 done
 

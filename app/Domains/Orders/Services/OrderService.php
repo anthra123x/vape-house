@@ -11,6 +11,7 @@ use App\Domains\Shared\Enums\OrderStatus;
 use App\Domains\Shared\Enums\PaymentMethod;
 use App\Domains\Shared\Enums\PaymentStatus;
 use App\Domains\Shared\Exceptions\DomainException;
+use App\Domains\Shared\Support\StorefrontCache;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -45,7 +46,7 @@ class OrderService
 
     public function confirmPaymentFromWebhook(string $orderNumber, string $payloadHash, string $status = 'approved'): string
     {
-        return DB::transaction(function () use ($orderNumber, $payloadHash, $status): string {
+        $result = DB::transaction(function () use ($orderNumber, $payloadHash, $status): string {
             if (PaymentWebhookEvent::query()
                 ->where('provider', 'simulated_colombia')
                 ->where('payload_hash', $payloadHash)
@@ -84,11 +85,17 @@ class OrderService
 
             return 'processed';
         });
+
+        if ($result === 'processed') {
+            StorefrontCache::invalidate('admin');
+        }
+
+        return $result;
     }
 
     public function confirmPayment(Order $order, User $actor): OrderData
     {
-        return DB::transaction(function () use ($order): OrderData {
+        $order = DB::transaction(function () use ($order): OrderData {
             /** @var Order $lockedOrder */
             $lockedOrder = Order::query()
                 ->with(['items', 'user'])
@@ -98,6 +105,10 @@ class OrderService
 
             return $this->markOrderPaid($lockedOrder);
         });
+
+        StorefrontCache::invalidate('admin');
+
+        return $order;
     }
 
     private function markOrderPaid(Order $lockedOrder): OrderData
@@ -140,7 +151,7 @@ class OrderService
 
     public function updateStatus(Order $order, OrderStatus $status, ?string $trackingCode, User $admin): OrderData
     {
-        return DB::transaction(function () use ($order, $status, $trackingCode, $admin): OrderData {
+        $updated = DB::transaction(function () use ($order, $status, $trackingCode, $admin): OrderData {
             /** @var Order $lockedOrder */
             $lockedOrder = Order::query()
                 ->with(['items', 'user'])
@@ -179,5 +190,9 @@ class OrderService
 
             return OrderData::fromModel($lockedOrder->refresh()->load(['items', 'user']));
         });
+
+        StorefrontCache::invalidate('admin');
+
+        return $updated;
     }
 }

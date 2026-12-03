@@ -6,6 +6,7 @@ use App\Domains\Cart\Actions\MergeGuestCartAction;
 use App\Domains\Cart\Services\CartService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Support\StorefrontStateCookies;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,7 @@ class AuthenticatedSessionController extends Controller
 
         if ($request->user()) {
             $mergeCart->execute($request->user(), $guestToken);
+            StorefrontStateCookies::markAuthenticated($request, $request->user());
         }
 
         return redirect()->intended(route('dashboard', absolute: false));
@@ -46,6 +48,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        StorefrontStateCookies::clearAuthState($request);
 
         return redirect('/');
     }

@@ -124,6 +124,33 @@ class CatalogService
     }
 
     /**
+     * @return array{products: array<int, array{slug: string, lastmod: string}>, categories: array<int, string>}
+     */
+    public function activeSitemapEntries(): array
+    {
+        return StorefrontCache::remember('seo:sitemap_entries', 300, function (): array {
+            $products = $this->repository->activeSitemapProducts()
+                ->map(fn (Product $product): array => [
+                    'slug' => $product->slug,
+                    'lastmod' => $product->updated_at?->toAtomString() ?? now()->toAtomString(),
+                ])
+                ->values()
+                ->all();
+
+            $categories = collect($this->categories())
+                ->pluck('slug')
+                ->filter(fn (mixed $slug): bool => is_string($slug) && $slug !== '')
+                ->values()
+                ->all();
+
+            return [
+                'products' => $products,
+                'categories' => $categories,
+            ];
+        }, 'catalog');
+    }
+
+    /**
      * @return array{
      *   items: array<int, ProductCardData>,
      *   pagination: array{currentPage: int, lastPage: int, total: int, perPage: int}

@@ -27,6 +27,8 @@ class StorefrontCache
         'catalog_meta' => 'storefront:catalog_meta_epoch',
         'shipping' => 'storefront:shipping_epoch',
         'promotions' => 'storefront:promotions_epoch',
+        'home' => 'storefront:home_epoch',
+        'admin' => 'storefront:admin_epoch',
     ];
 
     /**
@@ -255,9 +257,19 @@ class StorefrontCache
 
     public static function invalidate(?string $domain = null): void
     {
-        $domains = $domain === null
-            ? array_keys(self::DOMAIN_EPOCH_KEYS)
-            : [self::normalizeDomain($domain)];
+        if ($domain === null) {
+            $domains = array_keys(self::DOMAIN_EPOCH_KEYS);
+        } else {
+            $normalized = self::normalizeDomain($domain);
+            $domains = [$normalized];
+
+            if (in_array($normalized, ['catalog', 'catalog_meta', 'shipping', 'promotions'], true)) {
+                $domains[] = 'home';
+                $domains[] = 'admin';
+            }
+
+            $domains = array_values(array_unique($domains));
+        }
 
         $l1 = self::l1Store();
 
@@ -310,6 +322,14 @@ class StorefrontCache
 
         if ($key === 'categories' || $key === 'brands') {
             return 'catalog_meta';
+        }
+
+        if (str_starts_with($key, 'home:')) {
+            return 'home';
+        }
+
+        if (str_starts_with($key, 'admin:')) {
+            return 'admin';
         }
 
         return 'catalog';

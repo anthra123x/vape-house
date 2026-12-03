@@ -23,7 +23,10 @@ http {
     uwsgi_temp_path /tmp/nginx_uwsgi;
     scgi_temp_path /tmp/nginx_scgi;
 
-    access_log /dev/stdout combined;
+    log_format vaprz_timing '$remote_addr - [$time_local] "$request" $status $body_bytes_sent '
+        'rt=$request_time urt=$upstream_response_time ucs=$upstream_cache_status rid=$sent_http_x_request_id';
+
+    access_log /dev/stdout vaprz_timing;
 
     gzip on;
     gzip_static on;
@@ -63,13 +66,37 @@ http {
         location = /favicon.ico {
             access_log off;
             log_not_found off;
-            try_files $uri =204;
+            expires 7d;
+            add_header Cache-Control "public, max-age=604800";
+            try_files $uri =404;
+        }
+
+        location = /favicon.svg {
+            access_log off;
+            log_not_found off;
+            expires 7d;
+            add_header Cache-Control "public, max-age=604800";
+            try_files $uri =404;
         }
 
         location = /robots.txt {
             access_log off;
             log_not_found off;
-            try_files $uri =204;
+            expires 1h;
+            add_header Cache-Control "public, max-age=3600";
+            try_files $uri =404;
+        }
+
+        location ~* ^/(?:\.env|\.git|wp-login\.php|xmlrpc\.php) {
+            access_log off;
+            log_not_found off;
+            return 404;
+        }
+
+        location ~* \.(css|js|map|webp|png|jpe?g|gif|svg|woff2?|ico)$ {
+            access_log off;
+            log_not_found off;
+            try_files $uri =404;
         }
 
         location ^~ /build/assets/ {

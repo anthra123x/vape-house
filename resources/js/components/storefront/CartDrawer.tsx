@@ -3,10 +3,10 @@ import { CartItemRow } from '@/components/storefront/CartItemRow';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { BrushButton, BrushLink } from '@/components/urban/UrbanPrimitives';
 import { formatCop } from '@/lib/money';
-import { SharedData } from '@/types';
-import { Link, router, usePage } from '@inertiajs/react';
+import { ensureCsrfCookie, useStorefrontSession } from '@/lib/storefrontContext';
+import { Link, router } from '@inertiajs/react';
 import { Gift, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface CartDrawerProps {
     open: boolean;
@@ -14,18 +14,26 @@ interface CartDrawerProps {
 }
 
 export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
-    const { cart, auth, errors, store } = usePage<SharedData>().props;
+    const { cart, auth, errors, store } = useStorefrontSession();
     const [busyItemId, setBusyItemId] = useState<number | null>(null);
 
     const afterDiscount = Math.max(0, cart.subtotalCop - cart.discountCop);
 
-    const handleUpdateQty = (itemId: number, nextQty: number) => {
+    useEffect(() => {
+        if (open) {
+            void ensureCsrfCookie();
+        }
+    }, [open]);
+
+    const handleUpdateQty = async (itemId: number, nextQty: number) => {
         setBusyItemId(itemId);
+        await ensureCsrfCookie();
         router.patch(route('cart.update', itemId), { quantity: nextQty }, { preserveScroll: true, onFinish: () => setBusyItemId(null) });
     };
 
-    const handleRemoveItem = (itemId: number) => {
+    const handleRemoveItem = async (itemId: number) => {
         setBusyItemId(itemId);
+        await ensureCsrfCookie();
         router.delete(route('cart.remove', itemId), {
             preserveScroll: true,
             onFinish: () => setBusyItemId(null),
