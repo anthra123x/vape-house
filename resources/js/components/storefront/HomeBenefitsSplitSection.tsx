@@ -111,7 +111,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                 </div>
             </div>
 
-            <div className="relative overflow-hidden bg-[#C8DF2D] px-6 pt-14 pb-0 text-[#0D0D0C] sm:px-10 lg:px-14">
+            <div className="urban-wall-lime relative overflow-hidden px-6 pt-14 pb-0 text-[#0D0D0C] sm:px-10 lg:px-14">
                 <div className="grid h-full gap-6 sm:grid-cols-12">
                     <div className="flex flex-col justify-between pb-14 sm:col-span-7">
                         <div>

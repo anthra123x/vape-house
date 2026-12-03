@@ -54,11 +54,14 @@ export function ProductCollageCard({ product, onAdded, tilt = 'none' }: ProductC
 
     return (
         <article className={`anim-card-surface group relative flex flex-col ${tiltClass}`}>
-            {/* Torn scrap backdrop behind card */}
-            <div className="relative flex flex-1 flex-col bg-[#0D0D0C] p-3.5 text-[#EAE8E0] shadow-[7px_7px_0px_0px_rgba(13,13,12,0.18)]">
-                <TapeStrip className="absolute -top-2 left-5 -rotate-6" />
-                <TapeStrip className="absolute -top-2 right-6 rotate-6 opacity-75" />
-
+            {/* Brushed dark paint halo underneath pasted card */}
+            <span
+                aria-hidden="true"
+                className="urban-torn-card wall-ink pointer-events-none absolute inset-x-1 top-2 -bottom-2 translate-x-1 bg-[#0D0D0C]/20"
+            />
+            <TapeStrip className="absolute -top-2 left-5 z-20 -rotate-6" />
+            <TapeStrip className="absolute -top-2 right-6 z-20 rotate-6 opacity-80" />
+            <div className="urban-torn-card urban-grain-dark relative flex flex-1 flex-col p-3.5 text-[#EAE8E0]">
                 <Link href={route('catalog.show', product.slug)} className="relative block overflow-hidden bg-[#191917]">
                     <img
                         src={product.imagePath}

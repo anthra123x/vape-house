@@ -2,29 +2,57 @@ import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-export function TornEdgeDivider({ fill = '#0D0D0C', flip = false, className }: { fill?: string; flip?: boolean; className?: string }) {
+export function TornEdgeDivider({ fill = '#0E0E0D', flip = false, className }: { fill?: string; flip?: boolean; className?: string }) {
     return (
         <div
             aria-hidden="true"
             className={cn('pointer-events-none w-full overflow-hidden leading-none select-none', flip && 'rotate-180', className)}
         >
-            <svg viewBox="0 0 1440 44" preserveAspectRatio="none" className="block h-8 w-full md:h-11">
+            <svg viewBox="0 0 1440 64" preserveAspectRatio="none" className="block h-7 w-full md:h-11">
                 <path
                     fill={fill}
-                    d="M0,44 L0,22 L28,16 L54,24 L84,12 L118,21 L148,9 L179,19 L212,11 L248,24 L276,14 L312,20 L345,7 L379,18 L416,12 L448,25 L483,10 L519,17 L552,8 L591,21 L624,13 L658,23 L695,9 L732,19 L768,11 L804,22 L839,8 L875,18 L912,12 L947,24 L983,10 L1022,19 L1056,7 L1095,21 L1132,12 L1168,23 L1204,9 L1241,18 L1278,11 L1315,24 L1352,13 L1388,20 L1418,12 L1440,18 L1440,44 Z"
+                    d="M0,64 L0,34 L5,27 L12,33 L17,26 L24,27 L34,29 L38,35 L48,30 L57,27 L66,35 L70,33 L80,26 L89,31 L93,32 L98,34 L108,27 L117,25 L125,31 L130,30 L137,25 L144,30 L148,22 L156,23 L165,25 L176,28 L184,30 L194,26 L200,19 L205,24 L215,29 L226,28 L230,37 L238,31 L246,27 L254,34 L259,33 L266,25 L270,30 L275,34 L283,27 L288,25 L293,36 L299,27 L305,28 L315,37 L322,34 L331,32 L336,22 L343,38 L347,31 L356,30 L367,40 L378,33 L388,32 L398,36 L402,39 L407,33 L412,35 L423,34 L434,36 L445,43 L450,35 L454,45 L461,36 L468,44 L474,39 L482,45 L490,39 L501,36 L505,41 L514,35 L520,35 L526,42 L536,35 L543,33 L552,44 L561,36 L569,38 L574,33 L579,34 L587,34 L592,42 L598,37 L606,39 L610,39 L615,35 L620,40 L628,38 L635,39 L646,34 L650,32 L658,31 L664,38 L675,37 L679,32 L685,36 L691,33 L695,40 L702,38 L712,41 L719,40 L725,44 L734,39 L741,33 L746,34 L753,40 L761,40 L768,31 L777,39 L786,38 L795,50 L801,38 L805,33 L814,37 L819,36 L827,32 L834,39 L843,39 L848,40 L856,40 L864,38 L874,40 L882,37 L890,35 L899,37 L906,38 L912,39 L921,33 L928,39 L935,41 L940,36 L947,38 L957,33 L961,40 L966,38 L977,30 L982,34 L991,39 L1001,37 L1007,35 L1015,35 L1023,35 L1030,25 L1038,29 L1043,26 L1049,31 L1060,28 L1070,28 L1074,33 L1084,28 L1092,31 L1102,28 L1109,27 L1120,22 L1130,29 L1136,32 L1146,27 L1151,27 L1155,24 L1166,24 L1176,24 L1186,15 L1190,32 L1195,30 L1199,32 L1203,28 L1214,29 L1221,27 L1230,24 L1235,31 L1243,21 L1253,28 L1258,30 L1265,25 L1270,33 L1274,28 L1283,26 L1287,34 L1292,30 L1303,34 L1311,33 L1322,32 L1330,31 L1335,30 L1346,34 L1355,28 L1361,34 L1369,32 L1377,35 L1384,30 L1395,35 L1406,36 L1410,30 L1417,32 L1428,35 L1437,33 L1440,26 L1440,64 Z"
+                />
+                {/* Fine dry-brush bristle flecks along top edge of roller paint */}
+                <path
+                    fill={fill}
+                    opacity="0.72"
+                    d="M142,16 L154,14 L151,18 Z M196,12 L207,10 L204,14 Z M330,15 L344,12 L341,17 Z M763,23 L774,21 L770,25 Z M1024,18 L1038,16 L1035,20 Z M1179,9 L1194,7 L1189,12 Z M1238,14 L1250,12 L1246,16 Z"
                 />
             </svg>
         </div>
     );
 }
 
-export function LimeHighlight({ children, className, animate = false }: { children: ReactNode; className?: string; animate?: boolean }) {
+export function LimeHighlight({
+    children,
+    className,
+    animate = false,
+    blendMultiply = true,
+}: {
+    children: ReactNode;
+    className?: string;
+    animate?: boolean;
+    blendMultiply?: boolean;
+}) {
     return (
-        <span className={cn('relative isolate inline-block px-2 py-0.5', className)}>
-            <span
+        <span className={cn('relative isolate inline-block px-3 py-0.5', blendMultiply && 'wall-ink', className)}>
+            <svg
+                viewBox="0 0 320 72"
+                preserveAspectRatio="none"
                 aria-hidden="true"
-                className={cn('urban-brush-btn absolute inset-0 z-0 scale-x-105 -rotate-1 bg-[#C8DF2D]', animate && 'anim-brush-wipe')}
-            />
+                className={cn(
+                    'pointer-events-none absolute -inset-x-2 -inset-y-1 z-0 h-[calc(100%+0.5rem)] w-[calc(100%+1rem)] -rotate-[0.9deg]',
+                    animate && 'anim-brush-wipe',
+                )}
+            >
+                <path
+                    fill="#C8DF2D"
+                    opacity="0.96"
+                    d="M8,16 L36,9 L72,12 L118,5 L168,9 L224,4 L276,8 L309,13 L318,22 L307,33 L316,45 L304,58 L268,64 L218,60 L165,67 L112,62 L61,66 L22,60 L4,51 L13,38 L3,26 Z"
+                />
+                <path fill="#C8DF2D" opacity="0.6" d="M2,11 L16,7 L12,13 Z M308,59 L319,56 L315,63 Z M312,11 L320,10 L317,15 Z" />
+            </svg>
             <span className="relative z-10 text-[#0D0D0C]">{children}</span>
         </span>
     );
@@ -33,18 +61,18 @@ export function LimeHighlight({ children, className, animate = false }: { childr
 export function AcidAsterisk({ className }: { className?: string }) {
     return (
         <svg viewBox="0 0 48 48" className={cn('inline-block h-10 w-10 text-[#C8DF2D]', className)} fill="none" aria-hidden="true">
-            <path d="M24 4V44M6.5 14L41.5 34M41.5 14L6.5 34" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" />
+            <path d="M23.5 3.5L24.5 44.5M6 14.5L42 33.5M41.5 13.5L6.5 34.5" stroke="currentColor" strokeWidth="5.8" strokeLinecap="round" />
         </svg>
     );
 }
 
 export function ScribbleArrow({ className }: { className?: string }) {
     return (
-        <svg viewBox="0 0 84 44" className={cn('h-8 w-16 text-[#EAE8E0]', className)} fill="none" aria-hidden="true">
+        <svg viewBox="0 0 92 46" className={cn('h-9 w-[4.5rem] text-[#EAE8E0]', className)} fill="none" aria-hidden="true">
             <path
-                d="M4 28C16 28 24 14 19 10C15 7 10 15 17 20C27 27 49 23 76 18M76 18L65 11M76 18L67 27"
+                d="M4 30C17 30 27 14 20 9C15 5.5 9 14 16 20C27 29 53 23 84 18M84 18L72 11M84 18L74 28"
                 stroke="currentColor"
-                strokeWidth="2.2"
+                strokeWidth="2.3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
@@ -52,16 +80,35 @@ export function ScribbleArrow({ className }: { className?: string }) {
     );
 }
 
+export function WallInkCoil({ className }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 96 64" className={cn('pointer-events-none h-14 w-20 text-[#0D0D0C]/80', className)} fill="none" aria-hidden="true">
+            <path
+                d="M8 52C20 44 26 24 19 20C13 17 11 29 21 34C32 39 45 20 38 14C32 10 29 22 39 27C52 33 70 22 86 10"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
 export function HandUnderline({ className }: { className?: string }) {
     return (
-        <svg viewBox="0 0 180 14" className={cn('block h-3 w-full text-[#C8DF2D]', className)} fill="none" aria-hidden="true">
-            <path d="M2 9C44 3 128 2 178 8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+        <svg viewBox="0 0 180 18" className={cn('block h-3.5 w-full text-[#C8DF2D]', className)} fill="none" aria-hidden="true">
+            <path d="M2 11C42 4 128 3 177 9" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M18 14C70 10 132 10 168 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.65" />
         </svg>
     );
 }
 
 export function TapeStrip({ className }: { className?: string }) {
-    return <span aria-hidden="true" className={cn('pointer-events-none block h-4 w-14 bg-[#C8DF2D]/85 shadow-xs backdrop-blur-[1px]', className)} />;
+    return (
+        <span
+            aria-hidden="true"
+            className={cn('urban-tape-edge pointer-events-none block h-4 w-14 bg-[#C8DF2D]/90 opacity-95 backdrop-blur-[1px]', className)}
+        />
+    );
 }
 
 interface BrushButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -70,22 +117,36 @@ interface BrushButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     children: ReactNode;
 }
 
+function BrushStrokeBackdrop({ variant }: { variant: 'dark' | 'lime' }) {
+    return (
+        <svg viewBox="0 0 260 56" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full">
+            <path
+                fill={variant === 'dark' ? '#0D0D0C' : '#C8DF2D'}
+                opacity="0.96"
+                d="M7,9 L38,3 L86,6 L142,1 L198,5 L247,3 L257,10 L252,24 L259,39 L248,50 L205,54 L152,51 L94,55 L34,51 L5,48 L1,33 L6,18 Z"
+            />
+            <path fill={variant === 'dark' ? '#0D0D0C' : '#C8DF2D'} opacity="0.55" d="M0,13 L10,9 L7,15 Z M251,48 L260,46 L256,52 Z" />
+        </svg>
+    );
+}
+
 export function BrushButton({ variant = 'dark', arrow = true, className, children, ...props }: BrushButtonProps) {
     return (
         <button
             {...props}
             className={cn(
-                'urban-brush-btn anim-press group inline-flex cursor-pointer items-center justify-center gap-3 px-6 py-3 text-xs font-bold tracking-[0.12em] uppercase disabled:cursor-not-allowed disabled:opacity-50',
-                variant === 'dark' ? 'bg-[#0D0D0C] text-[#EAE8E0] hover:bg-[#1E1E1B]' : 'bg-[#C8DF2D] text-[#0D0D0C] hover:bg-[#D6EE36]',
+                'anim-press group relative isolate inline-flex cursor-pointer items-center justify-center gap-3 px-7 py-3 text-xs font-bold tracking-[0.12em] uppercase disabled:cursor-not-allowed disabled:opacity-50',
+                variant === 'dark' ? 'text-[#EAE8E0]' : 'text-[#0D0D0C]',
                 className,
             )}
         >
-            <span>{children}</span>
+            <BrushStrokeBackdrop variant={variant} />
+            <span className="relative z-10">{children}</span>
             {arrow && (
                 <span
                     aria-hidden="true"
                     className={cn(
-                        'text-base leading-none transition-transform duration-150 group-hover:translate-x-1',
+                        'relative z-10 text-base leading-none transition-transform duration-150 group-hover:translate-x-1',
                         variant === 'dark' ? 'text-[#C8DF2D]' : 'text-[#0D0D0C]',
                     )}
                 >
@@ -116,17 +177,18 @@ export function BrushLink({
             href={href}
             onClick={onClick}
             className={cn(
-                'urban-brush-btn anim-press group inline-flex items-center justify-center gap-3 px-6 py-3 text-xs font-bold tracking-[0.12em] uppercase',
-                variant === 'dark' ? 'bg-[#0D0D0C] text-[#EAE8E0] hover:bg-[#1E1E1B]' : 'bg-[#C8DF2D] text-[#0D0D0C] hover:bg-[#D6EE36]',
+                'anim-press group relative isolate inline-flex items-center justify-center gap-3 px-7 py-3 text-xs font-bold tracking-[0.12em] uppercase',
+                variant === 'dark' ? 'text-[#EAE8E0]' : 'text-[#0D0D0C]',
                 className,
             )}
         >
-            <span>{children}</span>
+            <BrushStrokeBackdrop variant={variant} />
+            <span className="relative z-10">{children}</span>
             {arrow && (
                 <span
                     aria-hidden="true"
                     className={cn(
-                        'text-base leading-none transition-transform duration-150 group-hover:translate-x-1',
+                        'relative z-10 text-base leading-none transition-transform duration-150 group-hover:translate-x-1',
                         variant === 'dark' ? 'text-[#C8DF2D]' : 'text-[#0D0D0C]',
                     )}
                 >

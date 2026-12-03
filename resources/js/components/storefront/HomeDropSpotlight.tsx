@@ -55,11 +55,10 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
     return (
         <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
             {/* Left Collage Visual Poster */}
-            <div className="lg:col-span-6">
-                <div className="group relative h-full border-2 border-[#0D0D0C] bg-[#0D0D0C] p-3 text-[#EAE8E0] shadow-[10px_10px_0px_0px_#C8DF2D] sm:p-4">
-                    <TapeStrip className="absolute -top-2.5 left-8 -rotate-6" />
-                    <TapeStrip className="absolute -top-2.5 right-8 rotate-6 opacity-80" />
-
+            <div className="relative lg:col-span-6">
+                <TapeStrip className="absolute -top-2.5 left-8 z-20 -rotate-6" />
+                <TapeStrip className="absolute -top-2.5 right-8 z-20 rotate-6 opacity-85" />
+                <div className="urban-torn-card urban-grain-dark group relative h-full p-3 text-[#EAE8E0] sm:p-4">
                     <Link href={route('catalog.show', product.slug)} className="relative block h-full min-h-[260px] overflow-hidden bg-[#191917]">
                         <img
                             src={product.imagePath}
@@ -88,7 +87,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
             </div>
 
             {/* Right Spec & Flavor Selection Sheet */}
-            <div className="flex flex-col justify-between border-2 border-[#0D0D0C] bg-[#F3F1EA] p-6 text-[#0D0D0C] shadow-[8px_8px_0px_0px_rgba(13,13,12,0.14)] sm:p-8 lg:col-span-6">
+            <div className="flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
                 <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">

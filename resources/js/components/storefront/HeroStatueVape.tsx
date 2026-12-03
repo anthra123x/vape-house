@@ -5,7 +5,7 @@ export function HeroStatueVape() {
 
     if (reducedMotion) {
         return (
-            <div className="relative z-10 mx-auto aspect-[896/1200] w-full max-w-[390px] overflow-hidden border-2 border-[#0D0D0C] bg-[#0D0D0C] shadow-[10px_10px_0px_0px_#C8DF2D] sm:max-w-[405px]">
+            <div className="wall-ink relative z-10 mx-auto aspect-[896/1200] w-full max-w-[390px] overflow-hidden bg-transparent brightness-[1.08] contrast-[1.05] [mask-image:radial-gradient(ellipse_92%_94%_at_50%_50%,#000_68%,transparent_99%)] sm:max-w-[405px]">
                 <img
                     src="/images/collage/hero-statue-vape.webp"
                     alt="Escultura clásica usando vape VAPRZ"
@@ -35,7 +35,7 @@ export function HeroStatueVape() {
             }}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            className="relative z-10 mx-auto aspect-[896/1200] w-full max-w-[390px] cursor-pointer overflow-hidden border-2 border-[#0D0D0C] bg-[#EAE8E0] shadow-[10px_10px_0px_0px_#C8DF2D] select-none focus:outline-2 focus:outline-offset-4 focus:outline-[#0D0D0C] sm:max-w-[405px]"
+            className="wall-ink relative z-10 mx-auto aspect-[896/1200] w-full max-w-[390px] cursor-pointer overflow-hidden bg-transparent brightness-[1.08] contrast-[1.05] select-none [mask-image:radial-gradient(ellipse_92%_94%_at_50%_50%,#000_68%,transparent_99%)] focus:outline-2 focus:outline-offset-4 focus:outline-[#0D0D0C] sm:max-w-[405px]"
         >
             <img
                 src="/images/collage/hero-statue-base.webp"

@@ -28,11 +28,11 @@ export function StoreHeader({ scrolled, itemsCount, whatsappUrl, onOpenCart, onO
     return (
         <header
             className={`sticky top-0 z-40 transition-colors duration-200 ${
-                scrolled ? 'border-b border-[#0D0D0C]/10 bg-[#EAE8E0]/95 backdrop-blur-sm' : 'bg-[#EAE8E0]'
+                scrolled ? 'border-b border-[#0D0D0C]/10 bg-[#E6E3DA]/90 backdrop-blur-md' : 'bg-transparent'
             }`}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
-                <Link href={route('home')} className="group flex flex-col leading-none">
+                <Link href={route('home')} className="wall-ink group flex flex-col leading-none">
                     <span className="font-display inline-flex items-start gap-0.5 text-[1.85rem] tracking-tight text-[#0D0D0C] uppercase">
                         <span>{store.brandName}</span>
                         <AcidAsterisk className="-mt-0.5 h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-45" />

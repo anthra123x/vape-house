@@ -7,8 +7,8 @@
         <title inertia>{{ config('store.brand_name', 'VAPRZ') }}</title>
         <meta name="description" content="Tienda de vapers, pods, desechables y sales de nicotina en Colombia. Envíos nacionales, cupones, regalos por compra y Club VAPRZ.">
 
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 
         <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-latin.woff2" crossorigin>
         <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-latin.woff2" crossorigin>
@@ -20,7 +20,7 @@
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead
     </head>
-    <body class="bg-[#EAE8E0] text-[#111110] font-sans antialiased selection:bg-[#C8DF2D] selection:text-[#0D0D0C]">
+    <body class="bg-[#E6E3DA] text-[#111110] font-sans antialiased selection:bg-[#C8DF2D] selection:text-[#0D0D0C]">
         @inertia
     </body>
 </html>

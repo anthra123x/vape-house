@@ -32,7 +32,7 @@ export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeE
     const setCartOpen = onCartOpenChangeExternal ?? setInternalCartOpen;
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#EAE8E0] text-[#111110]">
+        <div className="flex min-h-screen flex-col bg-transparent text-[#111110]">
             <AgeGateModal />
             <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
 

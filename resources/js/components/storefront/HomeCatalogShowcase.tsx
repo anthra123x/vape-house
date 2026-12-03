@@ -42,16 +42,16 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
             <div className="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-10">
                 <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                     <div>
-                        <p className="text-[11px] font-bold tracking-[0.2em] text-[#57564F] uppercase">
+                        <p className="wall-ink text-[11px] font-bold tracking-[0.2em] text-[#57564F] uppercase">
                             CATÁLOGO ACTIVO · STOCK INMEDIATO EN COLOMBIA
                         </p>
-                        <h2 className="font-display mt-2 text-4xl leading-[0.95] tracking-tight uppercase sm:text-5xl lg:text-6xl">
+                        <h2 className="font-display wall-ink mt-2 text-4xl leading-[0.95] tracking-tight uppercase sm:text-5xl lg:text-6xl">
                             <span className="block">DROPS QUE</span>
                             <span className="mt-1 block">
-                                <LimeHighlight>ESTÁN SONANDO</LimeHighlight>
+                                <LimeHighlight blendMultiply={false}>ESTÁN SONANDO</LimeHighlight>
                             </span>
                         </h2>
-                        <div className="mt-3 flex items-center gap-3">
+                        <div className="wall-ink mt-3 flex items-center gap-3">
                             <ScribbleArrow className="text-[#0D0D0C]" />
                             <span className="font-hand text-2xl font-bold text-[#3C3B36]">elige sabor y agrega directo</span>
                         </div>
@@ -93,10 +93,10 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                         <button
                             type="button"
                             onClick={() => handleSelectCategory('all')}
-                            className={`anim-press cursor-pointer border-2 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-colors ${
+                            className={`anim-press cursor-pointer px-4 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-colors ${
                                 activeCategory === 'all'
-                                    ? 'border-[#0D0D0C] bg-[#0D0D0C] text-[#C8DF2D]'
-                                    : 'border-[#0D0D0C]/25 bg-[#F3F1EA] text-[#111110] hover:border-[#0D0D0C]'
+                                    ? 'urban-brush-btn bg-[#0D0D0C] text-[#C8DF2D]'
+                                    : 'border border-[#0D0D0C]/30 bg-transparent text-[#111110] hover:border-[#0D0D0C]'
                             }`}
                         >
                             TODAS ({featuredDrops.length})
@@ -110,10 +110,10 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                                     key={cat.id}
                                     type="button"
                                     onClick={() => handleSelectCategory(cat.slug)}
-                                    className={`anim-press cursor-pointer border-2 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-colors ${
+                                    className={`anim-press cursor-pointer px-4 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-colors ${
                                         active
-                                            ? 'border-[#0D0D0C] bg-[#0D0D0C] text-[#C8DF2D]'
-                                            : 'border-[#0D0D0C]/25 bg-[#F3F1EA] text-[#111110] hover:border-[#0D0D0C]'
+                                            ? 'urban-brush-btn bg-[#0D0D0C] text-[#C8DF2D]'
+                                            : 'border border-[#0D0D0C]/30 bg-transparent text-[#111110] hover:border-[#0D0D0C]'
                                     }`}
                                 >
                                     {cat.name} ({count})
