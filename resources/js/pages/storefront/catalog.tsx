@@ -1,9 +1,10 @@
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
 import { LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
+import { preloadImageBatch } from '@/lib/imagePreload';
 import { Head, router } from '@inertiajs/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 
 interface CatalogPageProps {
     items: App.Domains.Catalog.DTOs.ProductCardData[];
@@ -21,6 +22,13 @@ interface CatalogPageProps {
 export default function CatalogPage({ items, pagination, filters, categories, brands }: CatalogPageProps) {
     const [cartOpen, setCartOpen] = useState(false);
     const [search, setSearch] = useState(filters.search ?? '');
+
+    useEffect(() => {
+        return preloadImageBatch(
+            items.map((item) => item.imagePath),
+            { deferIdle: false },
+        );
+    }, [items]);
 
     const applyFilter = (patch: Partial<App.Domains.Catalog.DTOs.CatalogFilterData> & { page?: number }) => {
         const next: Record<string, string | number> = {};

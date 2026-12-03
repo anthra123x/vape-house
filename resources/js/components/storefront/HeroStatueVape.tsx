@@ -1,7 +1,31 @@
 import { useStatuePuffLoop } from '@/hooks/useStatuePuffLoop';
+import { preloadAndDecodeImage } from '@/lib/imagePreload';
+import { useEffect, useState } from 'react';
+
+const HERO_OVERLAY_LAYERS = [
+    '/images/collage/hero-arm-vape.webp',
+    '/images/collage/hero-smoke-ambient.webp',
+    '/images/collage/hero-smoke-exhale.webp',
+];
 
 export function HeroStatueVape() {
-    const { stageRef, armRef, ledRef, ambientRef, exhaleRef, reducedMotion, setHovered, triggerManualPuff } = useStatuePuffLoop();
+    const [overlaysReady, setOverlaysReady] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+        void Promise.all(HERO_OVERLAY_LAYERS.map((src) => preloadAndDecodeImage(src))).then(() => {
+            if (!cancelled) {
+                setOverlaysReady(true);
+            }
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const { stageRef, armRef, ledRef, ambientRef, exhaleRef, reducedMotion, setHovered, triggerManualPuff } = useStatuePuffLoop({
+        enabled: overlaysReady,
+    });
 
     if (reducedMotion) {
         return (
@@ -12,6 +36,7 @@ export function HeroStatueVape() {
                     width={896}
                     height={1200}
                     fetchPriority="high"
+                    decoding="sync"
                     className="h-full w-full object-cover"
                 />
             </div>
@@ -43,6 +68,7 @@ export function HeroStatueVape() {
                 width={896}
                 height={1200}
                 fetchPriority="high"
+                decoding="sync"
                 className="pointer-events-none h-full w-full object-cover"
                 draggable={false}
             />
@@ -54,16 +80,18 @@ export function HeroStatueVape() {
                 aria-hidden="true"
                 width={896}
                 height={1200}
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
-                style={{ opacity: 0.72 }}
+                decoding="async"
+                className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 will-change-transform ${overlaysReady ? 'opacity-100' : 'opacity-0'}`}
+                style={{ opacity: overlaysReady ? 0.72 : 0 }}
                 draggable={false}
             />
 
             <div
                 ref={armRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 will-change-transform"
+                className="pointer-events-none absolute inset-0 transition-opacity duration-200 will-change-transform"
                 style={{
+                    opacity: overlaysReady ? 1 : 0,
                     transformOrigin: '91.5% 95%',
                     transform: 'translate3d(2.45%, 3.83%, 0) rotate(3.2deg)',
                 }}

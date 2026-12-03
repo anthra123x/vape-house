@@ -7,11 +7,23 @@ interface RevealOnceProps {
     as?: 'div' | 'section' | 'article';
     threshold?: number;
     rootMargin?: string;
+    readyWhen?: boolean;
+    maxWaitMs?: number;
 }
 
-export function RevealOnce({ children, className, style, as = 'div', threshold = 0.06, rootMargin = '0px 0px -24px 0px' }: RevealOnceProps) {
+export function RevealOnce({
+    children,
+    className,
+    style,
+    as = 'div',
+    threshold = 0.06,
+    rootMargin = '0px 0px -24px 0px',
+    readyWhen = true,
+    maxWaitMs = 650,
+}: RevealOnceProps) {
     const ref = useRef<HTMLDivElement>(null);
-    const [visible, setVisible] = useState(false);
+    const [inView, setInView] = useState(false);
+    const [waitExpired, setWaitExpired] = useState(false);
 
     useEffect(() => {
         const el = ref.current;
@@ -25,14 +37,14 @@ export function RevealOnce({ children, className, style, as = 'div', threshold =
             const rect = el.getBoundingClientRect();
             if (rect.height > 0 && rect.top < window.innerHeight - 16) {
                 done = true;
-                setVisible(true);
+                setInView(true);
                 return true;
             }
             return false;
         };
 
         if (typeof IntersectionObserver === 'undefined' || checkInView()) {
-            setVisible(true);
+            setInView(true);
             return;
         }
 
@@ -61,7 +73,7 @@ export function RevealOnce({ children, className, style, as = 'div', threshold =
             (entries) => {
                 if (entries.some((entry) => entry.isIntersecting) || checkInView()) {
                     done = true;
-                    setVisible(true);
+                    setInView(true);
                     cleanup();
                 }
             },
@@ -74,6 +86,13 @@ export function RevealOnce({ children, className, style, as = 'div', threshold =
         return cleanup;
     }, [threshold, rootMargin]);
 
+    useEffect(() => {
+        if (!inView || readyWhen || waitExpired) return;
+        const timer = window.setTimeout(() => setWaitExpired(true), maxWaitMs);
+        return () => window.clearTimeout(timer);
+    }, [inView, readyWhen, waitExpired, maxWaitMs]);
+
+    const visible = inView && (readyWhen || waitExpired);
     const Tag = as;
 
     return (

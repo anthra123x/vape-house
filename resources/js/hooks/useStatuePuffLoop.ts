@@ -16,7 +16,7 @@ function easeOutCubic(t: number): number {
     return 1 - Math.pow(1 - x, 3);
 }
 
-export function useStatuePuffLoop() {
+export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}) {
     const stageRef = useRef<HTMLDivElement>(null);
     const armRef = useRef<HTMLDivElement>(null);
     const ledRef = useRef<HTMLSpanElement>(null);
@@ -60,7 +60,7 @@ export function useStatuePuffLoop() {
     }, [reducedMotion]);
 
     useEffect(() => {
-        if (reducedMotion) return;
+        if (reducedMotion || !enabled) return;
         let rafId = 0;
 
         const frame = (ts: number) => {
@@ -157,7 +157,7 @@ export function useStatuePuffLoop() {
 
         rafId = requestAnimationFrame(frame);
         return () => cancelAnimationFrame(rafId);
-    }, [reducedMotion]);
+    }, [reducedMotion, enabled]);
 
     const triggerManualPuff = () => {
         if (reducedMotion) return;

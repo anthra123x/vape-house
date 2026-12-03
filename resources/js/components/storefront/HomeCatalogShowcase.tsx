@@ -1,6 +1,5 @@
 import { HomeDropSpotlight } from '@/components/storefront/HomeDropSpotlight';
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
-import { RevealOnce } from '@/components/urban/RevealOnce';
 import { BrushLink, LimeHighlight, ScribbleArrow } from '@/components/urban/UrbanPrimitives';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -123,9 +122,7 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                     </div>
                 )}
 
-                <RevealOnce key={`${activeCategory}-${activeSpotlight?.id ?? 'empty'}`} className="anim-poster-slap [--poster-enter-rot:-1.2deg]">
-                    {activeSpotlight && <HomeDropSpotlight key={activeSpotlight.id} product={activeSpotlight} onAdded={onAdded} />}
-                </RevealOnce>
+                {activeSpotlight && <HomeDropSpotlight key={`${activeCategory}-${activeSpotlight.id}`} product={activeSpotlight} onAdded={onAdded} />}
 
                 {gridDrops.length > 0 && (
                     <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">

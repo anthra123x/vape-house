@@ -12,8 +12,12 @@
 
         <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-latin.woff2" crossorigin>
         <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-latin.woff2" crossorigin>
+        <link rel="preload" as="image" href="/images/textures/plaster-wall.webp">
         @if (($page['component'] ?? null) === 'welcome')
             <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
+            <link rel="preload" as="image" href="/images/collage/hero-arm-vape.webp">
+            <link rel="preload" as="image" href="/images/collage/hero-smoke-ambient.webp">
+            <link rel="preload" as="image" href="/images/collage/hero-smoke-exhale.webp">
         @endif
 
         @viteReactRefresh

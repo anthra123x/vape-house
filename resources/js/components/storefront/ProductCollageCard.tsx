@@ -1,5 +1,6 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
 import { TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { Link, router } from '@inertiajs/react';
@@ -15,6 +16,7 @@ interface ProductCollageCardProps {
 
 export function ProductCollageCard({ product, onAdded, tilt, revealIndex = 0 }: ProductCollageCardProps) {
     const [adding, setAdding] = useState(false);
+    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(product.imagePath);
     const defaultVariant = product.variants.find((variant) => variant.id === product.defaultVariantId) ?? product.variants[0] ?? null;
     const [selectedVariantId, setSelectedVariantId] = useState<number>(defaultVariant?.id ?? product.defaultVariantId);
 
@@ -69,7 +71,12 @@ export function ProductCollageCard({ product, onAdded, tilt, revealIndex = 0 }: 
     } as CSSProperties;
 
     return (
-        <RevealOnce as="article" style={posterStyle} className={`anim-poster-slap group relative flex flex-col ${tiltVars[resolvedTilt]}`}>
+        <RevealOnce
+            as="article"
+            readyWhen={imgReady}
+            style={posterStyle}
+            className={`anim-poster-slap group relative flex flex-col ${tiltVars[resolvedTilt]}`}
+        >
             <div className="anim-poster-hover relative flex flex-1 flex-col">
                 {/* Brushed dark paint halo underneath pasted card */}
                 <span
@@ -82,10 +89,15 @@ export function ProductCollageCard({ product, onAdded, tilt, revealIndex = 0 }: 
                     <Link href={route('catalog.show', product.slug)} className="relative block overflow-hidden bg-[#191917]">
                         <span className="poster-photo-wipe block aspect-[16/11] w-full overflow-hidden">
                             <img
+                                ref={imgRef}
                                 src={product.imagePath}
                                 alt={product.name}
+                                width={960}
+                                height={717}
                                 loading={revealIndex < 6 ? 'eager' : 'lazy'}
                                 decoding="async"
+                                onLoad={onImgLoad}
+                                onError={onImgLoad}
                                 className="h-full w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-105 group-hover:grayscale-0"
                             />
                         </span>

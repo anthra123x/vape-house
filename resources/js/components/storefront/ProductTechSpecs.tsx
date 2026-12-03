@@ -1,4 +1,5 @@
 import { TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { useDecodedImage } from '@/lib/imagePreload';
 import { Battery, Droplet, Flame, Zap } from 'lucide-react';
 
 interface ProductTechSpecsProps {
@@ -8,16 +9,27 @@ interface ProductTechSpecsProps {
 }
 
 export function ProductTechSpecs({ card, coilResistance, activeSku }: ProductTechSpecsProps) {
+    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(card.imagePath);
+
     return (
         <div>
             <div className="relative border-2 border-[#0D0D0C] bg-[#0D0D0C] p-3 shadow-[10px_10px_0px_0px_#C8DF2D]">
                 <TapeStrip className="absolute -top-2 left-8 -rotate-3" />
                 <TapeStrip className="absolute -top-2 right-8 rotate-3" />
-                <img
-                    src={card.imagePath}
-                    alt={card.name}
-                    className="aspect-[4/3] w-full object-cover contrast-125 grayscale transition-all duration-300 hover:grayscale-0"
-                />
+                <div className={`overflow-hidden bg-[#191917] ${imgReady ? 'anim-collage-enter' : 'opacity-0'}`}>
+                    <img
+                        ref={imgRef}
+                        src={card.imagePath}
+                        alt={card.name}
+                        width={960}
+                        height={717}
+                        fetchPriority="high"
+                        decoding="sync"
+                        onLoad={onImgLoad}
+                        onError={onImgLoad}
+                        className="aspect-[4/3] w-full object-cover contrast-125 grayscale transition-all duration-300 hover:grayscale-0"
+                    />
+                </div>
                 <div className="mt-3 flex items-center justify-between px-1 text-xs text-[#A6A49B]">
                     <span className="font-bold tracking-widest text-[#C8DF2D] uppercase">
                         {card.brandName} · SKU {activeSku}

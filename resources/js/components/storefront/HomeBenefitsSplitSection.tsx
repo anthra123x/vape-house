@@ -1,5 +1,6 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
 import { BrushLink, TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { Gift, ShieldCheck, Sparkles, Tag } from 'lucide-react';
 
@@ -11,6 +12,8 @@ interface HomeBenefitsSplitSectionProps {
 }
 
 export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, activeCoupons, activeGifts }: HomeBenefitsSplitSectionProps) {
+    const { imgRef: studioRef, ready: studioReady, onLoad: onStudioLoad } = useDecodedImage('/images/collage/about-studio.webp');
+    const { imgRef: handRef, ready: handReady, onLoad: onHandLoad } = useDecodedImage('/images/collage/urban-hand-vape.webp');
     return (
         <section id="beneficios" className="grid lg:grid-cols-2">
             <div className="urban-grain-dark relative flex flex-col justify-between px-6 py-14 text-[#EAE8E0] sm:px-10 lg:px-14">
@@ -44,16 +47,19 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                             </p>
                         </div>
 
-                        <RevealOnce className="anim-reveal-clip relative sm:col-span-5">
+                        <RevealOnce readyWhen={studioReady} className="anim-reveal-clip relative sm:col-span-5">
                             <div className="relative rotate-3 border-2 border-[#EAE8E0]/20 bg-[#181816] p-1.5 shadow-xl">
                                 <TapeStrip className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-6" />
                                 <img
+                                    ref={studioRef}
                                     src="/images/collage/about-studio.webp"
                                     alt="Tienda física VAPRZ"
-                                    width={1200}
-                                    height={896}
+                                    width={800}
+                                    height={597}
                                     loading="eager"
                                     decoding="async"
+                                    onLoad={onStudioLoad}
+                                    onError={onStudioLoad}
                                     className="aspect-[4/3] w-full object-cover contrast-125 grayscale"
                                 />
                             </div>
@@ -136,18 +142,21 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                         </div>
                     </div>
 
-                    <div className="relative flex items-end justify-end sm:col-span-5">
+                    <RevealOnce readyWhen={handReady} className="anim-reveal-clip relative flex items-end justify-end sm:col-span-5">
                         <span className="font-hand absolute top-2 right-2 -rotate-12 text-3xl font-bold text-[#0D0D0C]">let&apos;s go!</span>
                         <img
+                            ref={handRef}
                             src="/images/collage/urban-hand-vape.webp"
                             alt="Mano sosteniendo pod VAPRZ"
-                            width={896}
-                            height={1200}
+                            width={600}
+                            height={804}
                             loading="eager"
                             decoding="async"
+                            onLoad={onHandLoad}
+                            onError={onHandLoad}
                             className="max-h-[360px] w-auto object-contain mix-blend-multiply brightness-110 contrast-125"
                         />
-                    </div>
+                    </RevealOnce>
                 </div>
             </div>
         </section>

@@ -3,12 +3,13 @@ import { ProductTechSpecs } from '@/components/storefront/ProductTechSpecs';
 import { WhatsAppInquiryAction } from '@/components/storefront/WhatsAppContact';
 import { BrushButton, LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
+import { preloadImageBatch } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Check, Minus, Plus, ShieldAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface ProductShowProps {
     product: App.Domains.Catalog.DTOs.ProductDetailData;
@@ -24,6 +25,10 @@ export default function ProductShow({ product, related }: ProductShowProps) {
     const [quantity, setQuantity] = useState<number>(1);
     const [adding, setAdding] = useState(false);
     const [cartOpen, setCartOpen] = useState(false);
+
+    useEffect(() => {
+        return preloadImageBatch([card.imagePath, ...related.map((item) => item.imagePath)]);
+    }, [card.imagePath, related]);
 
     const activeVariant = card.variants.find((v) => v.id === selectedVariantId) ?? defaultVariant;
 

@@ -16,7 +16,9 @@ export function CartItemRow({ item, busy, onUpdateQty, onRemove, onNavigate }: C
             <img
                 src={item.imagePath}
                 alt={item.productName}
-                loading="lazy"
+                width={80}
+                height={80}
+                loading="eager"
                 decoding="async"
                 className="h-20 w-20 shrink-0 border border-[#0D0D0C] object-cover grayscale"
             />
