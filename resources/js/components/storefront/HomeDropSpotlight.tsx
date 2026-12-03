@@ -56,17 +56,23 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
         <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
             {/* Left Collage Visual Poster */}
             <div className="relative lg:col-span-6">
-                <TapeStrip className="absolute -top-2.5 left-8 z-20 -rotate-6" />
-                <TapeStrip className="absolute -top-2.5 right-8 z-20 rotate-6 opacity-85" />
-                <div className="urban-torn-card urban-grain-dark group relative h-full p-3 text-[#EAE8E0] sm:p-4">
+                <span
+                    aria-hidden="true"
+                    className="poster-halo urban-torn-card wall-ink pointer-events-none absolute inset-x-1 top-2 -bottom-2 translate-x-1 bg-[#0D0D0C]/20"
+                />
+                <TapeStrip className="absolute -top-2.5 left-8 z-20 -rotate-6" stripClassName="poster-tape poster-tape-left" />
+                <TapeStrip className="absolute -top-2.5 right-8 z-20 rotate-6 opacity-85" stripClassName="poster-tape poster-tape-right" />
+                <div className="poster-sheet urban-torn-card urban-grain-dark group relative h-full p-3 text-[#EAE8E0] sm:p-4">
                     <Link href={route('catalog.show', product.slug)} className="relative block h-full min-h-[260px] overflow-hidden bg-[#191917]">
-                        <img
-                            src={product.imagePath}
-                            alt={product.name}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-full max-h-[420px] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-105 group-hover:grayscale-0"
-                        />
+                        <span className="poster-photo-wipe block h-full w-full">
+                            <img
+                                src={product.imagePath}
+                                alt={product.name}
+                                loading="eager"
+                                decoding="async"
+                                className="h-full max-h-[420px] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-105 group-hover:grayscale-0"
+                            />
+                        </span>
                         <span className="absolute bottom-4 left-4 bg-[#C8DF2D] px-3 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase">
                             DROP PRINCIPAL · {product.categoryName}
                         </span>
@@ -87,7 +93,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
             </div>
 
             {/* Right Spec & Flavor Selection Sheet */}
-            <div className="flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
+            <div className="poster-spec-sheet flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
                 <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">

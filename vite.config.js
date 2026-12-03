@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
             host: '127.0.0.1',
             port: Number.isFinite(devPort) ? devPort : 5174,
             strictPort: false,
+            cors: true,
         },
         ssr: {
             noExternal: true,

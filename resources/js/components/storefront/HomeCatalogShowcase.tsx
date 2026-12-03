@@ -123,24 +123,17 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                     </div>
                 )}
 
-                <RevealOnce className="anim-reveal-clip">
+                <RevealOnce key={`${activeCategory}-${activeSpotlight?.id ?? 'empty'}`} className="anim-poster-slap [--poster-enter-rot:-1.2deg]">
                     {activeSpotlight && <HomeDropSpotlight key={activeSpotlight.id} product={activeSpotlight} onAdded={onAdded} />}
                 </RevealOnce>
 
-                <RevealOnce className="anim-reveal-clip">
-                    {gridDrops.length > 0 && (
-                        <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                            {gridDrops.map((product, index) => (
-                                <ProductCollageCard
-                                    key={product.id}
-                                    product={product}
-                                    tilt={index % 3 === 0 ? 'left' : index % 3 === 2 ? 'right' : 'none'}
-                                    onAdded={onAdded}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </RevealOnce>
+                {gridDrops.length > 0 && (
+                    <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                        {gridDrops.map((product, index) => (
+                            <ProductCollageCard key={`${activeCategory}-${product.id}`} product={product} revealIndex={index} onAdded={onAdded} />
+                        ))}
+                    </div>
+                )}
 
                 <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t-2 border-[#0D0D0C] pt-6 sm:flex-row sm:items-center">
                     <p className="text-xs font-medium text-[#3C3B36]">

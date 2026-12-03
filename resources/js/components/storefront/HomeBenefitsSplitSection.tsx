@@ -52,7 +52,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                                     alt="Tienda física VAPRZ"
                                     width={1200}
                                     height={896}
-                                    loading="lazy"
+                                    loading="eager"
                                     decoding="async"
                                     className="aspect-[4/3] w-full object-cover contrast-125 grayscale"
                                 />
@@ -143,7 +143,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                             alt="Mano sosteniendo pod VAPRZ"
                             width={896}
                             height={1200}
-                            loading="lazy"
+                            loading="eager"
                             decoding="async"
                             className="max-h-[360px] w-auto object-contain mix-blend-multiply brightness-110 contrast-125"
                         />

@@ -203,8 +203,8 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                             TAMBIÉN TE PUEDE <LimeHighlight>INTERESAR</LimeHighlight>
                         </h2>
                         <div className="grid gap-7 md:grid-cols-3">
-                            {related.map((item) => (
-                                <ProductCollageCard key={item.id} product={item} onAdded={() => setCartOpen(true)} />
+                            {related.map((item, index) => (
+                                <ProductCollageCard key={item.id} product={item} revealIndex={index} onAdded={() => setCartOpen(true)} />
                             ))}
                         </div>
                     </div>

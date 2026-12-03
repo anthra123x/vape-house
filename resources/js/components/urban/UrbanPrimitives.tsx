@@ -102,12 +102,11 @@ export function HandUnderline({ className }: { className?: string }) {
     );
 }
 
-export function TapeStrip({ className }: { className?: string }) {
+export function TapeStrip({ className, stripClassName }: { className?: string; stripClassName?: string }) {
     return (
-        <span
-            aria-hidden="true"
-            className={cn('urban-tape-edge pointer-events-none block h-4 w-14 bg-[#C8DF2D]/90 opacity-95 backdrop-blur-[1px]', className)}
-        />
+        <span aria-hidden="true" className={cn('pointer-events-none block h-4 w-14', className)}>
+            <span className={cn('urban-tape-edge block h-full w-full bg-[#C8DF2D]/90 opacity-95 backdrop-blur-[1px]', stripClassName)} />
+        </span>
     );
 }
 

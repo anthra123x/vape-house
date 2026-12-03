@@ -48,10 +48,10 @@ class SecurityHeadersMiddleware
 
         if ($isViteHot) {
             $rawHot = trim((string) @file_get_contents(public_path('hot')));
-            $hotOrigin = $rawHot !== '' ? $rawHot : 'http://127.0.0.1:5173';
-            $wsOrigin = preg_replace('/^http(s?):/', 'ws$1:', $hotOrigin) ?: 'ws://127.0.0.1:5173';
-            $hotHttp = " {$hotOrigin} http://localhost:5173 http://127.0.0.1:5173";
-            $hotWs = " {$wsOrigin} ws://localhost:5173 ws://127.0.0.1:5173";
+            $hotOrigin = $rawHot !== '' ? $rawHot : 'http://127.0.0.1:5174';
+            $wsOrigin = preg_replace('/^http(s?):/', 'ws$1:', $hotOrigin) ?: 'ws://127.0.0.1:5174';
+            $hotHttp = " {$hotOrigin} http://localhost:5173 http://127.0.0.1:5173 http://localhost:5174 http://127.0.0.1:5174";
+            $hotWs = " {$wsOrigin} ws://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5174 ws://127.0.0.1:5174";
         }
 
         return implode('; ', [

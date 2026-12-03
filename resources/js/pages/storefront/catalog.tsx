@@ -177,8 +177,8 @@ export default function CatalogPage({ items, pagination, filters, categories, br
                     </div>
                 ) : (
                     <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                        {items.map((product) => (
-                            <ProductCollageCard key={product.id} product={product} onAdded={() => setCartOpen(true)} />
+                        {items.map((product, index) => (
+                            <ProductCollageCard key={product.id} product={product} revealIndex={index} onAdded={() => setCartOpen(true)} />
                         ))}
                     </div>
                 )}
