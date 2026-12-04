@@ -51,7 +51,6 @@ http {
 
     upstream php_fpm {
         server unix:/tmp/php-fpm.sock;
-        keepalive 16;
     }
 
     server {
@@ -66,28 +65,55 @@ http {
         location = /favicon.ico {
             access_log off;
             log_not_found off;
-            expires 7d;
-            add_header Cache-Control "public, max-age=604800";
+            add_header Cache-Control "public, max-age=604800, stale-while-revalidate=86400" always;
+            add_header X-Content-Type-Options "nosniff" always;
             try_files $uri =404;
         }
 
         location = /favicon.svg {
             access_log off;
             log_not_found off;
-            expires 7d;
-            add_header Cache-Control "public, max-age=604800";
+            add_header Cache-Control "public, max-age=604800, stale-while-revalidate=86400" always;
+            add_header X-Content-Type-Options "nosniff" always;
             try_files $uri =404;
         }
 
         location = /robots.txt {
             access_log off;
             log_not_found off;
-            expires 1h;
-            add_header Cache-Control "public, max-age=3600";
+            add_header Cache-Control "public, max-age=3600, s-maxage=3600" always;
             try_files $uri =404;
         }
 
-        location ~* ^/(?:\.env|\.git|wp-login\.php|xmlrpc\.php) {
+        location = /internal/fpm-status {
+            access_log off;
+            allow 127.0.0.1;
+            allow ::1;
+            deny all;
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $document_root/fpm-status;
+            fastcgi_param SCRIPT_NAME /fpm-status;
+            fastcgi_pass php_fpm;
+        }
+
+        location = /internal/fpm-ping {
+            access_log off;
+            allow 127.0.0.1;
+            allow ::1;
+            deny all;
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $document_root/fpm-ping;
+            fastcgi_param SCRIPT_NAME /fpm-ping;
+            fastcgi_pass php_fpm;
+        }
+
+        location ~* ^/(?:\.env|\.git|wp-(?:login\.php|admin|content|includes)|xmlrpc\.php) {
+            access_log off;
+            log_not_found off;
+            return 404;
+        }
+
+        location ~* \.(?:asp|aspx|cgi|jsp)$ {
             access_log off;
             log_not_found off;
             return 404;
@@ -128,7 +154,7 @@ http {
             try_files $uri =404;
             fastcgi_split_path_info ^(.+\.php)(/.+)$;
             fastcgi_pass php_fpm;
-            fastcgi_keep_conn on;
+            fastcgi_keep_conn off;
             fastcgi_index index.php;
             include /etc/nginx/fastcgi_params;
             fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
@@ -136,7 +162,9 @@ http {
             fastcgi_hide_header X-Powered-By;
             fastcgi_buffers 16 16k;
             fastcgi_buffer_size 32k;
-            fastcgi_read_timeout 60s;
+            fastcgi_connect_timeout 2s;
+            fastcgi_send_timeout 15s;
+            fastcgi_read_timeout 16s;
         }
 
         location ~ /\.(?!well-known).* {

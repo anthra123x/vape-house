@@ -16,10 +16,20 @@ export APP_CONFIG_CACHE="/tmp/laravel-cache/config.php"
 
 export LOG_CHANNEL="${LOG_CHANNEL:-stderr_json}"
 export SESSION_DRIVER="${SESSION_DRIVER:-cookie}"
-export CACHE_STORE="${CACHE_STORE:-database}"
-export CACHE_LIMITER="${CACHE_LIMITER:-apc}"
+if [ -n "${REDIS_URL:-}" ] || [ -n "${KV_URL:-}" ] || { [ -n "${REDIS_HOST:-}" ] && [ "${REDIS_HOST}" != "127.0.0.1" ]; }; then
+    export CACHE_STORE="${CACHE_STORE:-redis}"
+    export CACHE_LIMITER="${CACHE_LIMITER:-redis}"
+    export CACHE_LOCK_STORE="${CACHE_LOCK_STORE:-redis}"
+    export REDIS_CACHE_DB="${REDIS_CACHE_DB:-0}"
+else
+    export CACHE_STORE="${CACHE_STORE:-database}"
+    export CACHE_LIMITER="${CACHE_LIMITER:-apc}"
+    export CACHE_LOCK_STORE="${CACHE_LOCK_STORE:-file}"
+fi
 export CACHE_STOREFRONT_L1="${CACHE_STOREFRONT_L1:-apc}"
+export CACHE_FILE_LOCK_PATH="${CACHE_FILE_LOCK_PATH:-/tmp/laravel-cache}"
 export DATA_CACHE_STORE="${DATA_CACHE_STORE:-file}"
+export QUEUE_CONNECTION="${QUEUE_CONNECTION:-sync}"
 export INERTIA_SSR_ENABLED="${INERTIA_SSR_ENABLED:-true}"
 export QUEUE_WORKER_ENABLED="${QUEUE_WORKER_ENABLED:-false}"
 
@@ -55,6 +65,22 @@ done
 
 nginx -c /tmp/nginx.conf -g "daemon off;" &
 NGINX_PID=$!
+
+# Pre-warm PHP-FPM OPcache/JIT, APCu L1, Ziggy cache, SSR heap, and Neon connection before user traffic arrives.
+(
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        if php -r 'exit(@file_get_contents("http://127.0.0.1:'"${PORT_VALUE}"'/internal/fpm-ping") === "pong" ? 0 : 1);' 2>/dev/null; then
+            break
+        fi
+        sleep 0.1
+    done
+    for warm_path in / /catalogo /sitemap.xml; do
+        php -r '
+            $ctx = stream_context_create(["http" => ["timeout" => 2.5, "ignore_errors" => true]]);
+            @file_get_contents("http://127.0.0.1:'"${PORT_VALUE}${warm_path}"'", false, $ctx);
+        ' >/dev/null 2>&1 || true
+    done
+) &
 
 STOPPING=0
 
