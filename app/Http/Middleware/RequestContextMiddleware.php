@@ -37,12 +37,24 @@ class RequestContextMiddleware
         $durationMs = (int) round((hrtime(true) - $startedAt) / 1_000_000);
         $slowThresholdMs = max(100, (int) config('app.slow_request_ms', 1000));
 
-        if ($durationMs >= $slowThresholdMs) {
-            Log::warning('Slow HTTP request detected', [
+        $status = $response->getStatusCode();
+        $stateless = $request->attributes->get(OptionalStorefrontSessionMiddleware::REQUEST_ATTR_STATELESS) === true;
+
+        if ($status >= 500 || $status === 429) {
+            Log::warning('HTTP response error or rate limit status', [
                 'request_id' => $requestId,
-                'status' => $response->getStatusCode(),
+                'status' => $status,
                 'duration_ms' => $durationMs,
                 'route' => $request->route()?->getName(),
+                'stateless' => $stateless,
+            ]);
+        } elseif ($durationMs >= $slowThresholdMs) {
+            Log::warning('Slow HTTP request detected', [
+                'request_id' => $requestId,
+                'status' => $status,
+                'duration_ms' => $durationMs,
+                'route' => $request->route()?->getName(),
+                'stateless' => $stateless,
             ]);
         }
 

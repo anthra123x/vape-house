@@ -142,4 +142,93 @@ class CheckoutAndLoyaltyTest extends TestCase
         // Earned points awarded after payment confirmation (80 + 184 = 264)
         $this->assertSame(80 + $order->points_earned, $customer->refresh()->loyalty_points);
     }
+
+    public function test_should_rollback_atomic_checkout_when_stock_is_insufficient_without_spending_points(): void
+    {
+        /** @var User $customer */
+        $customer = User::query()->where('email', 'cliente@vaprz.co')->firstOrFail();
+        $variant = ProductVariant::query()->where('sku', 'OXVA-PRO-BLK')->firstOrFail();
+        $shipping = ShippingRate::query()->firstOrFail();
+
+        $initialPoints = $customer->loyalty_points;
+
+        $this->actingAs($customer);
+        $this->post('/carrito/agregar', ['variant_id' => $variant->id, 'quantity' => 1])->assertRedirect();
+
+        // Simulate concurrent stock exhaustion right before order placement
+        $variant->update(['stock_quantity' => 0]);
+
+        $this->post('/checkout', [
+            'idempotency_key' => (string) Str::uuid(),
+            'shipping_rate_id' => $shipping->id,
+            'payment_method' => PaymentMethod::Contraentrega->value,
+            'recipient_name' => 'Mateo Rojas',
+            'phone' => '3205550199',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
+            'department' => 'Bogotá D.C.',
+            'city' => 'Bogotá',
+            'address_line' => 'Cra 7 # 54-32 Apto 402',
+            'points_to_redeem' => 100,
+            'save_address' => false,
+            'confirm_age' => true,
+            'accept_legal' => true,
+        ])->assertSessionHasErrors();
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertSame($initialPoints, $customer->refresh()->loyalty_points);
+        $this->assertSame(0, $variant->refresh()->stock_quantity);
+    }
+
+    public function test_should_restock_once_on_cancellation_and_reject_reactivation_after_restock(): void
+    {
+        /** @var User $customer */
+        $customer = User::query()->where('email', 'cliente@vaprz.co')->firstOrFail();
+        /** @var User $admin */
+        $admin = User::query()->where('email', 'admin@vaprz.co')->firstOrFail();
+        $variant = ProductVariant::query()->where('sku', 'OXVA-PRO-BLK')->firstOrFail();
+        $shipping = ShippingRate::query()->firstOrFail();
+
+        $initialStock = $variant->stock_quantity;
+
+        $this->actingAs($customer);
+        $this->post('/carrito/agregar', ['variant_id' => $variant->id, 'quantity' => 2])->assertRedirect();
+
+        $this->post('/checkout', [
+            'idempotency_key' => (string) Str::uuid(),
+            'shipping_rate_id' => $shipping->id,
+            'payment_method' => PaymentMethod::Contraentrega->value,
+            'recipient_name' => 'Mateo Rojas',
+            'phone' => '3205550199',
+            'document_type' => 'CC',
+            'document_id' => '1020304050',
+            'department' => 'Bogotá D.C.',
+            'city' => 'Bogotá',
+            'address_line' => 'Cra 7 # 54-32 Apto 402',
+            'save_address' => false,
+            'confirm_age' => true,
+            'accept_legal' => true,
+        ])->assertRedirect();
+
+        /** @var Order $order */
+        $order = Order::query()->firstOrFail();
+        $this->assertSame($initialStock - 2, $variant->refresh()->stock_quantity);
+
+        // Cancel order as admin: stock must return once
+        $this->actingAs($admin)
+            ->patch("/admin/ordenes/{$order->id}/estado", ['status' => OrderStatus::Cancelled->value])
+            ->assertRedirect();
+        $this->assertSame($initialStock, $variant->refresh()->stock_quantity);
+
+        // Repeated cancellation must be idempotent without double-restocking
+        $this->actingAs($admin)
+            ->patch("/admin/ordenes/{$order->id}/estado", ['status' => OrderStatus::Cancelled->value])
+            ->assertRedirect();
+        $this->assertSame($initialStock, $variant->refresh()->stock_quantity);
+
+        // Reactivating a restocked cancelled order must be rejected
+        $this->actingAs($admin)
+            ->patch("/admin/ordenes/{$order->id}/estado", ['status' => OrderStatus::Paid->value])
+            ->assertSessionHasErrors('status');
+    }
 }

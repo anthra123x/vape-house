@@ -61,11 +61,15 @@ return [
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#ignore_transactions
     'ignore_transactions' => [
-        // Ignore Laravel's default health URL
+        // Ignore Laravel's default health URL and operational endpoints
         '/up',
+        '/healthz',
+        '/sitemap.xml',
+        '/robots.txt',
 
-        // Ignore the Laravel Horizon, Laravel Telescope and Laravel Debugbar routes
-        '/^\/(horizon|telescope|_debugbar)(\/|$)/',
+        // Ignore operational probes, static icons, and debug endpoints
+        '/^\/(healthz|internal|horizon|telescope|_debugbar)(\/|$)/',
+        '/^\/favicon\.(ico|svg)$/',
     ],
 
     // Breadcrumb specific configuration

@@ -124,54 +124,41 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiters(): void
     {
-        RateLimiter::for('coupon-apply', function (Request $request): Limit {
-            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
+        $bySubject = fn (Request $request): string => $request->user()?->id
+            ? 'user:'.$request->user()->id
+            : 'ip:'.$this->resolveRateLimitIp($request);
+        $byIp = fn (Request $request): string => 'ip:'.$this->resolveRateLimitIp($request);
 
-            return Limit::perMinute(10)->by($key);
-        });
+        RateLimiter::for('coupon-apply', fn (Request $request): Limit => Limit::perMinute(10)->by($bySubject($request)));
+        RateLimiter::for('cart-write', fn (Request $request): Limit => Limit::perMinute(60)->by($bySubject($request)));
+        RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(12)->by($bySubject($request)));
+        RateLimiter::for('age-verify', fn (Request $request): Limit => Limit::perMinute(30)->by($byIp($request)));
+        RateLimiter::for('auth-write', fn (Request $request): Limit => Limit::perMinute(15)->by($byIp($request)));
+        RateLimiter::for('webhooks', fn (Request $request): Limit => Limit::perMinute(120)->by($byIp($request)));
+        RateLimiter::for('login-ip', fn (Request $request): Limit => Limit::perMinute(30)->by($byIp($request)));
+        RateLimiter::for('account-read', fn (Request $request): Limit => Limit::perMinute(90)->by($bySubject($request)));
 
-        RateLimiter::for('cart-write', function (Request $request): Limit {
-            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
-
-            return Limit::perMinute(60)->by($key);
-        });
-
-        RateLimiter::for('checkout', function (Request $request): Limit {
-            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
-
-            return Limit::perMinute(12)->by($key);
-        });
-
-        RateLimiter::for('age-verify', function (Request $request): Limit {
-            return Limit::perMinute(30)->by('ip:'.$request->ip());
-        });
-
-        RateLimiter::for('auth-write', function (Request $request): Limit {
-            return Limit::perMinute(15)->by('ip:'.$request->ip());
-        });
-
-        RateLimiter::for('webhooks', function (Request $request): Limit {
-            return Limit::perMinute(120)->by('ip:'.$request->ip());
-        });
-
-        RateLimiter::for('login-ip', function (Request $request): Limit {
-            return Limit::perMinute(30)->by('ip:'.$request->ip());
-        });
-
-        RateLimiter::for('storefront-read', function (Request $request): Limit {
-            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
-
+        RateLimiter::for('storefront-read', function (Request $request) use ($bySubject): Limit {
             if ($request->filled('search')) {
-                return Limit::perMinute(45)->by($key);
+                return Limit::perMinute((int) config('store.rate_limits.storefront_search', 60))->by($bySubject($request));
             }
 
-            return Limit::perMinute(180)->by($key);
+            return Limit::perMinute((int) config('store.rate_limits.storefront_read', 300))->by($bySubject($request));
         });
+    }
 
-        RateLimiter::for('account-read', function (Request $request): Limit {
-            $key = $request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip();
+    private function resolveRateLimitIp(Request $request): string
+    {
+        if ($request->isFromTrustedProxy()) {
+            $vercelIp = trim((string) $request->header('x-vercel-forwarded-for', ''));
+            if ($vercelIp !== '') {
+                $first = trim(explode(',', $vercelIp)[0]);
+                if (filter_var($first, FILTER_VALIDATE_IP) !== false) {
+                    return $first;
+                }
+            }
+        }
 
-            return Limit::perMinute(90)->by($key);
-        });
+        return (string) ($request->ip() ?? '0.0.0.0');
     }
 }

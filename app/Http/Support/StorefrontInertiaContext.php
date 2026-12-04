@@ -175,38 +175,68 @@ class StorefrontInertiaContext
     private function resolveZiggyProp(Request $request, ?User $user, bool $isStateless): ?array
     {
         $isAdmin = ! $isStateless && ($user?->isAdmin() ?? false);
+        $targetScope = match (true) {
+            $isAdmin => 'all',
+            (! $isStateless && $user !== null)
+                || $request->routeIs('password.reset', 'password.store', 'password.confirm', 'password.update', 'verification.*', 'profile.*', 'addresses.*', 'checkout.store', 'checkout.order', 'checkout.confirm-payment') => 'storefront',
+            default => 'storefront_public',
+        };
+
+        $rank = ['storefront_public' => 1, 'storefront' => 2, 'all' => 3];
 
         if ($request->header('X-Inertia')) {
-            if ($isAdmin && $request->hasSession() && ! $request->session()->get('_ziggy_admin_synced', false)) {
-                $request->session()->put('_ziggy_admin_synced', true);
+            $syncedScope = $request->hasSession() ? (string) $request->session()->get('_ziggy_scope', '') : '';
+            $syncedRank = $rank[$syncedScope] ?? 0;
 
-                return $this->compiledZiggy($request, includeAdmin: true);
+            if ($rank[$targetScope] > $syncedRank) {
+                if ($request->hasSession()) {
+                    $request->session()->put('_ziggy_scope', $targetScope);
+                }
+
+                return $this->compiledZiggy($request, $targetScope);
             }
 
             return null;
         }
 
-        if ($isAdmin && $request->hasSession()) {
-            $request->session()->put('_ziggy_admin_synced', true);
+        if ($request->hasSession()) {
+            $request->session()->put('_ziggy_scope', $targetScope);
         }
 
-        return $this->compiledZiggy($request, includeAdmin: $isAdmin);
+        return $this->compiledZiggy($request, $targetScope);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function compiledZiggy(Request $request, bool $includeAdmin): array
+    private function compiledZiggy(Request $request, string $scope): array
     {
-        $scopeKey = $includeAdmin ? 'all' : 'storefront';
+        if (! isset(self::$cachedZiggyPayloads[$scope])) {
+            $group = $scope === 'all' ? null : $scope;
+            $payload = (new Ziggy($group))->toArray();
 
-        if (! isset(self::$cachedZiggyPayloads[$scopeKey])) {
-            $group = $includeAdmin ? null : 'storefront';
-            self::$cachedZiggyPayloads[$scopeKey] = (new Ziggy($group))->toArray();
+            foreach (($payload['routes'] ?? []) as $name => $definition) {
+                $params = array_flip($definition['parameters'] ?? []);
+                $wheres = array_intersect_key($definition['wheres'] ?? [], $params);
+
+                if ($wheres === []) {
+                    unset($definition['wheres']);
+                } else {
+                    $definition['wheres'] = $wheres;
+                }
+
+                if (($definition['bindings'] ?? []) === []) {
+                    unset($definition['bindings']);
+                }
+
+                $payload['routes'][$name] = $definition;
+            }
+
+            self::$cachedZiggyPayloads[$scope] = $payload;
         }
 
         return [
-            ...self::$cachedZiggyPayloads[$scopeKey],
+            ...self::$cachedZiggyPayloads[$scope],
             'location' => $request->url(),
         ];
     }

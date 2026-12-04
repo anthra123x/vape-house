@@ -15,6 +15,21 @@ return [
     ],
 
     'groups' => [
+        'storefront_public' => [
+            'home',
+            'catalog.*',
+            'legal.*',
+            'age.verify',
+            'cart.*',
+            'login',
+            'register',
+            'password.request',
+            'password.email',
+            'auth.google.redirect',
+            'dashboard',
+            'checkout.index',
+        ],
+
         'storefront' => [
             'home',
             'catalog.*',
@@ -30,7 +45,7 @@ return [
             'password.store',
             'password.confirm',
             'password.update',
-            'auth.google.*',
+            'auth.google.redirect',
             'verification.send',
             'dashboard',
             'addresses.*',
