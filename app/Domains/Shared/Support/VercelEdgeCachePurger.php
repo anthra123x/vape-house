@@ -103,8 +103,8 @@ class VercelEdgeCachePurger
         ]);
 
         try {
-            $response = Http::connectTimeout(0.4)
-                ->timeout(0.8)
+            $response = Http::connectTimeout(1.0)
+                ->timeout(2.5)
                 ->withToken($token)
                 ->acceptJson()
                 ->post('https://api.vercel.com/v1/edge-cache/invalidate-by-tags?'.http_build_query($query), [
