@@ -66,6 +66,9 @@ jobs:
           php artisan typescript:transform
           git diff --exit-code resources/js/types/generated.d.ts
 
+      - name: Run Larastan Static Analysis (Level 5)
+        run: ./vendor/bin/phpstan analyse --memory-limit=512M --no-progress
+
       - name: Typecheck and Build Assets + SSR
         run: npx tsc --noEmit && npm run build:ssr
 

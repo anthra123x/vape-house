@@ -1,0 +1,541 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product_variant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Cart/Actions/MergeGuestCartAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domains/Cart/Actions/MergeGuestCartAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$variant\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Cart/Actions/MergeGuestCartAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$variant\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>quantity" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/Cart/Services/CartService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$compare_at_price_cop\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domains\\Catalog\\DTOs\\ProductVariantData, Closure\(App\\Domains\\Catalog\\Models\\ProductVariant\)\: App\\Domains\\Catalog\\DTOs\\ProductVariantData given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sum\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model\)\: int\)\|string\|null, Closure\(App\\Domains\\Catalog\\Models\\ProductVariant\)\: int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Parameter \$productType of class App\\Domains\\Catalog\\DTOs\\ProductCardData constructor expects App\\Domains\\Shared\\Enums\\ProductType, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/Catalog/DTOs/ProductCardData.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\:\:getCollection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domains/Catalog/Services/CatalogService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:availableStock\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Offset ''categories'' on array\{featuredDrops\: array\<int, App\\Domains\\Catalog\\DTOs\\ProductCardData\>, categories\: array\<int, App\\Domains\\Catalog\\DTOs\\CategoryData\>, coupons\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\CouponData\}\>, giftRules\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\GiftRuleData\}\>, shippingHighlights\: array\<int, App\\Domains\\Shipping\\DTOs\\ShippingQuoteData\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Offset ''coupons'' on array\{featuredDrops\: array\<int, App\\Domains\\Catalog\\DTOs\\ProductCardData\>, categories\: array\<int, App\\Domains\\Catalog\\DTOs\\CategoryData\>, coupons\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\CouponData\}\>, giftRules\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\GiftRuleData\}\>, shippingHighlights\: array\<int, App\\Domains\\Shipping\\DTOs\\ShippingQuoteData\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Offset ''featuredDrops'' on array\{featuredDrops\: array\<int, App\\Domains\\Catalog\\DTOs\\ProductCardData\>, categories\: array\<int, App\\Domains\\Catalog\\DTOs\\CategoryData\>, coupons\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\CouponData\}\>, giftRules\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\GiftRuleData\}\>, shippingHighlights\: array\<int, App\\Domains\\Shipping\\DTOs\\ShippingQuoteData\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Offset ''giftRules'' on array\{featuredDrops\: array\<int, App\\Domains\\Catalog\\DTOs\\ProductCardData\>, categories\: array\<int, App\\Domains\\Catalog\\DTOs\\CategoryData\>, coupons\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\CouponData\}\>, giftRules\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\GiftRuleData\}\>, shippingHighlights\: array\<int, App\\Domains\\Shipping\\DTOs\\ShippingQuoteData\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Offset ''shippingHighlights'' on array\{featuredDrops\: array\<int, App\\Domains\\Catalog\\DTOs\\ProductCardData\>, categories\: array\<int, App\\Domains\\Catalog\\DTOs\\CategoryData\>, coupons\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\CouponData\}\>, giftRules\: array\<int, array\{startsAt\: mixed, expiresAt\: mixed, dto\: App\\Domains\\Promotions\\DTOs\\GiftRuleData\}\>, shippingHighlights\: array\<int, App\\Domains\\Shipping\\DTOs\\ShippingQuoteData\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domains\\Promotions\\Models\\Coupon\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domains\\Promotions\\Models\\GiftRule\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Parameter \#3 \$resolver of static method App\\Domains\\Shared\\Support\\StorefrontCache\:\:remember\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domains/Catalog/Services/HomePayloadService.php
+
+		-
+			message: '#^Parameter \#1 \$address of static method App\\Domains\\Identity\\DTOs\\UserAddressData\:\:fromModel\(\) expects App\\Domains\\Identity\\Models\\UserAddress, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Identity/Services/AddressBookService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domains\\Identity\\DTOs\\UserAddressData, Closure\(App\\Domains\\Identity\\Models\\UserAddress\)\: App\\Domains\\Identity\\DTOs\\UserAddressData given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Identity/Services/AddressBookService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Inventory/Services/InventoryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Inventory/Services/InventoryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product_variant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Inventory/Services/InventoryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Inventory/Services/InventoryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/Actions/PlaceOrderAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Orders/Actions/PlaceOrderAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$variant\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/Actions/PlaceOrderAction.php
+
+		-
+			message: '#^Offset ''is_gift'' on array\{variant_id\: mixed, quantity\: mixed, is_gift\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domains/Orders/Actions/PlaceOrderAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domains\\Orders\\DTOs\\OrderItemData, Closure\(App\\Domains\\Orders\\Models\\OrderItem\)\: App\\Domains\\Orders\\DTOs\\OrderItemData given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Parameter \$paymentMethod of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects App\\Domains\\Shared\\Enums\\PaymentMethod, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Parameter \$paymentStatus of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects App\\Domains\\Shared\\Enums\\PaymentStatus, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Parameter \$shippingAddressSnapshot of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects array\<string, string\|null\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Parameter \$status of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects App\\Domains\\Shared\\Enums\\OrderStatus, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Orders/DTOs/OrderData.php
+
+		-
+			message: '#^Access to an undefined property App\\Domains\\Orders\\Models\\Order\:\:\$orders_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Domains\\Orders\\Models\\Order\:\:\$pending_orders_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Domains\\Orders\\Models\\Order\:\:\$total_revenue_cop\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domains\\Catalog\\Models\\ProductVariant\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>orders_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pending_orders_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>total_revenue_cop" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domains/Orders/Services/AdminDashboardService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domains\\Shared\\Enums\\OrderStatus\:\:Cancelled will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domains\\Shared\\Enums\\PaymentStatus\:\:Approved will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\OrderStatus\:\:Cancelled will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\OrderStatus\:\:PendingPayment will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\PaymentMethod\:\:Contraentrega will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\PaymentStatus\:\:Approved will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domains/Orders/Services/OrderService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domains/Payments/Gateways/SimulatedColombiaGateway.php
+
+		-
+			message: '#^Parameter \#1 \$method of method App\\Domains\\Payments\\Gateways\\SimulatedColombiaGateway\:\:supportsMethod\(\) expects App\\Domains\\Shared\\Enums\\PaymentMethod, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Payments/Gateways/SimulatedColombiaGateway.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\PaymentMethod\:\:Contraentrega will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domains/Payments/Gateways/SimulatedColombiaGateway.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domains/Promotions/DTOs/CouponData.php
+
+		-
+			message: '#^Parameter \$discountType of class App\\Domains\\Promotions\\DTOs\\CouponData constructor expects App\\Domains\\Shared\\Enums\\DiscountType, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Promotions/DTOs/CouponData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$flavor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Promotions/DTOs/GiftRuleData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domains/Promotions/DTOs/GiftRuleData.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:availableStock\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domains\\Shared\\Enums\\DiscountType\:\:FixedCop is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domains\\Shared\\Enums\\DiscountType\:\:FreeShipping is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domains\\Shared\\Enums\\DiscountType\:\:Percentage is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domains\\Promotions\\Models\\Coupon\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domains\\Promotions\\Models\\GiftRule\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domains\\Promotions\\DTOs\\LoyaltyTransactionData, Closure\(App\\Domains\\Promotions\\Models\\LoyaltyTransaction\)\: App\\Domains\\Promotions\\DTOs\\LoyaltyTransactionData given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:filter\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Parameter \#3 \$resolver of static method App\\Domains\\Shared\\Support\\StorefrontCache\:\:remember\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Domains/Promotions/Services/PromotionEngineService.php
+
+		-
+			message: '#^Dead catch \- Illuminate\\Contracts\\Cache\\LockTimeoutException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: app/Domains/Shared/Support/StorefrontCache.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:redirectUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Auth/GoogleAuthController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Support/StorefrontInertiaContext.php

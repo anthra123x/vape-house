@@ -6,12 +6,29 @@ use App\Domains\Identity\Models\UserAddress;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Promotions\Models\LoyaltyTransaction;
 use App\Domains\Shared\Enums\UserRole;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string|null $password
+ * @property UserRole|null $role
+ * @property string|null $phone
+ * @property string|null $document_type
+ * @property string|null $document_id
+ * @property int|null $loyalty_points
+ * @property int|null $lifetime_spent_cop
+ * @property CarbonInterface|null $birth_date
+ * @property CarbonInterface|null $age_verified_at
+ * @property CarbonInterface|null $email_verified_at
+ * @property CarbonInterface|null $privacy_accepted_at
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
