@@ -52,4 +52,11 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'vercel' => [
+        'edge_purge_enabled' => filter_var(env('VERCEL_EDGE_PURGE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'token' => env('VERCEL_API_TOKEN'),
+        'project_id' => env('VERCEL_PROJECT_ID'),
+        'team_id' => env('VERCEL_TEAM_ID'),
+    ],
+
 ];

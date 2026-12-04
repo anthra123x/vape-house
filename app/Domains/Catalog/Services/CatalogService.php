@@ -107,7 +107,7 @@ class CatalogService
                 ->map(fn (Category $category) => CategoryData::fromModel($category))
                 ->values()
                 ->all();
-        });
+        }, withLock: false);
     }
 
     /**
@@ -120,7 +120,7 @@ class CatalogService
                 ->map(fn (Brand $brand) => BrandData::fromModel($brand))
                 ->values()
                 ->all();
-        });
+        }, withLock: false);
     }
 
     /**
@@ -147,7 +147,7 @@ class CatalogService
                 'products' => $products,
                 'categories' => $categories,
             ];
-        }, 'catalog');
+        }, 'catalog', withLock: false);
     }
 
     /**

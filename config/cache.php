@@ -21,6 +21,8 @@ return [
 
     'storefront_l1' => env('CACHE_STOREFRONT_L1') ?: null,
 
+    'storefront_lock_store' => env('CACHE_LOCK_STORE') ?: null,
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores
@@ -57,7 +59,7 @@ return [
         'file' => [
             'driver' => 'file',
             'path' => storage_path('framework/cache/data'),
-            'lock_path' => storage_path('framework/cache/data'),
+            'lock_path' => env('CACHE_FILE_LOCK_PATH', storage_path('framework/cache/data')),
         ],
 
         'memcached' => [

@@ -3,6 +3,7 @@
 namespace App\Domains\Shared\Support;
 
 use Closure;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
@@ -89,7 +90,7 @@ class StorefrontCache
      * @param  Closure(): TReturn  $resolver
      * @return TReturn
      */
-    public static function remember(string $key, int $ttlSeconds, Closure $resolver, ?string $domain = null): mixed
+    public static function remember(string $key, int $ttlSeconds, Closure $resolver, ?string $domain = null, bool $withLock = true): mixed
     {
         $resolvedDomain = $domain ?? self::inferDomain($key);
         $versionedKey = self::versionedKey($key, $resolvedDomain);
@@ -117,6 +118,16 @@ class StorefrontCache
             return self::$requestItems[$versionedKey] = $l2Value;
         }
 
+        if (! $withLock) {
+            $value = $resolver();
+            if ($value !== null) {
+                Cache::put($versionedKey, $value, $ttlSeconds);
+                self::warmL1($l1, $versionedKey, $value, $ttlSeconds);
+            }
+
+            return self::$requestItems[$versionedKey] = $value;
+        }
+
         $value = self::resolveWithStampedeLock($versionedKey, $ttlSeconds, $resolver, $l1);
 
         return self::$requestItems[$versionedKey] = $value;
@@ -136,8 +147,21 @@ class StorefrontCache
         Closure $resolver,
         ?Repository $l1,
     ): mixed {
+        $lockStoreName = config('cache.storefront_lock_store');
+        $lockStore = (is_string($lockStoreName) && $lockStoreName !== '' ? Cache::store($lockStoreName) : Cache::store())->getStore();
+
+        if (! $lockStore instanceof LockProvider) {
+            $fresh = $resolver();
+            if ($fresh !== null) {
+                Cache::put($versionedKey, $fresh, $ttlSeconds);
+                self::warmL1($l1, $versionedKey, $fresh, $ttlSeconds);
+            }
+
+            return $fresh;
+        }
+
         try {
-            return Cache::lock("lock:{$versionedKey}", 10)->block(3, static function () use (
+            return $lockStore->lock("lock:{$versionedKey}", 10)->block(3, static function () use (
                 $versionedKey,
                 $ttlSeconds,
                 $resolver,
@@ -297,12 +321,14 @@ class StorefrontCache
         }
 
         self::$requestItems = [];
+        VercelEdgeCachePurger::invalidateDomains($domains);
     }
 
     public static function flushMemory(): void
     {
         self::$requestEpochs = [];
         self::$requestItems = [];
+        VercelEdgeCachePurger::flushMemory();
     }
 
     private static function versionedKey(string $key, string $domain): string

@@ -19,15 +19,37 @@ class OptionalStorefrontSessionMiddleware
 {
     public const REQUEST_ATTR_STATELESS = 'storefront_stateless';
 
+    /** @var array<int, string> */
+    private const TRACKING_QUERY_PARAMS = [
+        'fbclid',
+        'gclid',
+        'gbraid',
+        'wbraid',
+        'dclid',
+        'ttclid',
+        'msclkid',
+        'mc_cid',
+        'mc_eid',
+        'igshid',
+        '_ga',
+        '_gl',
+        'yclid',
+        'ref',
+    ];
+
     public function handle(Request $request, Closure $next): Response
     {
         if ($this->isStatelessCandidate($request)) {
+            if ($redirect = $this->canonicalizeTrackingRedirect($request)) {
+                return $redirect;
+            }
+
             $request->attributes->set(self::REQUEST_ATTR_STATELESS, true);
 
             /** @var Response $response */
             $response = $next($request);
 
-            return $this->applyPublicEdgeCacheHeaders($response);
+            return $this->applyPublicEdgeCacheHeaders($request, $response);
         }
 
         $request->attributes->set(self::REQUEST_ATTR_STATELESS, false);
@@ -86,7 +108,7 @@ class OptionalStorefrontSessionMiddleware
         }
 
         foreach (array_keys($request->cookies->all()) as $cookieName) {
-            if (is_string($cookieName) && str_starts_with($cookieName, 'remember_')) {
+            if (str_starts_with($cookieName, 'remember_')) {
                 return false;
             }
         }
@@ -105,12 +127,62 @@ class OptionalStorefrontSessionMiddleware
         return $session->isStarted() || $session->all() !== [];
     }
 
-    private function applyPublicEdgeCacheHeaders(Response $response): Response
+    private function canonicalizeTrackingRedirect(Request $request): ?Response
+    {
+        $query = $request->query();
+        if ($query === []) {
+            return null;
+        }
+
+        $filtered = [];
+        $stripped = false;
+
+        foreach ($query as $key => $value) {
+            $normalized = strtolower((string) $key);
+            if (str_starts_with($normalized, 'utm_') || in_array($normalized, self::TRACKING_QUERY_PARAMS, true)) {
+                $stripped = true;
+
+                continue;
+            }
+
+            $filtered[$key] = $value;
+        }
+
+        if (! $stripped) {
+            return null;
+        }
+
+        $base = $request->url();
+        $canonicalUrl = $filtered === [] ? $base : $base.'?'.http_build_query($filtered);
+
+        if ($canonicalUrl === $request->fullUrl()) {
+            return null;
+        }
+
+        $response = redirect()->away($canonicalUrl, 301);
+        $response->headers->remove('Pragma');
+        $response->headers->remove('Expires');
+        $response->headers->set('Cache-Control', 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800');
+        $response->headers->set('Vary', 'Accept-Encoding');
+
+        return $response;
+    }
+
+    private function applyPublicEdgeCacheHeaders(Request $request, Response $response): Response
     {
         if ($response->getStatusCode() === 200 && $response->headers->getCookies() === []) {
+            $isLegal = $request->routeIs('legal.*');
+            $ttl = $isLegal
+                ? (int) config('store.edge_cache.legal_ttl_seconds', 3600)
+                : (int) config('store.edge_cache.ttl_seconds', 300);
+            $swr = $isLegal
+                ? (int) config('store.edge_cache.legal_swr_seconds', 86400)
+                : (int) config('store.edge_cache.swr_seconds', 900);
+
             $response->headers->remove('Pragma');
             $response->headers->remove('Expires');
-            $response->headers->set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+            $response->headers->set('Cache-Control', "public, max-age=0, s-maxage={$ttl}, stale-while-revalidate={$swr}");
+            $response->headers->set('Vercel-Cache-Tag', implode(',', $this->resolveCacheTags($request)));
         } else {
             $response->headers->set('Cache-Control', 'no-cache, private');
         }
@@ -118,6 +190,30 @@ class OptionalStorefrontSessionMiddleware
         $this->ensureVaryWithoutCookie($response);
 
         return $response;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function resolveCacheTags(Request $request): array
+    {
+        $tags = ['storefront'];
+
+        if ($request->routeIs('home')) {
+            $tags[] = 'storefront:home';
+        } elseif ($request->routeIs('catalog.index')) {
+            $tags[] = 'storefront:catalog';
+        } elseif ($request->routeIs('catalog.show')) {
+            $tags[] = 'storefront:product';
+            $slug = (string) $request->route('slug', '');
+            if ($slug !== '') {
+                $tags[] = 'storefront:product:'.substr($slug, 0, 80);
+            }
+        } elseif ($request->routeIs('legal.*')) {
+            $tags[] = 'storefront:legal';
+        }
+
+        return $tags;
     }
 
     private function ensureVaryWithoutCookie(Response $response): void

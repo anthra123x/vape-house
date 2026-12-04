@@ -56,7 +56,8 @@ class SitemapController extends Controller
 
         return response(implode("\n", $xmlLines)."\n", 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
+            'Cache-Control' => 'public, max-age=0, s-maxage=600, stale-while-revalidate=1800',
+            'Vercel-Cache-Tag' => 'storefront,storefront:sitemap',
         ]);
     }
 }

@@ -29,7 +29,7 @@ class ShippingRateService
                 ->map(fn (ShippingRate $rate): ShippingRateData => ShippingRateData::fromModel($rate))
                 ->values()
                 ->all();
-        });
+        }, withLock: false);
 
         $ratesCollection = collect($rates);
 
