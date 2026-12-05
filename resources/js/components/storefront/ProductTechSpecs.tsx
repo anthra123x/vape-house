@@ -1,5 +1,5 @@
 import { TapeStrip } from '@/components/urban/UrbanPrimitives';
-import { useDecodedImage } from '@/lib/imagePreload';
+import { buildResponsiveImageProps, PRODUCT_HERO_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { Battery, Droplet, Flame, Zap } from 'lucide-react';
 
 interface ProductTechSpecsProps {
@@ -9,7 +9,8 @@ interface ProductTechSpecsProps {
 }
 
 export function ProductTechSpecs({ card, coilResistance, activeSku }: ProductTechSpecsProps) {
-    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(card.imagePath);
+    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(card.imagePath, PRODUCT_HERO_IMAGE_SIZES);
+    const responsiveProps = buildResponsiveImageProps(card.imagePath, PRODUCT_HERO_IMAGE_SIZES);
 
     return (
         <div>
@@ -20,6 +21,7 @@ export function ProductTechSpecs({ card, coilResistance, activeSku }: ProductTec
                     <img
                         ref={imgRef}
                         src={card.imagePath}
+                        {...responsiveProps}
                         alt={card.name}
                         width={960}
                         height={717}

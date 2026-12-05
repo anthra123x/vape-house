@@ -1,6 +1,6 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
 import { BrushButton, TapeStrip } from '@/components/urban/UrbanPrimitives';
-import { useDecodedImage } from '@/lib/imagePreload';
+import { buildResponsiveImageProps, SPOTLIGHT_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { Link, router } from '@inertiajs/react';
@@ -16,7 +16,8 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
     const defaultVariant = product.variants.find((variant) => variant.id === product.defaultVariantId) ?? product.variants[0] ?? null;
     const [selectedVariantId, setSelectedVariantId] = useState<number>(defaultVariant?.id ?? product.defaultVariantId);
     const [adding, setAdding] = useState(false);
-    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(product.imagePath);
+    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(product.imagePath, SPOTLIGHT_IMAGE_SIZES);
+    const responsiveProps = buildResponsiveImageProps(product.imagePath, SPOTLIGHT_IMAGE_SIZES);
 
     useEffect(() => {
         const nextDefault = product.variants.find((variant) => variant.id === product.defaultVariantId) ?? product.variants[0] ?? null;
@@ -72,10 +73,11 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                 <img
                                     ref={imgRef}
                                     src={product.imagePath}
+                                    {...responsiveProps}
                                     alt={product.name}
                                     width={960}
                                     height={717}
-                                    loading="eager"
+                                    loading="lazy"
                                     decoding="async"
                                     onLoad={onImgLoad}
                                     onError={onImgLoad}

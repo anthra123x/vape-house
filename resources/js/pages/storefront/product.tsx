@@ -3,7 +3,7 @@ import { ProductTechSpecs } from '@/components/storefront/ProductTechSpecs';
 import { WhatsAppInquiryAction } from '@/components/storefront/WhatsAppContact';
 import { BrushButton, LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
-import { preloadImageBatch } from '@/lib/imagePreload';
+import { CARD_IMAGE_SIZES, preloadImageBatch, PRODUCT_HERO_IMAGE_SIZES } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { type SharedData } from '@/types';
@@ -27,7 +27,10 @@ export default function ProductShow({ product, related }: ProductShowProps) {
     const [cartOpen, setCartOpen] = useState(false);
 
     useEffect(() => {
-        return preloadImageBatch([card.imagePath, ...related.map((item) => item.imagePath)]);
+        return preloadImageBatch([
+            { src: card.imagePath, sizes: PRODUCT_HERO_IMAGE_SIZES },
+            ...related.map((item) => ({ src: item.imagePath, sizes: CARD_IMAGE_SIZES })),
+        ]);
     }, [card.imagePath, related]);
 
     const activeVariant = card.variants.find((v) => v.id === selectedVariantId) ?? defaultVariant;

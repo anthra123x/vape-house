@@ -6,11 +6,12 @@ use App\Domains\Cart\Services\CartService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Payments\Gateways\SimulatedColombiaGateway;
 use App\Domains\Shared\Support\StorefrontCache;
+use App\Http\Support\RequestTelemetry;
 use App\Support\InertiaHttpGateway;
-use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -24,9 +25,17 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Ssr\Gateway;
 use RuntimeException;
+use Throwable;
+use WeakMap;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** @var WeakMap<object, bool>|null */
+    private static ?WeakMap $registeredObservabilityApps = null;
+
+    /** @var WeakMap<object, bool>|null */
+    private static ?WeakMap $configuredPgsqlPdos = null;
+
     public function register(): void
     {
         $this->app->bind(PaymentGatewayInterface::class, SimulatedColombiaGateway::class);
@@ -37,7 +46,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureTrustedProxies();
         $this->configureLazyLoadingVisibility();
-        $this->configureSlowQueryLogging();
+        $this->configureDatabaseObservabilityAndTimeouts();
 
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
@@ -45,11 +54,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRoutePatterns();
         $this->configureRateLimiters();
-
-        Event::listen(RequestHandled::class, static function (): void {
-            StorefrontCache::flushMemory();
-            CartService::flushMemory();
-        });
+        $this->registerLifecycleResetListener();
     }
 
     private function configureTrustedProxies(): void
@@ -99,20 +104,92 @@ class AppServiceProvider extends ServiceProvider
         Model::handleLazyLoadingViolationUsing(null);
     }
 
-    private function configureSlowQueryLogging(): void
+    private function configureDatabaseObservabilityAndTimeouts(): void
     {
-        $thresholdMs = max(50, (int) config('app.slow_query_ms', 250));
+        self::$registeredObservabilityApps ??= new WeakMap;
 
-        DB::whenQueryingForLongerThan(
-            CarbonInterval::milliseconds($thresholdMs),
-            static function (Connection $connection, QueryExecuted $event): void {
+        $dbManager = $this->app->make('db');
+        if (isset(self::$registeredObservabilityApps[$dbManager])) {
+            return;
+        }
+
+        self::$registeredObservabilityApps[$dbManager] = true;
+
+        DB::listen(static function (QueryExecuted $event): void {
+            RequestTelemetry::recordQuery($event->time);
+
+            $thresholdMs = max(50, (int) config('app.slow_query_ms', 80));
+            if ($event->time >= $thresholdMs) {
                 Log::warning('Slow database query detected', [
-                    'connection' => $connection->getName(),
+                    'connection' => $event->connectionName,
                     'time_ms' => round($event->time, 2),
                     'sql' => $event->sql,
                 ]);
             }
-        );
+        });
+
+        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            if ($this->app->runningInConsole() || $event->connection->getDriverName() !== 'pgsql') {
+                return;
+            }
+
+            $statementMs = max(0, (int) config('database.connections.pgsql.statement_timeout_ms', 8000));
+            $lockMs = max(0, (int) config('database.connections.pgsql.lock_timeout_ms', 5000));
+
+            self::applyPgsqlTimeouts($event->connection, $statementMs, $lockMs);
+        });
+    }
+
+    public static function applyPgsqlTimeouts(Connection $connection, int $statementTimeoutMs, int $lockTimeoutMs): bool
+    {
+        if ($connection->getDriverName() !== 'pgsql') {
+            return false;
+        }
+
+        self::$configuredPgsqlPdos ??= new WeakMap;
+
+        try {
+            $pdo = $connection->getPdo();
+            if (isset(self::$configuredPgsqlPdos[$pdo])) {
+                return false;
+            }
+
+            self::$configuredPgsqlPdos[$pdo] = true;
+
+            $statements = [];
+            if ($statementTimeoutMs > 0) {
+                $statements[] = sprintf('SET statement_timeout = %d', $statementTimeoutMs);
+            }
+            if ($lockTimeoutMs > 0) {
+                $statements[] = sprintf('SET lock_timeout = %d', $lockTimeoutMs);
+            }
+
+            if ($statements !== []) {
+                $pdo->exec(implode('; ', $statements));
+            }
+
+            return $statements !== [];
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private function registerLifecycleResetListener(): void
+    {
+        self::$registeredObservabilityApps ??= new WeakMap;
+
+        $events = $this->app->make('events');
+        if (isset(self::$registeredObservabilityApps[$events])) {
+            return;
+        }
+
+        self::$registeredObservabilityApps[$events] = true;
+
+        Event::listen(RequestHandled::class, static function (): void {
+            StorefrontCache::flushMemory();
+            CartService::flushMemory();
+            RequestTelemetry::reset();
+        });
     }
 
     private function configureRoutePatterns(): void
@@ -143,7 +220,7 @@ class AppServiceProvider extends ServiceProvider
                 return Limit::perMinute((int) config('store.rate_limits.storefront_search', 60))->by($bySubject($request));
             }
 
-            return Limit::perMinute((int) config('store.rate_limits.storefront_read', 300))->by($bySubject($request));
+            return Limit::perMinute((int) config('store.rate_limits.storefront_read', 600))->by($bySubject($request));
         });
     }
 

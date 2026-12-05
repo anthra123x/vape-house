@@ -11,7 +11,9 @@ class SecurityHeadersMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $nonce = Vite::useCspNonce();
+        $isViteHot = file_exists(public_path('hot'));
+        // Production HTML carries zero inline scripts; reserve CSP nonces for Vite HMR dev so edge-cached HTML never freezes a shared nonce.
+        $nonce = $isViteHot ? Vite::useCspNonce() : null;
 
         /** @var Response $response */
         $response = $next($request);
@@ -34,15 +36,14 @@ class SecurityHeadersMiddleware
         }
 
         if (! $response->headers->has('Content-Security-Policy')) {
-            $response->headers->set('Content-Security-Policy', $this->buildCsp($nonce));
+            $response->headers->set('Content-Security-Policy', $this->buildCsp($isViteHot, $nonce));
         }
 
         return $response;
     }
 
-    private function buildCsp(string $nonce): string
+    private function buildCsp(bool $isViteHot, ?string $nonce): string
     {
-        $isViteHot = file_exists(public_path('hot'));
         $hotHttp = '';
         $hotWs = '';
 
@@ -54,13 +55,15 @@ class SecurityHeadersMiddleware
             $hotWs = " {$wsOrigin} ws://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5174 ws://127.0.0.1:5174";
         }
 
+        $nonceDirective = $nonce !== null && $nonce !== '' ? " 'nonce-{$nonce}'" : '';
+
         return implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'none'",
             "form-action 'self'",
-            "script-src 'self' 'nonce-{$nonce}'{$hotHttp}",
+            "script-src 'self'{$nonceDirective}{$hotHttp}",
             "style-src 'self' 'unsafe-inline'{$hotHttp}",
             "font-src 'self' data:",
             "img-src 'self' data: blob: https:",

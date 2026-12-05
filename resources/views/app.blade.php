@@ -13,16 +13,13 @@
         <link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-latin.woff2" crossorigin>
         <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-latin.woff2" crossorigin>
         <link rel="preload" as="image" href="/images/textures/plaster-wall.webp">
-        @if (($page['component'] ?? null) === 'welcome')
-            <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
-            <link rel="preload" as="image" href="/images/collage/hero-arm-vape.webp">
-            <link rel="preload" as="image" href="/images/collage/hero-smoke-ambient.webp">
-            <link rel="preload" as="image" href="/images/collage/hero-smoke-exhale.webp">
-        @endif
 
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead
+        @if (($page['component'] ?? null) === 'welcome' && empty($__inertiaSsrResponse?->body))
+            <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
+        @endif
     </head>
     <body class="bg-[#E6E3DA] text-[#111110] font-sans antialiased selection:bg-[#C8DF2D] selection:text-[#0D0D0C]">
         @inertia

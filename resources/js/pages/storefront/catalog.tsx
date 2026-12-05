@@ -1,7 +1,7 @@
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
 import { LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
-import { preloadImageBatch } from '@/lib/imagePreload';
+import { CARD_IMAGE_SIZES, preloadImageBatch } from '@/lib/imagePreload';
 import { Head, router } from '@inertiajs/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
@@ -25,7 +25,7 @@ export default function CatalogPage({ items, pagination, filters, categories, br
 
     useEffect(() => {
         return preloadImageBatch(
-            items.map((item) => item.imagePath),
+            items.map((item) => ({ src: item.imagePath, sizes: CARD_IMAGE_SIZES })),
             { deferIdle: false },
         );
     }, [items]);
@@ -186,7 +186,13 @@ export default function CatalogPage({ items, pagination, filters, categories, br
                 ) : (
                     <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((product, index) => (
-                            <ProductCollageCard key={product.id} product={product} revealIndex={index} onAdded={() => setCartOpen(true)} />
+                            <ProductCollageCard
+                                key={product.id}
+                                product={product}
+                                revealIndex={index}
+                                priority={index < 3}
+                                onAdded={() => setCartOpen(true)}
+                            />
                         ))}
                     </div>
                 )}

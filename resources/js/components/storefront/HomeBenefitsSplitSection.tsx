@@ -1,18 +1,19 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
 import { BrushLink, TapeStrip } from '@/components/urban/UrbanPrimitives';
-import { useDecodedImage } from '@/lib/imagePreload';
+import { buildResponsiveImageProps, STUDIO_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { Gift, ShieldCheck, Sparkles, Tag } from 'lucide-react';
 
 interface HomeBenefitsSplitSectionProps {
     isAuthenticated: boolean;
     promotionsEnabled: boolean;
-    activeCoupons: App.Domains.Promotions.DTOs.CouponData[];
-    activeGifts: App.Domains.Promotions.DTOs.GiftRuleData[];
+    activeCoupons: App.Domains.Promotions.DTOs.HomeCouponHighlightData[];
+    activeGifts: App.Domains.Promotions.DTOs.HomeGiftHighlightData[];
 }
 
 export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, activeCoupons, activeGifts }: HomeBenefitsSplitSectionProps) {
-    const { imgRef: studioRef, ready: studioReady, onLoad: onStudioLoad } = useDecodedImage('/images/collage/about-studio.webp');
+    const { imgRef: studioRef, ready: studioReady, onLoad: onStudioLoad } = useDecodedImage('/images/collage/about-studio.webp', STUDIO_IMAGE_SIZES);
+    const studioResponsiveProps = buildResponsiveImageProps('/images/collage/about-studio.webp', STUDIO_IMAGE_SIZES);
     const { imgRef: handRef, ready: handReady, onLoad: onHandLoad } = useDecodedImage('/images/collage/urban-hand-vape.webp');
     return (
         <section id="beneficios" className="grid lg:grid-cols-2">
@@ -53,10 +54,11 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                                 <img
                                     ref={studioRef}
                                     src="/images/collage/about-studio.webp"
+                                    {...studioResponsiveProps}
                                     alt="Tienda física VAPRZ"
                                     width={800}
                                     height={597}
-                                    loading="eager"
+                                    loading="lazy"
                                     decoding="async"
                                     onLoad={onStudioLoad}
                                     onError={onStudioLoad}
@@ -150,7 +152,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                             alt="Mano sosteniendo pod VAPRZ"
                             width={600}
                             height={804}
-                            loading="eager"
+                            loading="lazy"
                             decoding="async"
                             onLoad={onHandLoad}
                             onError={onHandLoad}

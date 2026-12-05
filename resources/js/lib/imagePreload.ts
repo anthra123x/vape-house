@@ -1,5 +1,23 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
+export const CARD_IMAGE_SIZES = '(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 440px';
+export const SPOTLIGHT_IMAGE_SIZES = '(max-width: 1023px) calc(100vw - 2rem), 680px';
+export const STUDIO_IMAGE_SIZES = '(max-width: 639px) calc(100vw - 3rem), 420px';
+export const PRODUCT_HERO_IMAGE_SIZES = '(max-width: 1023px) calc(100vw - 2rem), 600px';
+
+const RESPONSIVE_640W_MAP: Record<string, { w640: string; fullWidth: number }> = {
+    '/images/products/vape-accessories.webp': { w640: '/images/products/vape-accessories-640w.webp', fullWidth: 960 },
+    '/images/products/vape-disposable.webp': { w640: '/images/products/vape-disposable-640w.webp', fullWidth: 960 },
+    '/images/products/vape-eliquid.webp': { w640: '/images/products/vape-eliquid-640w.webp', fullWidth: 960 },
+    '/images/products/vape-pod.webp': { w640: '/images/products/vape-pod-640w.webp', fullWidth: 960 },
+    '/images/collage/about-studio.webp': { w640: '/images/collage/about-studio-640w.webp', fullWidth: 800 },
+};
+
+export interface ImagePreloadItem {
+    src: string | null | undefined;
+    sizes?: string;
+}
+
 const decodedKeys = new Set<string>();
 const inflightDecodes = new Map<string, Promise<void>>();
 const decodeListeners = new Map<string, Set<() => void>>();
@@ -15,15 +33,36 @@ function normalizeImageKey(src?: string | null): string {
     }
 }
 
-function markDecoded(key: string): void {
-    if (!key) return;
-    decodedKeys.add(key);
-    inflightDecodes.delete(key);
-    const subs = decodeListeners.get(key);
-    if (subs) {
-        decodeListeners.delete(key);
-        for (const cb of subs) {
-            cb();
+function resolveLogicalKey(src?: string | null, sizes?: string): string {
+    const norm = normalizeImageKey(src);
+    if (!norm) return '';
+    if (sizes && RESPONSIVE_640W_MAP[norm]) {
+        return `${norm}|${sizes}`;
+    }
+    return norm;
+}
+
+export function buildResponsiveImageProps(src?: string | null, sizes?: string): { srcSet?: string; sizes?: string } {
+    if (!src) return {};
+    const entry = RESPONSIVE_640W_MAP[normalizeImageKey(src)];
+    if (!entry) return {};
+    return {
+        srcSet: `${entry.w640} 640w, ${src} ${entry.fullWidth}w`,
+        sizes,
+    };
+}
+
+function markDecodedKeys(keys: string[]): void {
+    const unique = [...new Set(keys.filter(Boolean))];
+    for (const key of unique) {
+        decodedKeys.add(key);
+        inflightDecodes.delete(key);
+        const subs = decodeListeners.get(key);
+        if (subs) {
+            decodeListeners.delete(key);
+            for (const cb of subs) {
+                cb();
+            }
         }
     }
 }
@@ -44,43 +83,54 @@ function subscribeDecoded(key: string, cb: () => void): () => void {
     };
 }
 
-export function isImageDecoded(src?: string | null): boolean {
+export function isImageDecoded(src?: string | null, sizes?: string): boolean {
     if (!src) return true;
-    return decodedKeys.has(normalizeImageKey(src));
+    const key = resolveLogicalKey(src, sizes);
+    return decodedKeys.has(key);
 }
 
-export function decodeImageElement(img: HTMLImageElement, fallbackSrc?: string | null): Promise<void> {
-    const key = normalizeImageKey(img.currentSrc || img.getAttribute('src') || fallbackSrc);
-    if (!key || decodedKeys.has(key)) return Promise.resolve();
+export function decodeImageElement(img: HTMLImageElement, fallbackSrc?: string | null, sizes?: string): Promise<void> {
+    const currentKey = normalizeImageKey(img.currentSrc || img.getAttribute('src') || fallbackSrc);
+    const logicalKey = resolveLogicalKey(fallbackSrc ?? img.getAttribute('src'), sizes);
+    if ((!currentKey && !logicalKey) || (logicalKey && decodedKeys.has(logicalKey))) return Promise.resolve();
 
     if (img.complete && img.naturalWidth > 0) {
         if (typeof img.decode === 'function') {
             return img
                 .decode()
                 .catch(() => {})
-                .then(() => markDecoded(key));
+                .then(() => markDecodedKeys([currentKey, logicalKey]));
         }
-        markDecoded(key);
+        markDecodedKeys([currentKey, logicalKey]);
         return Promise.resolve();
     }
 
     return Promise.resolve();
 }
 
-export function preloadAndDecodeImage(src?: string | null): Promise<void> {
+export function preloadAndDecodeImage(src?: string | null, sizes?: string): Promise<void> {
     if (typeof window === 'undefined' || !src) return Promise.resolve();
-    const key = normalizeImageKey(src);
-    if (!key || decodedKeys.has(key)) return Promise.resolve();
+    const logicalKey = resolveLogicalKey(src, sizes);
+    if (!logicalKey || decodedKeys.has(logicalKey)) return Promise.resolve();
 
-    const existing = inflightDecodes.get(key);
+    const existing = inflightDecodes.get(logicalKey);
     if (existing) return existing;
 
     const promise = new Promise<void>((resolve) => {
         const img = new Image();
         img.decoding = 'async';
 
+        const responsive = buildResponsiveImageProps(src, sizes);
+        if (responsive.sizes) {
+            img.sizes = responsive.sizes;
+        }
+        if (responsive.srcSet) {
+            img.srcset = responsive.srcSet;
+        }
+
         const settle = () => {
-            markDecoded(key);
+            const actualKey = normalizeImageKey(img.currentSrc || src);
+            markDecodedKeys([logicalKey, actualKey]);
             resolve();
         };
 
@@ -107,18 +157,29 @@ export function preloadAndDecodeImage(src?: string | null): Promise<void> {
         }
     });
 
-    inflightDecodes.set(key, promise);
+    inflightDecodes.set(logicalKey, promise);
     return promise;
 }
 
-export function preloadImageBatch(srcs: Array<string | null | undefined>, { deferIdle = false } = {}): () => void {
+export function preloadImageBatch(items: Array<string | null | undefined | ImagePreloadItem>, { deferIdle = false } = {}): () => void {
     if (typeof window === 'undefined') return () => {};
-    const unique = [...new Set(srcs.filter((s): s is string => Boolean(s)))];
-    if (unique.length === 0) return () => {};
+
+    const deduped = new Map<string, { src: string; sizes?: string }>();
+    for (const entry of items) {
+        const src = typeof entry === 'string' || entry == null ? entry : entry.src;
+        const sizes = typeof entry === 'string' || entry == null ? undefined : entry.sizes;
+        if (!src) continue;
+        const key = resolveLogicalKey(src, sizes);
+        if (key && !deduped.has(key)) {
+            deduped.set(key, { src, sizes });
+        }
+    }
+
+    if (deduped.size === 0) return () => {};
 
     const run = () => {
-        for (const src of unique) {
-            void preloadAndDecodeImage(src);
+        for (const item of deduped.values()) {
+            void preloadAndDecodeImage(item.src, item.sizes);
         }
     };
 
@@ -127,34 +188,57 @@ export function preloadImageBatch(srcs: Array<string | null | undefined>, { defe
         return () => {};
     }
 
-    const win = window as Window & {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
+    let cancelled = false;
+    let cleanupWait: (() => void) | undefined;
+
+    const scheduleIdle = () => {
+        if (cancelled) return;
+        const win = window as Window & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+            cancelIdleCallback?: (id: number) => void;
+        };
+
+        if (typeof win.requestIdleCallback === 'function') {
+            const idleId = win.requestIdleCallback(run, { timeout: 600 });
+            cleanupWait = () => win.cancelIdleCallback?.(idleId);
+            return;
+        }
+
+        const timerId = window.setTimeout(run, 150);
+        cleanupWait = () => window.clearTimeout(timerId);
     };
 
-    if (typeof win.requestIdleCallback === 'function') {
-        const idleId = win.requestIdleCallback(run, { timeout: 120 });
-        return () => win.cancelIdleCallback?.(idleId);
+    if (document.readyState === 'complete') {
+        scheduleIdle();
+    } else {
+        const onLoad = () => scheduleIdle();
+        window.addEventListener('load', onLoad, { once: true });
+        cleanupWait = () => window.removeEventListener('load', onLoad);
     }
 
-    const timerId = window.setTimeout(run, 40);
-    return () => window.clearTimeout(timerId);
+    return () => {
+        cancelled = true;
+        cleanupWait?.();
+    };
 }
 
-export function useDecodedImage(src?: string | null): {
+export function useDecodedImage(
+    src?: string | null,
+    sizes?: string,
+): {
     imgRef: RefObject<HTMLImageElement | null>;
     ready: boolean;
     onLoad: () => void;
 } {
     const imgRef = useRef<HTMLImageElement | null>(null);
-    const [ready, setReady] = useState<boolean>(() => isImageDecoded(src));
+    const [ready, setReady] = useState<boolean>(() => isImageDecoded(src, sizes));
 
     useEffect(() => {
         if (!src) {
             setReady(true);
             return;
         }
-        const key = normalizeImageKey(src);
+        const key = resolveLogicalKey(src, sizes);
         if (decodedKeys.has(key)) {
             setReady(true);
             return;
@@ -171,7 +255,7 @@ export function useDecodedImage(src?: string | null): {
 
         const target = imgRef.current;
         if (target && target.complete && target.naturalWidth > 0) {
-            void decodeImageElement(target, src).then(() => {
+            void decodeImageElement(target, src, sizes).then(() => {
                 if (!cancelled) {
                     setReady(true);
                 }
@@ -182,25 +266,25 @@ export function useDecodedImage(src?: string | null): {
             cancelled = true;
             unsub();
         };
-    }, [src]);
+    }, [src, sizes]);
 
     const onLoad = useCallback(() => {
         const target = imgRef.current;
-        const key = normalizeImageKey(src);
+        const logicalKey = resolveLogicalKey(src, sizes);
         if (!target) {
-            markDecoded(key);
+            markDecodedKeys([logicalKey]);
             setReady(true);
             return;
         }
         if (target.complete && target.naturalWidth > 0) {
-            void decodeImageElement(target, src).then(() => {
+            void decodeImageElement(target, src, sizes).then(() => {
                 setReady(true);
             });
             return;
         }
-        markDecoded(key);
+        markDecodedKeys([logicalKey]);
         setReady(true);
-    }, [src]);
+    }, [src, sizes]);
 
     return { imgRef, ready, onLoad };
 }

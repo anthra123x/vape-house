@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Support\RequestTelemetry;
 use Exception;
 use Illuminate\Http\Client\StrayRequestException;
 use Illuminate\Support\Facades\Http;
@@ -22,6 +23,8 @@ class InertiaHttpGateway extends HttpGateway
             return null;
         }
 
+        $startedAt = hrtime(true);
+
         try {
             $response = Http::connectTimeout(0.5)
                 ->timeout(2.0)
@@ -29,6 +32,8 @@ class InertiaHttpGateway extends HttpGateway
                 ->throw()
                 ->json();
         } catch (Exception $e) {
+            RequestTelemetry::recordSsrDispatch((hrtime(true) - $startedAt) / 1_000_000, fallback: true);
+
             if ($e instanceof StrayRequestException) {
                 throw $e;
             }
@@ -42,9 +47,15 @@ class InertiaHttpGateway extends HttpGateway
             return null;
         }
 
+        $elapsedMs = (hrtime(true) - $startedAt) / 1_000_000;
+
         if (! is_array($response) || ! isset($response['head'], $response['body'])) {
+            RequestTelemetry::recordSsrDispatch($elapsedMs, fallback: true);
+
             return null;
         }
+
+        RequestTelemetry::recordSsrDispatch($elapsedMs, fallback: false);
 
         return new Response(
             implode("\n", $response['head']),

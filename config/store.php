@@ -30,7 +30,7 @@ return [
         'legal_swr_seconds' => max(0, (int) env('STORE_EDGE_LEGAL_SWR_SECONDS', 86400)),
     ],
     'rate_limits' => [
-        'storefront_read' => max(60, (int) env('RATE_LIMIT_STOREFRONT_READ', 300)),
+        'storefront_read' => max(60, (int) env('RATE_LIMIT_STOREFRONT_READ', 600)),
         'storefront_search' => max(20, (int) env('RATE_LIMIT_STOREFRONT_SEARCH', 60)),
     ],
 ];

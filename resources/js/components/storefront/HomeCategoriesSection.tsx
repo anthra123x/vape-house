@@ -6,7 +6,7 @@ import { Cpu, Droplets, Flame, Truck, Wrench } from 'lucide-react';
 
 interface HomeCategoriesSectionProps {
     categories: App.Domains.Catalog.DTOs.CategoryData[];
-    shippingHighlights: App.Domains.Shipping.DTOs.ShippingQuoteData[];
+    shippingHighlights: App.Domains.Shipping.DTOs.HomeShippingHighlightData[];
 }
 
 const categoryIcon = (iconKey: string | null) => {

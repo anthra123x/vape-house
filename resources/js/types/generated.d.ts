@@ -64,7 +64,6 @@ declare namespace App {
                     tagline: string | null;
                     productType: App.Domains.Shared.Enums.ProductType;
                     brandName: string;
-                    brandSlug: string;
                     categoryName: string;
                     categorySlug: string;
                     puffsCount: number | null;
@@ -72,7 +71,6 @@ declare namespace App {
                     capacityMl: number | null;
                     imagePath: string;
                     badgeText: string | null;
-                    isFeatured: boolean;
                     minPriceCop: number;
                     compareAtPriceCop: number | null;
                     totalStock: number;
@@ -87,7 +85,6 @@ declare namespace App {
                 };
                 export type ProductVariantData = {
                     id: number;
-                    productId: number;
                     sku: string;
                     flavor: string;
                     nicotineMg: number;
@@ -96,8 +93,6 @@ declare namespace App {
                     priceCop: number;
                     compareAtPriceCop: number | null;
                     availableStock: number;
-                    isDefault: boolean;
-                    isActive: boolean;
                 };
             }
         }
@@ -240,6 +235,17 @@ declare namespace App {
                     requiresAccount: boolean;
                     isActive: boolean;
                 };
+                export type HomeCouponHighlightData = {
+                    id: number;
+                    code: string;
+                    name: string;
+                    minOrderCop: number;
+                };
+                export type HomeGiftHighlightData = {
+                    id: number;
+                    minOrderCop: number;
+                    giftLabel: string;
+                };
                 export type LoyaltyTransactionData = {
                     id: number;
                     pointsDelta: number;
@@ -267,6 +273,15 @@ declare namespace App {
         }
         namespace Shipping {
             namespace DTOs {
+                export type HomeShippingHighlightData = {
+                    rateId: number;
+                    carrierName: string;
+                    zoneName: string;
+                    baseRateCop: number;
+                    freeShippingThresholdCop: number | null;
+                    estimatedDaysMin: number;
+                    estimatedDaysMax: number;
+                };
                 export type ShippingQuoteData = {
                     rateId: number;
                     carrierName: string;

@@ -22,7 +22,6 @@ class ProductCardData extends Data
         public ?string $tagline,
         public ProductType $productType,
         public string $brandName,
-        public string $brandSlug,
         public string $categoryName,
         public string $categorySlug,
         public ?int $puffsCount,
@@ -30,7 +29,6 @@ class ProductCardData extends Data
         public ?float $capacityMl,
         public string $imagePath,
         public ?string $badgeText,
-        public bool $isFeatured,
         public int $minPriceCop,
         public ?int $compareAtPriceCop,
         public int $totalStock,
@@ -54,7 +52,6 @@ class ProductCardData extends Data
             tagline: $product->tagline,
             productType: $product->product_type,
             brandName: $product->brand->name,
-            brandSlug: $product->brand->slug,
             categoryName: $product->category->name,
             categorySlug: $product->category->slug,
             puffsCount: $product->puffs_count,
@@ -62,7 +59,6 @@ class ProductCardData extends Data
             capacityMl: $product->capacity_ml,
             imagePath: $product->image_path,
             badgeText: $product->badge_text,
-            isFeatured: $product->is_featured,
             minPriceCop: (int) $minPrice,
             compareAtPriceCop: $defaultVariant?->compare_at_price_cop,
             totalStock: (int) $totalStock,
@@ -73,4 +69,3 @@ class ProductCardData extends Data
         );
     }
 }
-

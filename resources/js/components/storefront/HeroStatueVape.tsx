@@ -80,6 +80,7 @@ export function HeroStatueVape() {
                 aria-hidden="true"
                 width={896}
                 height={1200}
+                loading="lazy"
                 decoding="async"
                 className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 will-change-transform ${overlaysReady ? 'opacity-100' : 'opacity-0'}`}
                 style={{ opacity: overlaysReady ? 0.72 : 0 }}
@@ -101,6 +102,8 @@ export function HeroStatueVape() {
                     alt=""
                     width={1024}
                     height={1340}
+                    loading="lazy"
+                    decoding="async"
                     className="absolute top-0 left-0 max-w-none"
                     style={{ width: '114.2857%', height: '111.6667%' }}
                     draggable={false}
@@ -125,6 +128,8 @@ export function HeroStatueVape() {
                 aria-hidden="true"
                 width={896}
                 height={1200}
+                loading="lazy"
+                decoding="async"
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-[transform,opacity,clip-path]"
                 style={{
                     transformOrigin: '55.1% 45.7%',

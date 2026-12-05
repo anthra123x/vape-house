@@ -108,6 +108,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'statement_timeout_ms' => max(0, (int) env('DB_PGSQL_STATEMENT_TIMEOUT_MS', 8000)),
+            'lock_timeout_ms' => max(0, (int) env('DB_PGSQL_LOCK_TIMEOUT_MS', 5000)),
             'options' => $pgsqlOptions,
         ],
 
