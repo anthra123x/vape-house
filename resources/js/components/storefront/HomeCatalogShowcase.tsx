@@ -37,7 +37,7 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
     };
 
     return (
-        <section className="py-16 sm:py-24">
+        <section className="overflow-x-clip py-16 sm:py-24">
             <div className="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-10">
                 <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                     <div>
@@ -125,7 +125,7 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                 {activeSpotlight && <HomeDropSpotlight key={`${activeCategory}-${activeSpotlight.id}`} product={activeSpotlight} onAdded={onAdded} />}
 
                 {gridDrops.length > 0 && (
-                    <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-12 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                         {gridDrops.map((product, index) => (
                             <ProductCollageCard key={`${activeCategory}-${product.id}`} product={product} revealIndex={index} onAdded={onAdded} />
                         ))}

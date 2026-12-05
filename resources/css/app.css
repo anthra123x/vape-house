@@ -211,6 +211,59 @@
     clip-path: polygon(2% 8%, 18% 0%, 42% 6%, 68% 1%, 94% 5%, 99% 18%, 97% 54%, 100% 89%, 85% 97%, 58% 93%, 29% 100%, 4% 94%, 0% 62%);
 }
 
+/* Painted-on-wall / street stencil mural surfaces */
+.urban-mural-panel {
+    clip-path: polygon(
+        0.3% 1.4%,
+        9% 0.1%,
+        23% 0.9%,
+        39% 0%,
+        56% 0.8%,
+        74% 0.1%,
+        89% 0.7%,
+        99.5% 1.6%,
+        99.1% 16%,
+        100% 35%,
+        99.2% 54%,
+        99.9% 73%,
+        99.2% 91%,
+        99.5% 98.7%,
+        87% 99.8%,
+        71% 98.9%,
+        54% 100%,
+        36% 99%,
+        19% 99.8%,
+        6% 98.8%,
+        0.4% 98.4%,
+        0% 80%,
+        0.8% 61%,
+        0.1% 39%,
+        0.7% 19%
+    );
+}
+
+.urban-mural-concrete {
+    background-image: url('/images/textures/plaster-wall.webp');
+    background-repeat: repeat;
+    background-size: 360px 360px;
+}
+
+.urban-mural-mist-dark {
+    background:
+        radial-gradient(closest-side at 28% 24%, rgba(13, 13, 12, 0.24), transparent 95%),
+        radial-gradient(closest-side at 74% 78%, rgba(13, 13, 12, 0.26), transparent 95%);
+}
+
+.urban-mural-mist-lime {
+    background:
+        radial-gradient(closest-side at 22% 22%, rgba(200, 223, 45, 0.22), transparent 92%),
+        radial-gradient(closest-side at 80% 80%, rgba(200, 223, 45, 0.18), transparent 92%);
+}
+
+.urban-stencil-tag {
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%);
+}
+
 /* Motion primitives (GPU-composited transform, opacity, clip-path only) */
 @keyframes hero-enter {
     from {
@@ -357,6 +410,50 @@
     }
 }
 
+@keyframes mural-mist-bloom {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes mural-paint-settle {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes mural-stencil-reveal {
+    0% {
+        clip-path: polygon(0 0, 100% 0, 100% 10%, 0 26%);
+        transform: scale(1.045);
+    }
+    100% {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        transform: scale(1);
+    }
+}
+
+@keyframes mural-drip-settle {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scaleY(0.7);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scaleY(1);
+    }
+}
+
 .anim-reveal-clip {
     opacity: 0;
     transform: translateY(12px);
@@ -409,8 +506,46 @@
     animation: poster-spec-enter 400ms var(--ease-out) calc(var(--poster-delay, 0ms) + 85ms) both;
 }
 
+.mural-hover-lift {
+    transition: transform 240ms var(--ease-out);
+}
+
+.mural-lime-mist {
+    opacity: 0.68;
+    transition: opacity 260ms var(--ease-out);
+}
+
+.anim-mural-spray[data-visible='false'] .mural-mist,
+.anim-mural-spray[data-visible='false'] .mural-paint,
+.anim-mural-spray[data-visible='false'] .mural-drips,
+.anim-mural-spray[data-visible='false'] .mural-spec-sheet {
+    opacity: 0;
+}
+
+.anim-mural-spray[data-visible='true'] .mural-mist {
+    animation: mural-mist-bloom 410ms cubic-bezier(0.22, 1, 0.36, 1) var(--poster-delay, 0ms) both;
+}
+
+.anim-mural-spray[data-visible='true'] .mural-paint {
+    animation: mural-paint-settle 380ms cubic-bezier(0.16, 1, 0.3, 1) var(--poster-delay, 0ms) both;
+}
+
+.anim-mural-spray[data-visible='true'] .mural-stencil-wipe {
+    animation: mural-stencil-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--poster-delay, 0ms) + 60ms) both;
+}
+
+.anim-mural-spray[data-visible='true'] .mural-drips {
+    transform-origin: top center;
+    animation: mural-drip-settle 300ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--poster-delay, 0ms) + 150ms) both;
+}
+
+.anim-mural-spray[data-visible='true'] .mural-spec-sheet {
+    animation: poster-spec-enter 380ms var(--ease-out) calc(var(--poster-delay, 0ms) + 75ms) both;
+}
+
 @media (max-width: 639px) {
-    .anim-poster-slap {
+    .anim-poster-slap,
+    .anim-mural-spray {
         --poster-delay: 0ms !important;
     }
 }
@@ -461,6 +596,14 @@
         transform: translate3d(0, -5px, 0) rotate(calc(var(--poster-tilt, 0deg) * 0.45));
     }
 
+    .anim-mural-spray[data-visible='true']:hover .mural-hover-lift {
+        transform: translate3d(0, -3px, 0);
+    }
+
+    .anim-mural-spray[data-visible='true']:hover .mural-lime-mist {
+        opacity: 1;
+    }
+
     .anim-collage-scrap {
         transition: transform 240ms var(--ease-out);
     }
@@ -509,10 +652,26 @@
         transform: none;
     }
 
-    .anim-poster-slap[data-visible='true'] .poster-photo-wipe {
+    .anim-poster-slap[data-visible='true'] .poster-photo-wipe,
+    .anim-mural-spray[data-visible='true'] .mural-stencil-wipe {
         animation: none;
         clip-path: none;
         transform: none;
+    }
+
+    .anim-mural-spray[data-visible='true'] .mural-mist,
+    .anim-mural-spray[data-visible='true'] .mural-paint,
+    .anim-mural-spray[data-visible='true'] .mural-drips,
+    .anim-mural-spray[data-visible='true'] .mural-spec-sheet {
+        animation-name: fade-only;
+        animation-duration: 200ms;
+        animation-delay: 0ms;
+        clip-path: none;
+        transform: none;
+    }
+
+    .mural-hover-lift {
+        transition: none;
     }
 
     .anim-press,

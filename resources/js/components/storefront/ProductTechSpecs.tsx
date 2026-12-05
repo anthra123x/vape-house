@@ -1,4 +1,4 @@
-import { TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, PRODUCT_HERO_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { Battery, Droplet, Flame, Zap } from 'lucide-react';
 
@@ -14,30 +14,34 @@ export function ProductTechSpecs({ card, coilResistance, activeSku }: ProductTec
 
     return (
         <div>
-            <div className="relative border-2 border-[#0D0D0C] bg-[#0D0D0C] p-3 shadow-[10px_10px_0px_0px_#C8DF2D]">
-                <TapeStrip className="absolute -top-2 left-8 -rotate-3" />
-                <TapeStrip className="absolute -top-2 right-8 rotate-3" />
-                <div className={`overflow-hidden bg-[#191917] ${imgReady ? 'anim-collage-enter' : 'opacity-0'}`}>
-                    <img
-                        ref={imgRef}
-                        src={card.imagePath}
-                        {...responsiveProps}
-                        alt={card.name}
-                        width={960}
-                        height={717}
-                        fetchPriority="high"
-                        decoding="sync"
-                        onLoad={onImgLoad}
-                        onError={onImgLoad}
-                        className="aspect-[4/3] w-full object-cover contrast-125 grayscale transition-all duration-300 hover:grayscale-0"
-                    />
-                </div>
-                <div className="mt-3 flex items-center justify-between px-1 text-xs text-[#A6A49B]">
-                    <span className="font-bold tracking-widest text-[#C8DF2D] uppercase">
-                        {card.brandName} · SKU {activeSku}
-                    </span>
-                    <span className="font-hand text-base text-[#EAE8E0]">garantía original</span>
-                </div>
+            <div className="anim-mural-spray group" data-visible="true">
+                <MuralProductFrame variant="detail" dripVariant={1}>
+                    <div className={`relative overflow-hidden bg-[#0E0E0D] ${imgReady ? 'anim-collage-enter' : 'opacity-0'}`}>
+                        <img
+                            ref={imgRef}
+                            src={card.imagePath}
+                            {...responsiveProps}
+                            alt={card.name}
+                            width={960}
+                            height={717}
+                            fetchPriority="high"
+                            decoding="sync"
+                            onLoad={onImgLoad}
+                            onError={onImgLoad}
+                            className="aspect-[4/3] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] [mask-image:radial-gradient(ellipse_96%_94%_at_50%_48%,#000_72%,transparent_100%)] group-hover:scale-[1.025] group-hover:grayscale-0"
+                        />
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E0D]/75 via-transparent to-[#0E0E0D]/20"
+                        />
+                    </div>
+                    <div className="flex items-center justify-between border-t border-white/10 px-4 pt-3 pb-4 text-xs text-[#A6A49B]">
+                        <span className="font-bold tracking-widest text-[#C8DF2D] uppercase">
+                            {card.brandName} · SKU {activeSku}
+                        </span>
+                        <span className="font-hand text-base text-[#EAE8E0]">garantía original</span>
+                    </div>
+                </MuralProductFrame>
             </div>
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

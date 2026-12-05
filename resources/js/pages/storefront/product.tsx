@@ -54,7 +54,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
         <UrbanStoreLayout cartOpenExternal={cartOpen} onCartOpenChangeExternal={setCartOpen}>
             <Head title={card.name} />
 
-            <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <section className="mx-auto max-w-7xl overflow-x-clip px-4 py-10 sm:px-6 lg:px-8">
                 <div className="mb-6 flex items-center gap-2 text-xs font-bold tracking-wider text-[#57564F] uppercase">
                     <Link href={route('catalog.index')} className="hover:text-[#0D0D0C]">
                         CATÁLOGO
@@ -210,7 +210,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                         <h2 className="font-display mb-6 text-3xl uppercase">
                             TAMBIÉN TE PUEDE <LimeHighlight>INTERESAR</LimeHighlight>
                         </h2>
-                        <div className="grid gap-7 md:grid-cols-3">
+                        <div className="grid gap-x-7 gap-y-10 md:grid-cols-3">
                             {related.map((item, index) => (
                                 <ProductCollageCard key={item.id} product={item} revealIndex={index} onAdded={() => setCartOpen(true)} />
                             ))}

@@ -197,3 +197,164 @@ export function BrushLink({
         </Link>
     );
 }
+
+type DripVariant = 0 | 1 | 2;
+type MuralVariant = 'spotlight' | 'card' | 'detail';
+
+interface DripClusterConfig {
+    topBrushPath: string;
+    dripPositionClass: string;
+    dripSvg: string;
+    limeUndercoatClass: string;
+    splatterCornerClass: string;
+    mistPosition: string;
+}
+
+const MURAL_DRIP_LAYOUTS: Record<DripVariant, DripClusterConfig> = {
+    0: {
+        topBrushPath: 'M4,10 L22,6 L26,10 Z M64,10 Q72,5 82,10 Z M140,10 L156,7 L160,10 Z M198,10 Q208,6 216,10 Z M290,10 L314,6 L322,10 Z',
+        dripPositionClass: 'left-6',
+        dripSvg:
+            'M8,0 L12,0 L11.5,19 C11.5,21.5 8.5,21.5 8.5,19 Z M20,0 L23,0 L22.4,9 C22.4,10.8 20.6,10.8 20.6,9 Z M68,0 L71.5,0 L71,14 C71,16 68.5,16 68.5,14 Z',
+        limeUndercoatClass: '-top-3 -left-3 h-24 w-32 -rotate-6',
+        splatterCornerClass: '-right-2.5 -bottom-2.5',
+        mistPosition: 'rotate-0',
+    },
+    1: {
+        topBrushPath: 'M14,10 Q24,5 35,10 Z M102,10 L118,6 L124,10 Z M234,10 Q248,5 260,10 Z M324,10 L344,6 L350,10 Z',
+        dripPositionClass: 'right-8',
+        dripSvg:
+            'M18,0 L21.5,0 L21,13 C21,15 18.5,15 18.5,13 Z M52,0 L56.5,0 L55.8,22 C55.8,24.5 52.7,24.5 52.7,22 Z M63,0 L65.5,0 L65,8 C65,9.5 63.4,9.5 63.4,8 Z',
+        limeUndercoatClass: '-right-3 -bottom-3 h-24 w-32 rotate-3',
+        splatterCornerClass: '-top-2.5 -left-2.5',
+        mistPosition: 'rotate-180',
+    },
+    2: {
+        topBrushPath: 'M8,10 L28,6 L34,10 Z M88,10 Q98,6 108,10 Z M184,10 L200,6 L208,10 Z M272,10 Q284,5 294,10 Z',
+        dripPositionClass: 'left-12',
+        dripSvg:
+            'M10,0 L14,0 L13.4,15 C13.4,17.2 10.6,17.2 10.6,15 Z M40,0 L43,0 L42.5,10 C42.5,11.5 40.5,11.5 40.5,10 Z M78,0 L81.8,0 L81,20 C81,22.2 78.6,22.2 78.6,20 Z',
+        limeUndercoatClass: '-top-3 -right-3 h-24 w-32 rotate-6',
+        splatterCornerClass: '-bottom-2.5 -left-2.5',
+        mistPosition: '-scale-x-100',
+    },
+};
+
+const MURAL_PADDING_CLASS: Record<MuralVariant, string> = {
+    spotlight: 'p-0',
+    card: 'p-0',
+    detail: 'p-0',
+};
+
+interface MuralProductFrameProps {
+    variant?: MuralVariant;
+    dripVariant?: DripVariant;
+    className?: string;
+    surfaceClassName?: string;
+    children: ReactNode;
+}
+
+/**
+ * Shared painted-on-wall product showcase container: renders an asymmetric acid-lime
+ * spray undercoat, un-distorted vertical paint drips, fine aerosol splatter,
+ * concrete grain bleed, and stencil registration marks.
+ */
+export function MuralProductFrame({ variant = 'card', dripVariant = 0, className, surfaceClassName, children }: MuralProductFrameProps) {
+    const layout = MURAL_DRIP_LAYOUTS[dripVariant];
+
+    return (
+        <div className={cn('mural-hover-lift relative flex flex-col', className)}>
+            {/* Wide soft aerosol overspray that fades completely before edge bounds */}
+            <span
+                aria-hidden="true"
+                className={cn('mural-mist urban-mural-mist-dark wall-ink pointer-events-none absolute -inset-5 z-0 sm:-inset-7', layout.mistPosition)}
+            />
+            <span
+                aria-hidden="true"
+                className={cn(
+                    'mural-mist mural-lime-mist urban-mural-mist-lime pointer-events-none absolute -inset-4 z-0 sm:-inset-6',
+                    layout.mistPosition,
+                )}
+            />
+
+            {/* Painted acid-lime roller swipe undercoat peeking organically behind corner */}
+            <svg
+                viewBox="0 0 120 96"
+                aria-hidden="true"
+                className={cn('mural-mist mural-lime-mist wall-ink pointer-events-none absolute z-0', layout.limeUndercoatClass)}
+            >
+                <path fill="#C8DF2D" opacity="0.92" d="M8,18 L34,9 L76,12 L108,7 L115,24 L106,48 L112,74 L92,88 L56,83 L22,90 L5,72 L11,44 Z" />
+                <circle cx="113" cy="14" r="2.2" fill="#C8DF2D" />
+                <circle cx="6" cy="84" r="1.8" fill="#C8DF2D" />
+                <circle cx="101" cy="91" r="1.4" fill="#C8DF2D" />
+            </svg>
+
+            {/* Offset painted charcoal wall shadow layer */}
+            <span
+                aria-hidden="true"
+                className="mural-mist urban-mural-panel wall-ink pointer-events-none absolute inset-x-1 top-1.5 -bottom-1.5 translate-x-1 bg-[#0D0D0C]/26"
+            />
+
+            {/* Crisp un-distorted aerosol splatter flecks in opposite corner */}
+            <svg
+                viewBox="0 0 44 32"
+                aria-hidden="true"
+                className={cn('mural-mist wall-ink pointer-events-none absolute z-20 h-7 w-10', layout.splatterCornerClass)}
+            >
+                <circle cx="10" cy="14" r="2.4" fill="#0E0E0D" opacity="0.85" />
+                <circle cx="20" cy="8" r="1.5" fill="#0E0E0D" opacity="0.72" />
+                <circle cx="29" cy="20" r="2.1" fill="#C8DF2D" opacity="0.92" />
+                <circle cx="36" cy="11" r="1.3" fill="#0E0E0D" opacity="0.6" />
+                <circle cx="15" cy="24" r="1.2" fill="#0E0E0D" opacity="0.55" />
+            </svg>
+
+            {/* Top subtle dry-brush speckle line along painted upper edge */}
+            <svg
+                viewBox="0 0 360 10"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="mural-mist wall-ink pointer-events-none absolute inset-x-2 -top-1.5 z-20 h-2.5 w-[calc(100%-1rem)]"
+            >
+                <path fill="#0E0E0D" opacity="0.82" d={layout.topBrushPath} />
+            </svg>
+
+            {/* Main charcoal painted wall zone */}
+            <div
+                className={cn(
+                    'mural-paint urban-mural-panel urban-grain-dark relative z-10 flex flex-1 flex-col overflow-hidden text-[#EAE8E0]',
+                    MURAL_PADDING_CLASS[variant],
+                    surfaceClassName,
+                )}
+            >
+                {/* Concrete plaster relief bleeding subtly across matte black paint */}
+                <span
+                    aria-hidden="true"
+                    className="urban-mural-concrete pointer-events-none absolute inset-0 z-10 opacity-[0.08] mix-blend-overlay"
+                />
+
+                {/* Minimal stencil corner registration marks */}
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-2 left-2 z-20 h-2.5 w-2.5 border-t border-l border-[#C8DF2D]/70"
+                />
+                <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2 bottom-2 z-20 h-2.5 w-2.5 border-r border-b border-[#EAE8E0]/35"
+                />
+
+                <div className="relative z-10 flex flex-1 flex-col">{children}</div>
+            </div>
+
+            {/* Un-stretched pixel-crisp paint drips trailing onto concrete wall */}
+            <svg
+                viewBox="0 0 96 28"
+                aria-hidden="true"
+                className={cn('mural-drips wall-ink pointer-events-none absolute -bottom-6 z-20 h-7 w-24', layout.dripPositionClass)}
+            >
+                <path fill="#0E0E0D" opacity="0.92" d={layout.dripSvg} />
+                <circle cx="10" cy="24.5" r="1.4" fill="#0E0E0D" opacity="0.7" />
+                <circle cx="54.2" cy="26" r="1.2" fill="#C8DF2D" opacity="0.85" />
+            </svg>
+        </div>
+    );
+}

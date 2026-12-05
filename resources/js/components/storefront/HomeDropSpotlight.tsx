@@ -1,5 +1,5 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
-import { BrushButton, TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { BrushButton, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, SPOTLIGHT_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
@@ -57,19 +57,16 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
     };
 
     return (
-        <RevealOnce as="div" readyWhen={imgReady} className="anim-poster-slap [--poster-enter-rot:-1.2deg]">
-            <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-                {/* Left Collage Visual Poster */}
+        <RevealOnce as="div" readyWhen={imgReady} className="anim-mural-spray">
+            <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+                {/* Left Wall-Painted Mural Showcase */}
                 <div className="relative lg:col-span-6">
-                    <span
-                        aria-hidden="true"
-                        className="poster-halo urban-torn-card wall-ink pointer-events-none absolute inset-x-1 top-2 -bottom-2 translate-x-1 bg-[#0D0D0C]/20"
-                    />
-                    <TapeStrip className="absolute -top-2.5 left-8 z-20 -rotate-6" stripClassName="poster-tape poster-tape-left" />
-                    <TapeStrip className="absolute -top-2.5 right-8 z-20 rotate-6 opacity-85" stripClassName="poster-tape poster-tape-right" />
-                    <div className="poster-sheet urban-torn-card urban-grain-dark group relative h-full p-3 text-[#EAE8E0] sm:p-4">
-                        <Link href={route('catalog.show', product.slug)} className="relative block h-full min-h-[260px] overflow-hidden bg-[#191917]">
-                            <span className="poster-photo-wipe block h-full w-full">
+                    <MuralProductFrame variant="spotlight" dripVariant={0} className="h-full">
+                        <Link
+                            href={route('catalog.show', product.slug)}
+                            className="group relative block h-full min-h-[260px] overflow-hidden bg-[#0E0E0D]"
+                        >
+                            <span className="mural-stencil-wipe relative block h-full w-full">
                                 <img
                                     ref={imgRef}
                                     src={product.imagePath}
@@ -81,30 +78,34 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                     decoding="async"
                                     onLoad={onImgLoad}
                                     onError={onImgLoad}
-                                    className="h-full max-h-[420px] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-105 group-hover:grayscale-0"
+                                    className="h-full max-h-[420px] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] [mask-image:radial-gradient(ellipse_96%_94%_at_50%_48%,#000_72%,transparent_100%)] group-hover:scale-105 group-hover:grayscale-0"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E0D]/80 via-transparent to-[#0E0E0D]/25"
                                 />
                             </span>
-                            <span className="absolute bottom-4 left-4 bg-[#C8DF2D] px-3 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase">
+                            <span className="urban-stencil-tag absolute bottom-4 left-4 bg-[#C8DF2D] px-3.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase">
                                 DROP PRINCIPAL · {product.categoryName}
                             </span>
                             <div className="absolute top-4 right-4 flex items-center gap-2">
                                 {discountPct && (
-                                    <span className="bg-[#C8DF2D] px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#0D0D0C] uppercase">
+                                    <span className="urban-stencil-tag bg-[#C8DF2D] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#0D0D0C] uppercase">
                                         AHORRA {discountPct}%
                                     </span>
                                 )}
                                 {product.badgeText && (
-                                    <span className="border border-[#EAE8E0]/40 bg-[#0D0D0C]/90 px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#EAE8E0] uppercase">
+                                    <span className="urban-stencil-tag border border-[#EAE8E0]/40 bg-[#0D0D0C]/90 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#EAE8E0] uppercase">
                                         {product.badgeText}
                                     </span>
                                 )}
                             </div>
                         </Link>
-                    </div>
+                    </MuralProductFrame>
                 </div>
 
                 {/* Right Spec & Flavor Selection Sheet */}
-                <div className="poster-spec-sheet flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
+                <div className="mural-spec-sheet flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
                     <div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">

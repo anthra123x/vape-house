@@ -61,7 +61,7 @@ export default function CatalogPage({ items, pagination, filters, categories, br
         <UrbanStoreLayout cartOpenExternal={cartOpen} onCartOpenChangeExternal={setCartOpen}>
             <Head title="Catálogo" />
 
-            <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <section className="mx-auto max-w-7xl overflow-x-clip px-4 py-10 sm:px-6 lg:px-8">
                 <div className="flex flex-col justify-between gap-6 border-b-2 border-[#0D0D0C] pb-6 md:flex-row md:items-end">
                     <div>
                         <p className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">STOCK EN COLOMBIA · PESO COLOMBIANO (COP)</p>
@@ -184,7 +184,7 @@ export default function CatalogPage({ items, pagination, filters, categories, br
                         <p className="mt-2 text-sm text-[#57564F]">Prueba ajustando los filtros de sabor, nicotina o categoría.</p>
                     </div>
                 ) : (
-                    <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="mt-8 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((product, index) => (
                             <ProductCollageCard
                                 key={product.id}
