@@ -14,4 +14,3 @@ class DomainException extends RuntimeException
         parent::__construct($message);
     }
 }
-

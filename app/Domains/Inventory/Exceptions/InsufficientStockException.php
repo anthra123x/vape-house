@@ -11,4 +11,3 @@ class InsufficientStockException extends DomainException
         parent::__construct($message, 'stock', 422);
     }
 }
-

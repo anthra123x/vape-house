@@ -38,4 +38,3 @@ class UserAddressData extends Data
         );
     }
 }
-

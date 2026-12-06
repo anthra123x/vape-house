@@ -18,4 +18,3 @@ class UpsertAddressData extends Data
         public bool $isDefault = false,
     ) {}
 }
-

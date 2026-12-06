@@ -21,4 +21,3 @@ class UpdateOrderStatusRequest extends FormRequest
         ];
     }
 }
-

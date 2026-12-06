@@ -18,4 +18,3 @@ class UpdateCartItemRequest extends FormRequest
         ];
     }
 }
-

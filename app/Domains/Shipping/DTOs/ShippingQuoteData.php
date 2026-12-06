@@ -23,4 +23,3 @@ class ShippingQuoteData extends Data
         public ?string $notes,
     ) {}
 }
-

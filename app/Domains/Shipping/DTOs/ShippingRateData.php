@@ -40,4 +40,3 @@ class ShippingRateData extends Data
         );
     }
 }
-

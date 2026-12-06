@@ -36,4 +36,3 @@ class AddressController extends Controller
         return back()->with('success', 'Dirección eliminada.');
     }
 }
-

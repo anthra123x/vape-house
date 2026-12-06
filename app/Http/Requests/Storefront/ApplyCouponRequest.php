@@ -18,4 +18,3 @@ class ApplyCouponRequest extends FormRequest
         ];
     }
 }
-

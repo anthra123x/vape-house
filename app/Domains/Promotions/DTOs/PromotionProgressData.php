@@ -20,4 +20,3 @@ class PromotionProgressData extends Data
         public bool $requiresAccountForNextGift,
     ) {}
 }
-

@@ -44,4 +44,3 @@ class StoreAddressRequest extends FormRequest
         );
     }
 }
-

@@ -40,4 +40,3 @@ class GiftRuleData extends Data
         );
     }
 }
-

@@ -16,4 +16,3 @@ class CouponEvaluationData extends Data
         public bool $freeShipping,
     ) {}
 }
-

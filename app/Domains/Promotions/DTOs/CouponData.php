@@ -45,4 +45,3 @@ class CouponData extends Data
         );
     }
 }
-

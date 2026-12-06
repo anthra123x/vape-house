@@ -26,4 +26,3 @@ class LoyaltyTransactionData extends Data
         );
     }
 }
-

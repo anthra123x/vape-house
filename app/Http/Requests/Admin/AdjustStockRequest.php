@@ -19,4 +19,3 @@ class AdjustStockRequest extends FormRequest
         ];
     }
 }
-

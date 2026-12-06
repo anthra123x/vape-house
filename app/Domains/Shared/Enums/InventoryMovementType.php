@@ -13,4 +13,3 @@ enum InventoryMovementType: string
     case Release = 'release';
     case Adjustment = 'adjustment';
 }
-

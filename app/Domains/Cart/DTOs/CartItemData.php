@@ -25,4 +25,3 @@ class CartItemData extends Data
         public int $availableStock,
     ) {}
 }
-

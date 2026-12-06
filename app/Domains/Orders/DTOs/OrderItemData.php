@@ -34,4 +34,3 @@ class OrderItemData extends Data
         );
     }
 }
-

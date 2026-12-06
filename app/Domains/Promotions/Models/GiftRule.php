@@ -39,4 +39,3 @@ class GiftRule extends Model
         return $this->belongsTo(ProductVariant::class, 'gift_product_variant_id');
     }
 }
-

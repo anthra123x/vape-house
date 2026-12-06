@@ -11,4 +11,3 @@ enum DiscountType: string
     case FixedCop = 'fixed_cop';
     case FreeShipping = 'free_shipping';
 }
-

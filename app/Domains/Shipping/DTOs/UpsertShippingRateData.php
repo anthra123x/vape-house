@@ -19,4 +19,3 @@ class UpsertShippingRateData extends Data
         public ?string $notes = null,
     ) {}
 }
-

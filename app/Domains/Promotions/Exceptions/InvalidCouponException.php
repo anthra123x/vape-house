@@ -11,4 +11,3 @@ class InvalidCouponException extends DomainException
         parent::__construct($message, 'coupon_code', 422);
     }
 }
-

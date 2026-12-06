@@ -14,4 +14,3 @@ class MoneyCopTest extends TestCase
         $this->assertSame('$0 COP', MoneyCop::format(-500));
     }
 }
-
