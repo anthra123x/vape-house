@@ -8,6 +8,7 @@ use App\Domains\Catalog\Services\CatalogService;
 use App\Domains\Inventory\Services\InventoryService;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Services\AdminDashboardService;
+use App\Domains\Orders\Services\OrderLifecycleService;
 use App\Domains\Orders\Services\OrderService;
 use App\Domains\Promotions\Models\Coupon;
 use App\Domains\Promotions\Models\GiftRule;
@@ -29,8 +30,13 @@ use Inertia\Response;
 
 class AdminController extends Controller
 {
-    public function index(AdminDashboardService $dashboard, CatalogService $catalogService): Response
-    {
+    public function index(
+        AdminDashboardService $dashboard,
+        CatalogService $catalogService,
+        OrderLifecycleService $orderLifecycle,
+    ): Response {
+        $orderLifecycle->expirePendingOrdersIfDue();
+
         return Inertia::render('admin/index', [
             ...$dashboard->getOverviewProps(),
             'brands' => $catalogService->brands(),

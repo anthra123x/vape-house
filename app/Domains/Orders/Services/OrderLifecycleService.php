@@ -16,6 +16,7 @@ use App\Domains\Shared\Exceptions\DomainException;
 use App\Domains\Shared\Support\StorefrontCache;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -283,6 +284,19 @@ class OrderLifecycleService
         }
 
         return $result['outcome'];
+    }
+
+    /**
+     * Opportunistic cooldown-guarded sweep so pending_payment inventory is freed during active
+     * traffic without polling idle serverless/Neon databases in a 24/7 background loop.
+     */
+    public function expirePendingOrdersIfDue(int $cooldownSeconds = 300): int
+    {
+        if (! Cache::add('orders:expire_sweep_cooldown', 1, max(30, $cooldownSeconds))) {
+            return 0;
+        }
+
+        return $this->expirePendingOrders();
     }
 
     public function expirePendingOrders(?int $olderThanMinutes = null): int

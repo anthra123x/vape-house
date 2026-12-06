@@ -49,34 +49,18 @@ class CartService
 
     public function resolveOrCreateCart(Request $request): Cart
     {
-        $scope = $this->resolveScope($request);
-        if ($scope !== 'g:anon' && self::$requestScope === $scope && self::$requestCart !== null) {
-            return self::$requestCart;
-        }
-
+        $existing = $this->findExistingCart($request);
         $user = $request->user();
-        $token = $this->readSessionToken($request);
 
-        if ($user) {
-            $userCart = Cart::query()->where('user_id', $user->id)->first();
-            if ($userCart) {
-                $this->forgetForeignCartCookieIfMismatch($request, $user, $token, $userCart);
-
-                return $this->rememberCart($scope, $userCart);
+        if ($existing) {
+            if ($user && $existing->user_id === null) {
+                $existing->update(['user_id' => $user->id]);
             }
+
+            return $existing;
         }
 
-        if ($token) {
-            $tokenCart = $this->resolveTokenCartForActor($request, $user, $token);
-            if ($tokenCart) {
-                if ($user && $tokenCart->user_id === null) {
-                    $tokenCart->update(['user_id' => $user->id]);
-                }
-
-                return $this->rememberCart($scope, $tokenCart);
-            }
-        }
-
+        $scope = $this->resolveScope($request);
         $newToken = (string) Str::uuid();
         $this->queueCartTokenCookie($request, $newToken);
 

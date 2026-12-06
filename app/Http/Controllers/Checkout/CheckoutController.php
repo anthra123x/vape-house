@@ -6,6 +6,7 @@ use App\Domains\Cart\Services\CartService;
 use App\Domains\Identity\Services\AddressBookService;
 use App\Domains\Orders\Actions\PlaceOrderAction;
 use App\Domains\Orders\Models\Order;
+use App\Domains\Orders\Services\OrderLifecycleService;
 use App\Domains\Orders\Services\OrderService;
 use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Promotions\Services\PromotionEngineService;
@@ -28,7 +29,10 @@ class CheckoutController extends Controller
         ShippingRateService $shippingRates,
         PromotionEngineService $promotionEngine,
         PaymentGatewayInterface $gateway,
+        OrderLifecycleService $orderLifecycle,
     ): Response|RedirectResponse {
+        $orderLifecycle->expirePendingOrdersIfDue();
+
         $cart = $cartService->getCartData($request);
         if ($cart->itemsCount === 0) {
             return redirect()->route('catalog.index')->with('error', 'Tu carrito está vacío. Agrega un producto primero.');

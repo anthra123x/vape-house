@@ -26,6 +26,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -588,6 +589,15 @@ class BackendArchitectureV4RemediationTest extends TestCase
         $this->assertSame($initialStock - 1, $oxva->refresh()->stock_quantity);
         $this->assertSame($initialPoints, $customer->refresh()->loyalty_points);
         $this->assertSame(0, $coupon->refresh()->uses_count);
+
+        // Cooldown-guarded sweep runs at most once per 300s window.
+        Cache::forget('orders:expire_sweep_cooldown');
+        $freshOrder->forceFill(['created_at' => now()->subMinutes(65)])->save();
+        /** @var OrderLifecycleService $lifecycle */
+        $lifecycle = app(OrderLifecycleService::class);
+        $this->assertSame(1, $lifecycle->expirePendingOrdersIfDue(300));
+        $this->assertSame(OrderStatus::Cancelled, $freshOrder->refresh()->status);
+        $this->assertSame(0, $lifecycle->expirePendingOrdersIfDue(300));
     }
 
     public function test_should_cancel_and_restock_on_declined_or_voided_webhook_and_reject_amount_or_currency_mismatch(): void

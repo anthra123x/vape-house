@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Domains\Cart\Models\CartItem;
 use App\Domains\Cart\Services\CartService;
+use App\Domains\Orders\Services\OrderLifecycleService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\AddToCartRequest;
 use App\Http\Requests\Storefront\ApplyCouponRequest;
@@ -18,8 +19,10 @@ class CartController extends Controller
         private readonly CartService $cartService,
     ) {}
 
-    public function add(AddToCartRequest $request): RedirectResponse
+    public function add(AddToCartRequest $request, OrderLifecycleService $orderLifecycle): RedirectResponse
     {
+        $orderLifecycle->expirePendingOrdersIfDue();
+
         $this->cartService->addItem(
             $request,
             (int) $request->validated('variant_id'),
