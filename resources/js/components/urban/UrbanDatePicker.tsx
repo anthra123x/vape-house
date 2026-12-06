@@ -27,6 +27,7 @@ interface UrbanDatePickerProps {
     className?: string;
     inputClassName?: string;
     align?: 'left' | 'right';
+    variant?: 'light' | 'dark';
 }
 
 export function UrbanDatePicker({
@@ -41,7 +42,9 @@ export function UrbanDatePicker({
     className,
     inputClassName,
     align = 'left',
+    variant = 'light',
 }: UrbanDatePickerProps) {
+    const isDark = variant === 'dark';
     const today = useMemo(() => getTodayParts(), []);
     const todayIso = useMemo(() => formatIsoDate(today), [today]);
     const effectiveMaxIso = maxIsoDate ?? todayIso;
@@ -162,7 +165,14 @@ export function UrbanDatePicker({
 
     return (
         <div ref={containerRef} className={cn('relative', className)}>
-            <div className="flex items-stretch border-2 border-[#0D0D0C] bg-[#F4F2EA] focus-within:shadow-[3px_3px_0px_0px_#C8DF2D]">
+            <div
+                className={cn(
+                    'flex items-stretch transition-colors',
+                    isDark
+                        ? 'border border-white/15 bg-[#1B1B18] focus-within:border-[#C8DF2D]'
+                        : 'border-2 border-[#0D0D0C] bg-[#F4F2EA] focus-within:shadow-[3px_3px_0px_0px_#C8DF2D]',
+                )}
+            >
                 <input
                     ref={inputRef}
                     id={id}
@@ -180,7 +190,10 @@ export function UrbanDatePicker({
                     placeholder={placeholder}
                     aria-label="Fecha de nacimiento (dd/mm/aaaa)"
                     className={cn(
-                        'min-w-0 flex-1 bg-transparent px-3 py-2 text-sm font-semibold tracking-wider text-[#0D0D0C] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#78756C] focus:outline-hidden',
+                        'min-w-0 flex-1 bg-transparent px-3 text-sm focus:outline-hidden',
+                        isDark
+                            ? 'py-2.5 text-[#F4F2EA] placeholder:text-[#6B6961]'
+                            : 'py-2 font-semibold tracking-wider text-[#0D0D0C] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#78756C]',
                         inputClassName,
                     )}
                 />
@@ -189,7 +202,12 @@ export function UrbanDatePicker({
                     onClick={toggleOpen}
                     aria-label="Abrir calendario"
                     aria-expanded={open}
-                    className="inline-flex shrink-0 cursor-pointer items-center justify-center border-l-2 border-[#0D0D0C] bg-[#0D0D0C] px-3 text-[#C8DF2D] transition-colors hover:bg-[#1E1E1B]"
+                    className={cn(
+                        'inline-flex shrink-0 cursor-pointer items-center justify-center px-3 text-[#C8DF2D] transition-colors',
+                        isDark
+                            ? 'border-l border-white/15 bg-[#161614] hover:bg-[#23231F]'
+                            : 'border-l-2 border-[#0D0D0C] bg-[#0D0D0C] hover:bg-[#1E1E1B]',
+                    )}
                 >
                     <Calendar className="h-4 w-4" />
                 </button>

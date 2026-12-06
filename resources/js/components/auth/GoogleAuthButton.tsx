@@ -1,14 +1,24 @@
+import { cn } from '@/lib/utils';
+
 interface GoogleAuthButtonProps {
     label?: string;
     error?: string;
+    variant?: 'light' | 'dark';
 }
 
-export function GoogleAuthButton({ label = 'CONTINUAR CON GOOGLE', error }: GoogleAuthButtonProps) {
+export function GoogleAuthButton({ label = 'CONTINUAR CON GOOGLE', error, variant = 'light' }: GoogleAuthButtonProps) {
+    const isDark = variant === 'dark';
+
     return (
         <div>
             <a
                 href={route('auth.google.redirect')}
-                className="anim-press flex w-full items-center justify-center gap-3 border-2 border-[#0D0D0C] bg-[#EAE8E0] px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase transition-colors hover:bg-[#C8DF2D]"
+                className={cn(
+                    'flex w-full items-center justify-center gap-3 px-4 py-3 text-xs font-bold tracking-[0.14em] uppercase transition-colors duration-200',
+                    isDark
+                        ? 'border border-white/15 bg-[#1B1B18] text-[#F4F2EA] hover:border-[#C8DF2D] hover:bg-[#22221E]'
+                        : 'anim-press border-2 border-[#0D0D0C] bg-[#EAE8E0] text-[#0D0D0C] hover:bg-[#C8DF2D]',
+                )}
             >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -27,7 +37,16 @@ export function GoogleAuthButton({ label = 'CONTINUAR CON GOOGLE', error }: Goog
                 </svg>
                 <span>{label}</span>
             </a>
-            {error && <p className="mt-2 border border-[#B91C1C]/40 bg-[#FEE2E2] px-3 py-2 text-xs font-semibold text-[#991B1B]">{error}</p>}
+            {error && (
+                <p
+                    className={cn(
+                        'mt-2 border px-3 py-2 text-xs font-semibold',
+                        isDark ? 'border-red-400/40 bg-red-950/60 text-red-200' : 'border-[#B91C1C]/40 bg-[#FEE2E2] text-[#991B1B]',
+                    )}
+                >
+                    {error}
+                </p>
+            )}
         </div>
     );
 }
