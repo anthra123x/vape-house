@@ -88,6 +88,7 @@ class GoogleAuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        $cartService->syncCartCookieAfterAuth($request, $user);
         StorefrontStateCookies::markAuthenticated($request, $user);
 
         return redirect()->intended(route('dashboard', absolute: false));

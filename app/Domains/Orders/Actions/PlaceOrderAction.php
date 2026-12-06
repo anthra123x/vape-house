@@ -28,7 +28,9 @@ use App\Domains\Shipping\Services\ShippingRateService;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 class PlaceOrderAction
 {
@@ -44,7 +46,7 @@ class PlaceOrderAction
 
     public function execute(Request $request, User $user, PlaceOrderInputData $input): OrderData
     {
-        if (! $this->paymentGateway->supportsMethod($input->paymentMethod)) {
+        if (! $this->paymentGateway->canInitiateMethod($input->paymentMethod)) {
             throw new DomainException(
                 'Este medio de pago en línea no tiene credenciales productivas activas. Selecciona pago contraentrega.',
                 'payment_method',
@@ -148,7 +150,9 @@ class PlaceOrderAction
             $shippingQuote = $this->shippingRateService->resolveSelectedQuote(
                 $input->shippingRateId,
                 $afterDiscount,
-                $freeShippingFromCoupon
+                $freeShippingFromCoupon,
+                $input->department,
+                $input->city,
             );
 
             $giftProgress = $this->promotionEngine->evaluateGifts($afterDiscount, $lockedUser);
@@ -277,26 +281,35 @@ class PlaceOrderAction
         });
 
         CartService::flushMemory();
-        StorefrontCache::invalidate('admin');
+        StorefrontCache::invalidateMany(['catalog', 'promotions', 'admin']);
 
         if ($input->saveAddress) {
-            $alreadyExists = $user->addresses()
-                ->where('address_line', $input->addressLine)
-                ->where('city', $input->city)
-                ->exists();
+            try {
+                $alreadyExists = $user->addresses()
+                    ->where('address_line', $input->addressLine)
+                    ->where('city', $input->city)
+                    ->exists();
 
-            if (! $alreadyExists) {
-                $this->addressBookService->create($user, new UpsertAddressData(
-                    label: $input->addressLabel ?: 'Envío',
-                    recipientName: $input->recipientName,
-                    phone: $input->phone,
-                    department: $input->department,
-                    city: $input->city,
-                    addressLine: $input->addressLine,
-                    neighborhood: $input->neighborhood,
-                    notes: $input->notes,
-                    isDefault: true,
-                ));
+                if (! $alreadyExists) {
+                    $this->addressBookService->create($user, new UpsertAddressData(
+                        label: $input->addressLabel ?: 'Envío',
+                        recipientName: $input->recipientName,
+                        phone: $input->phone,
+                        department: $input->department,
+                        city: $input->city,
+                        addressLine: $input->addressLine,
+                        neighborhood: $input->neighborhood,
+                        notes: $input->notes,
+                        isDefault: true,
+                    ));
+                }
+            } catch (Throwable $e) {
+                Log::warning('Unable to save checkout address after order commit', [
+                    'user_id' => $user->id,
+                    'order_id' => $order->id,
+                    'exception' => $e::class,
+                    'message' => $e->getMessage(),
+                ]);
             }
         }
 

@@ -30,6 +30,8 @@ class RegisteredUserController extends Controller
         );
 
         Auth::login($user);
+        $request->session()->regenerate();
+        $cartService->syncCartCookieAfterAuth($request, $user);
         StorefrontStateCookies::markAuthenticated($request, $user);
 
         return to_route('dashboard');

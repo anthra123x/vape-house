@@ -215,6 +215,8 @@ class PerformanceAndCachingOptimizationTest extends TestCase
         $this->assertStringContainsString('fastcgi_keep_conn off;', $nginx);
         $this->assertStringNotContainsString('keepalive 16;', $nginx);
         $this->assertStringContainsString('fastcgi_read_timeout 16s;', $nginx);
+        $this->assertStringContainsString('return 404;', $nginx);
+        $this->assertStringContainsString('listen 127.0.0.1:9099;', $nginx);
         $this->assertStringContainsString('/internal/fpm-status', $nginx);
 
         $this->assertStringContainsString('request_terminate_timeout = 15s', $fpm);

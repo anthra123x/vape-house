@@ -1,6 +1,7 @@
 import { AdminOptionItem } from '@/components/admin/types';
 import { formatCop } from '@/lib/money';
-import { router } from '@inertiajs/react';
+import { SharedData } from '@/types';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 interface AdminOrdersTabProps {
@@ -9,6 +10,7 @@ interface AdminOrdersTabProps {
 }
 
 export function AdminOrdersTab({ recentOrders, orderStatuses }: AdminOrdersTabProps) {
+    const { errors } = usePage<SharedData & { errors?: Record<string, string> }>().props;
     const [trackingDrafts, setTrackingDrafts] = useState<Record<number, string>>({});
 
     const handleUpdateOrder = (order: App.Domains.Orders.DTOs.OrderData, nextStatus: string) => {
@@ -24,6 +26,9 @@ export function AdminOrdersTab({ recentOrders, orderStatuses }: AdminOrdersTabPr
 
     return (
         <div className="mt-6 space-y-4">
+            {errors?.status && (
+                <div className="border-2 border-[#B91C1C] bg-[#FEE2E2] px-4 py-3 text-xs font-semibold text-[#7F1D1D]">{errors.status}</div>
+            )}
             {recentOrders.length === 0 ? (
                 <p className="border-2 border-[#0D0D0C] bg-[#F4F2EA] p-6 text-sm text-[#57564F]">Aún no hay órdenes registradas.</p>
             ) : (

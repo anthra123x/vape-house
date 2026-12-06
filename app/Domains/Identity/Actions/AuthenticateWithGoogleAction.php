@@ -48,6 +48,10 @@ class AuthenticateWithGoogleAction
             $existingByGoogle = User::query()->where('google_id', $normalizedId)->first();
 
             if ($existingByGoogle) {
+                if ($existingByGoogle->isAnonymized()) {
+                    throw new DomainException('Esta cuenta fue eliminada y no puede iniciar sesión.', 'google', 422);
+                }
+
                 $updates = [];
 
                 if ($avatarUrl && $existingByGoogle->avatar_url !== $avatarUrl) {
@@ -80,6 +84,10 @@ class AuthenticateWithGoogleAction
                 ->first();
 
             if ($existingByEmail) {
+                if ($existingByEmail->isAnonymized()) {
+                    throw new DomainException('Esta cuenta fue eliminada y no puede iniciar sesión.', 'google', 422);
+                }
+
                 if ($existingByEmail->google_id !== null && $existingByEmail->google_id !== $normalizedId) {
                     throw new DomainException(
                         'Este correo ya está vinculado a otra cuenta de Google.',
@@ -125,4 +133,3 @@ class AuthenticateWithGoogleAction
         return $user;
     }
 }
-

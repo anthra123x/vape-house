@@ -65,7 +65,7 @@ export default function CheckoutOrderShow({ order, paymentInfo, canConfirmSandbo
                         </div>
                     </div>
 
-                    {!isPaid && (
+                    {!isPaid && order.status !== 'cancelled' && (
                         <div className="mt-6 flex flex-col justify-between gap-4 border-2 border-[#0D0D0C] bg-[#C8DF2D] p-5 sm:flex-row sm:items-center">
                             <div className="text-xs text-[#0D0D0C]">
                                 <p className="font-bold uppercase">Pago pendiente · Ref {paymentInfo.reference}</p>
@@ -76,6 +76,13 @@ export default function CheckoutOrderShow({ order, paymentInfo, canConfirmSandbo
                                     {confirming ? 'CONFIRMANDO...' : 'SIMULAR PAGO APROBADO'}
                                 </BrushButton>
                             )}
+                        </div>
+                    )}
+
+                    {order.status === 'cancelled' && (
+                        <div className="mt-6 border-2 border-[#B91C1C] bg-[#FEE2E2] p-4 text-xs text-[#7F1D1D]">
+                            <p className="font-bold uppercase">Orden cancelada</p>
+                            {order.cancellationReason && <p className="mt-1">{order.cancellationReason}</p>}
                         </div>
                     )}
 

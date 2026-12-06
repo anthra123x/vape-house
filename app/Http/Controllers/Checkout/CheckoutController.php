@@ -39,11 +39,13 @@ class CheckoutController extends Controller
         $defaultAddress = $addresses->firstWhere('isDefault', true);
 
         $afterDiscount = max(0, $cart->subtotalCop - $cart->discountCop);
+        $targetDepartment = $request->string('department')->toString() ?: ($defaultAddress?->department ?: 'Bogotá D.C.');
+        $targetCity = $request->string('city')->toString() ?: ($defaultAddress?->city ?: 'Bogotá');
         $quotes = $shippingRates->quoteAvailableRates(
             $afterDiscount,
             $cart->freeShippingFromCoupon,
-            $request->string('department')->toString() ?: $defaultAddress?->department,
-            $request->string('city')->toString() ?: $defaultAddress?->city,
+            $targetDepartment,
+            $targetCity,
         )->values()->all();
 
         $maxRedeemablePoints = $promotionEngine->calculateMaxRedeemablePoints($user, $afterDiscount);

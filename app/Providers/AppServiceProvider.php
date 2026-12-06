@@ -214,6 +214,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('webhooks', fn (Request $request): Limit => Limit::perMinute(120)->by($byIp($request)));
         RateLimiter::for('login-ip', fn (Request $request): Limit => Limit::perMinute(30)->by($byIp($request)));
         RateLimiter::for('account-read', fn (Request $request): Limit => Limit::perMinute(90)->by($bySubject($request)));
+        RateLimiter::for('healthz', fn (Request $request): Limit => Limit::perMinute(120)->by($byIp($request)));
 
         RateLimiter::for('storefront-read', function (Request $request) use ($bySubject): Limit {
             if ($request->filled('search')) {

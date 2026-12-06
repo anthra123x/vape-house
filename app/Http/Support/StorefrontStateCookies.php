@@ -43,12 +43,16 @@ final class StorefrontStateCookies
 
     public static function clearAuthState(Request $request): void
     {
-        if ($request->cookies->has(CartService::COOKIE_NAME)) {
+        Cookie::queue(Cookie::forget(CartService::COOKIE_NAME));
+
+        if ($request->cookies->has('vaprz_age_18')) {
             self::queueHintCookie($request, self::HAS_STATE_COOKIE);
+            self::queueHintCookie($request, self::AGE_HINT_COOKIE);
 
             return;
         }
 
+        Cookie::queue(Cookie::forget(self::AGE_HINT_COOKIE));
         Cookie::queue(Cookie::forget(self::HAS_STATE_COOKIE));
     }
 

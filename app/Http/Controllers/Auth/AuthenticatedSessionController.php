@@ -36,6 +36,7 @@ class AuthenticatedSessionController extends Controller
 
         if ($request->user()) {
             $mergeCart->execute($request->user(), $guestToken);
+            $cartService->syncCartCookieAfterAuth($request, $request->user());
             StorefrontStateCookies::markAuthenticated($request, $request->user());
         }
 
@@ -45,6 +46,7 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
+        CartService::flushMemory();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -33,16 +33,16 @@ class ShippingRateService
 
         $ratesCollection = collect($rates);
 
-        $matching = $ratesCollection->filter(function (ShippingRateData $rate) use ($department, $city): bool {
-            $deptOk = ! $rate->department || ! $department || strcasecmp($rate->department, trim($department)) === 0;
-            $cityOk = ! $rate->city || ! $city || strcasecmp($rate->city, trim($city)) === 0;
+        $matching = $ratesCollection->filter(
+            static fn (ShippingRateData $rate): bool => self::matchesRateZone(
+                $rate->department,
+                $rate->city,
+                $department,
+                $city,
+            )
+        );
 
-            return $deptOk && $cityOk;
-        });
-
-        $effectiveSet = $matching->isNotEmpty() ? $matching : $ratesCollection;
-
-        return $effectiveSet->values()->map(fn (ShippingRateData $rate) => $this->toQuote(
+        return $matching->values()->map(fn (ShippingRateData $rate) => $this->toQuote(
             $rate,
             $subtotalAfterDiscountCop,
             $hasFreeShippingCoupon
@@ -53,6 +53,8 @@ class ShippingRateService
         int $shippingRateId,
         int $subtotalAfterDiscountCop,
         bool $hasFreeShippingCoupon = false,
+        ?string $department = null,
+        ?string $city = null,
     ): ShippingQuoteData {
         $rate = ShippingRate::query()
             ->where('id', $shippingRateId)
@@ -63,7 +65,74 @@ class ShippingRateService
             throw new DomainException('La tarifa de envío seleccionada no está disponible.', 'shipping_rate_id', 422);
         }
 
+        if (! self::matchesRateZone($rate->department, $rate->city, $department, $city)) {
+            throw new DomainException(
+                'La tarifa de envío seleccionada no corresponde al departamento o ciudad de entrega.',
+                'shipping_rate_id',
+                422
+            );
+        }
+
         return $this->toQuote(ShippingRateData::fromModel($rate), $subtotalAfterDiscountCop, $hasFreeShippingCoupon);
+    }
+
+    private static function matchesRateZone(
+        ?string $rateDepartment,
+        ?string $rateCity,
+        ?string $targetDepartment,
+        ?string $targetCity,
+    ): bool {
+        $expectedDept = self::normalizeZoneValue($rateDepartment);
+        $actualDept = self::normalizeZoneValue($targetDepartment);
+        if ($expectedDept !== null && ($actualDept === null || $expectedDept !== $actualDept)) {
+            return false;
+        }
+
+        $expectedCity = self::normalizeZoneValue($rateCity);
+        $actualCity = self::normalizeZoneValue($targetCity);
+        if ($expectedCity !== null && ($actualCity === null || $expectedCity !== $actualCity)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static function normalizeZoneValue(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim((string) preg_replace('/\s+/', ' ', $value));
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $lower = mb_strtolower($trimmed, 'UTF-8');
+
+        return strtr($lower, [
+            'á' => 'a',
+            'à' => 'a',
+            'ä' => 'a',
+            'â' => 'a',
+            'é' => 'e',
+            'è' => 'e',
+            'ë' => 'e',
+            'ê' => 'e',
+            'í' => 'i',
+            'ì' => 'i',
+            'ï' => 'i',
+            'î' => 'i',
+            'ó' => 'o',
+            'ò' => 'o',
+            'ö' => 'o',
+            'ô' => 'o',
+            'ú' => 'u',
+            'ù' => 'u',
+            'ü' => 'u',
+            'û' => 'u',
+            'ñ' => 'n',
+        ]);
     }
 
     /**

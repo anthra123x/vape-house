@@ -11,8 +11,26 @@ class HealthController extends Controller
 {
     private const STALE_QUEUE_THRESHOLD_SECONDS = 300;
 
+    private const L1_CACHE_TTL_SECONDS = 5;
+
     public function __invoke(): JsonResponse
     {
+        $l1Name = config('cache.storefront_l1');
+        $useL1MicroCache = is_string($l1Name) && $l1Name !== '' && config('queue.default') !== 'database';
+
+        if ($useL1MicroCache) {
+            try {
+                $cached = Cache::store($l1Name)->get('healthz:cached_payload');
+                if (is_array($cached) && ($cached['status'] ?? null) === 'ok') {
+                    return response()
+                        ->json($cached, 200)
+                        ->header('Cache-Control', 'no-store, private');
+                }
+            } catch (Throwable) {
+                // Fall through to live probe when L1 store is unavailable.
+            }
+        }
+
         $databaseOk = false;
         $cacheOk = false;
         $queueOk = true;
@@ -26,9 +44,8 @@ class HealthController extends Controller
         }
 
         try {
-            $l1 = config('cache.storefront_l1');
-            if (is_string($l1) && $l1 !== '') {
-                $store = Cache::store($l1);
+            if (is_string($l1Name) && $l1Name !== '') {
+                $store = Cache::store($l1Name);
                 $store->put('healthz:probe', '1', 10);
                 $cacheOk = $store->get('healthz:probe') === '1';
             } else {
@@ -62,16 +79,25 @@ class HealthController extends Controller
         }
 
         $allOk = $databaseOk && $cacheOk && $queueOk;
-
-        return response()->json([
+        $payload = [
             'status' => $allOk ? 'ok' : 'degraded',
             'checks' => [
                 'database' => $databaseOk ? 'ok' : 'error',
                 'cache' => $cacheOk ? 'ok' : 'error',
                 'queue' => $queueOk ? 'ok' : 'degraded',
             ],
-            'queue_pending' => $pendingJobs,
-            'sentry' => filled(config('sentry.dsn')) ? 'configured' : 'unconfigured',
-        ], $allOk ? 200 : 503);
+        ];
+
+        if ($useL1MicroCache && $allOk) {
+            try {
+                Cache::store($l1Name)->put('healthz:cached_payload', $payload, self::L1_CACHE_TTL_SECONDS);
+            } catch (Throwable) {
+                // Non-fatal micro-cache store failure.
+            }
+        }
+
+        return response()
+            ->json($payload, $allOk ? 200 : 503)
+            ->header('Cache-Control', 'no-store, private');
     }
 }

@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domains\Cart\Models\Cart;
+use App\Domains\Cart\Services\CartService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Http\Support\StorefrontStateCookies;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,12 +65,44 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        Auth::logout();
+        DB::transaction(function () use ($user): void {
+            /** @var User $lockedUser */
+            $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-        $user->delete();
+            $lockedUser->addresses()->delete();
+            Cart::query()->where('user_id', $lockedUser->id)->delete();
+
+            if (! $lockedUser->orders()->exists()) {
+                $lockedUser->delete();
+
+                return;
+            }
+
+            // Preserve accounting order rows while scrubbing all user PII and disabling auth access.
+            $lockedUser->forceFill([
+                'name' => 'Cuenta eliminada #'.$lockedUser->id,
+                'email' => 'deleted+'.$lockedUser->id.'.'.Str::lower(Str::random(10)).'@anon.vaprz.invalid',
+                'password' => null,
+                'phone' => null,
+                'document_type' => 'CC',
+                'document_id' => null,
+                'birth_date' => null,
+                'age_verified_at' => null,
+                'email_verified_at' => null,
+                'privacy_accepted_at' => null,
+                'google_id' => null,
+                'avatar_url' => null,
+                'remember_token' => null,
+                'anonymized_at' => now(),
+            ])->save();
+        });
+
+        Auth::logout();
+        CartService::flushMemory();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        StorefrontStateCookies::clearAuthState($request);
 
         return redirect('/');
     }

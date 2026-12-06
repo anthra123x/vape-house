@@ -281,23 +281,36 @@ class StorefrontCache
 
     public static function invalidate(?string $domain = null): void
     {
-        if ($domain === null) {
-            $domains = array_keys(self::DOMAIN_EPOCH_KEYS);
-        } else {
+        self::invalidateMany($domain === null ? array_keys(self::DOMAIN_EPOCH_KEYS) : [$domain]);
+    }
+
+    /**
+     * Invalidate one or more domain caches atomically and batch edge purge tags once.
+     *
+     * @param  array<int, string>  $domains
+     */
+    public static function invalidateMany(array $domains): void
+    {
+        $expanded = [];
+
+        foreach ($domains as $domain) {
             $normalized = self::normalizeDomain($domain);
-            $domains = [$normalized];
+            $expanded[] = $normalized;
 
             if (in_array($normalized, ['catalog', 'catalog_meta', 'shipping', 'promotions'], true)) {
-                $domains[] = 'home';
-                $domains[] = 'admin';
+                $expanded[] = 'home';
+                $expanded[] = 'admin';
             }
+        }
 
-            $domains = array_values(array_unique($domains));
+        $uniqueDomains = array_values(array_unique($expanded));
+        if ($uniqueDomains === []) {
+            return;
         }
 
         $l1 = self::l1Store();
 
-        foreach ($domains as $target) {
+        foreach ($uniqueDomains as $target) {
             $epochKey = self::DOMAIN_EPOCH_KEYS[$target];
 
             // Ensure epoch key exists before atomic increment so concurrent purchases never lose updates.
@@ -321,7 +334,7 @@ class StorefrontCache
         }
 
         self::$requestItems = [];
-        VercelEdgeCachePurger::invalidateDomains($domains);
+        VercelEdgeCachePurger::invalidateDomains($uniqueDomains);
     }
 
     public static function flushMemory(): void

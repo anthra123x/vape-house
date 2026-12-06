@@ -25,16 +25,19 @@ class PaymentWebhookController extends Controller
         $validated = $request->validate([
             'order_number' => ['required', 'string', 'alpha_dash', 'max:40'],
             'status' => ['required', 'string', 'in:approved,pending,declined,voided'],
+            'amount_cop' => ['nullable', 'integer', 'min:0'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'event_id' => ['nullable', 'string', 'max:120'],
         ]);
 
-        if ($validated['status'] !== 'approved') {
-            return response()->json(['acknowledged' => true]);
-        }
-
-        $outcome = $orderService->confirmPaymentFromWebhook(
-            $validated['order_number'],
-            hash('sha256', $rawBody),
-            $validated['status']
+        $outcome = $orderService->processPaymentWebhook(
+            orderNumber: $validated['order_number'],
+            payloadHash: hash('sha256', $rawBody),
+            status: $validated['status'],
+            amountCop: isset($validated['amount_cop']) ? (int) $validated['amount_cop'] : null,
+            currency: $validated['currency'] ?? null,
+            providerEventId: $validated['event_id'] ?? null,
+            rawPayload: $validated,
         );
 
         return match ($outcome) {

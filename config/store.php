@@ -33,4 +33,7 @@ return [
         'storefront_read' => max(60, (int) env('RATE_LIMIT_STOREFRONT_READ', 600)),
         'storefront_search' => max(20, (int) env('RATE_LIMIT_STOREFRONT_SEARCH', 60)),
     ],
+    'orders' => [
+        'pending_expiration_minutes' => max(5, (int) env('ORDER_PENDING_EXPIRATION_MINUTES', 60)),
+    ],
 ];

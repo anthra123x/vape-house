@@ -10,6 +10,7 @@ use App\Domains\Shared\Enums\InventoryMovementType;
 use App\Domains\Shared\Support\StorefrontCache;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class InventoryService
 {
@@ -64,35 +65,38 @@ class InventoryService
             ]);
         }
 
-        StorefrontCache::invalidate('catalog');
-        StorefrontCache::invalidate('promotions');
-
         return $variants;
     }
 
     public function adjustStock(ProductVariant $variant, int $newStockQuantity, User $actor, string $reason): ProductVariant
     {
-        $locked = ProductVariant::query()->whereKey($variant->id)->lockForUpdate()->firstOrFail();
-        $delta = $newStockQuantity - $locked->stock_quantity;
+        [$updated, $delta] = DB::transaction(function () use ($variant, $newStockQuantity, $actor, $reason): array {
+            $locked = ProductVariant::query()->whereKey($variant->id)->lockForUpdate()->firstOrFail();
+            $delta = $newStockQuantity - $locked->stock_quantity;
 
-        $locked->update(['stock_quantity' => max(0, $newStockQuantity)]);
+            $locked->update(['stock_quantity' => max(0, $newStockQuantity)]);
+
+            if ($delta !== 0) {
+                InventoryMovement::create([
+                    'product_variant_id' => $locked->id,
+                    'user_id' => $actor->id,
+                    'type' => InventoryMovementType::Adjustment,
+                    'quantity_delta' => $delta,
+                    'reason' => $reason,
+                ]);
+            }
+
+            return [$locked->refresh(), $delta];
+        });
 
         if ($delta !== 0) {
-            InventoryMovement::create([
-                'product_variant_id' => $locked->id,
-                'user_id' => $actor->id,
-                'type' => InventoryMovementType::Adjustment,
-                'quantity_delta' => $delta,
-                'reason' => $reason,
-            ]);
-            StorefrontCache::invalidate('catalog');
-            StorefrontCache::invalidate('promotions');
+            StorefrontCache::invalidateMany(['catalog', 'promotions']);
         }
 
-        return $locked->refresh();
+        return $updated;
     }
 
-    public function restockOrder(Order $order, User $actor, string $reason): void
+    public function restockOrder(Order $order, ?User $actor, string $reason): void
     {
         $order->loadMissing('items');
 
@@ -125,15 +129,12 @@ class InventoryService
 
             InventoryMovement::create([
                 'product_variant_id' => $variant->id,
-                'user_id' => $actor->id,
+                'user_id' => $actor?->id,
                 'order_id' => $order->id,
                 'type' => InventoryMovementType::Release,
                 'quantity_delta' => $item->quantity,
                 'reason' => $reason,
             ]);
         }
-
-        StorefrontCache::invalidate('catalog');
-        StorefrontCache::invalidate('promotions');
     }
 }

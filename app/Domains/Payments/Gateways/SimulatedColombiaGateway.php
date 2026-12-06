@@ -7,7 +7,6 @@ use App\Domains\Payments\Contracts\PaymentGatewayInterface;
 use App\Domains\Payments\DTOs\PaymentInitResultData;
 use App\Domains\Shared\Enums\PaymentMethod;
 use App\Domains\Shared\Enums\PaymentStatus;
-use App\Domains\Shared\Exceptions\DomainException;
 
 class SimulatedColombiaGateway implements PaymentGatewayInterface
 {
@@ -28,11 +27,14 @@ class SimulatedColombiaGateway implements PaymentGatewayInterface
             );
         }
 
-        if (! $this->supportsMethod($order->payment_method)) {
-            throw new DomainException(
-                'La pasarela de pagos en línea no está configurada con credenciales productivas. Selecciona pago contraentrega.',
-                'payment_method',
-                503,
+        if (! $this->canInitiateMethod($order->payment_method)) {
+            return new PaymentInitResultData(
+                provider: $order->payment_method->value,
+                reference: 'COL-'.$order->order_number,
+                status: $order->payment_status,
+                redirectUrl: null,
+                instructions: 'La pasarela de pagos en línea está deshabilitada en este entorno. Si la orden quedó pendiente, expirará automáticamente.',
+                isSandbox: false,
             );
         }
 
@@ -41,27 +43,28 @@ class SimulatedColombiaGateway implements PaymentGatewayInterface
             reference: 'COL-'.$order->order_number,
             status: PaymentStatus::Pending,
             redirectUrl: null,
-            instructions: app()->isProduction()
-                ? 'Pago en validación por pasarela segura. Tu pedido se confirmará automáticamente al recibir la notificación.'
-                : 'Pasarela en modo sandbox lista para aprobación simulada o integración Wompi/MercadoPago.',
+            instructions: 'Pasarela en modo sandbox lista para aprobación simulada o integración Wompi/MercadoPago.',
             isSandbox: ! app()->isProduction(),
         );
     }
 
     public function supportsMethod(PaymentMethod $method): bool
     {
+        return $this->canInitiateMethod($method);
+    }
+
+    public function canInitiateMethod(PaymentMethod $method): bool
+    {
         if ($method === PaymentMethod::Contraentrega) {
             return true;
         }
 
-        if (! app()->isProduction()) {
-            return true;
-        }
-
-        return $this->isProductionReady();
+        // Simulated gateway has no checkout redirectUrl/provider API, so online methods
+        // must remain disabled in production regardless of webhook secret configuration.
+        return ! app()->isProduction();
     }
 
-    public function isProductionReady(): bool
+    public function canVerifyWebhook(): bool
     {
         $configuredSecret = config('services.payments.webhook_secret');
         if (! is_string($configuredSecret)) {
@@ -76,6 +79,11 @@ class SimulatedColombiaGateway implements PaymentGatewayInterface
         return ! hash_equals(self::DEV_FALLBACK_SECRET, $trimmed);
     }
 
+    public function isProductionReady(): bool
+    {
+        return false;
+    }
+
     public function verifyWebhookSignature(string $payload, string $signature): bool
     {
         $configuredSecret = config('services.payments.webhook_secret');
@@ -83,7 +91,7 @@ class SimulatedColombiaGateway implements PaymentGatewayInterface
 
         if (is_string($configuredSecret) && trim($configuredSecret) !== '') {
             $trimmed = trim($configuredSecret);
-            if (! app()->isProduction() || $this->isProductionReady()) {
+            if (! app()->isProduction() || $this->canVerifyWebhook()) {
                 $secret = $trimmed;
             }
         } elseif (app()->environment(['local', 'testing'])) {

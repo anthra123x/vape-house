@@ -60,12 +60,14 @@ class CartService
         if ($user) {
             $userCart = Cart::query()->where('user_id', $user->id)->first();
             if ($userCart) {
+                $this->forgetForeignCartCookieIfMismatch($request, $user, $token, $userCart);
+
                 return $this->rememberCart($scope, $userCart);
             }
         }
 
         if ($token) {
-            $tokenCart = Cart::query()->where('session_token', $token)->first();
+            $tokenCart = $this->resolveTokenCartForActor($request, $user, $token);
             if ($tokenCart) {
                 if ($user && $tokenCart->user_id === null) {
                     $tokenCart->update(['user_id' => $user->id]);
@@ -76,17 +78,7 @@ class CartService
         }
 
         $newToken = (string) Str::uuid();
-        Cookie::queue(cookie(
-            self::COOKIE_NAME,
-            $newToken,
-            60 * 24 * 30,
-            '/',
-            null,
-            $request->isSecure(),
-            true,
-            false,
-            'lax'
-        ));
+        $this->queueCartTokenCookie($request, $newToken);
 
         try {
             $created = Cart::create([
@@ -117,15 +109,18 @@ class CartService
         }
 
         $user = $request->user();
+        $token = $this->readSessionToken($request);
+
         if ($user) {
             $userCart = Cart::query()->where('user_id', $user->id)->first();
             if ($userCart) {
+                $this->forgetForeignCartCookieIfMismatch($request, $user, $token, $userCart);
+
                 return $this->rememberCart($scope, $userCart);
             }
         }
 
-        $token = $this->readSessionToken($request);
-        $cart = $token ? Cart::query()->where('session_token', $token)->first() : null;
+        $cart = $token ? $this->resolveTokenCartForActor($request, $user, $token) : null;
 
         return $this->rememberCart($scope, $cart);
     }
@@ -385,11 +380,84 @@ class CartService
         return $this->hydrateCartData($cart->refresh(), $request->user());
     }
 
+    public function syncCartCookieAfterAuth(Request $request, User $user): void
+    {
+        self::flushMemory();
+        $token = $this->readSessionToken($request);
+        $userCart = Cart::query()->where('user_id', $user->id)->first();
+
+        if ($userCart) {
+            if ($token !== $userCart->session_token) {
+                $this->queueCartTokenCookie($request, $userCart->session_token);
+            }
+
+            return;
+        }
+
+        if ($token === null) {
+            return;
+        }
+
+        $tokenCart = Cart::query()->where('session_token', $token)->first();
+        if ($tokenCart !== null && $tokenCart->user_id !== null && $tokenCart->user_id !== $user->id) {
+            $this->forgetCartTokenCookie();
+        }
+    }
+
     public function readSessionToken(Request $request): ?string
     {
         $token = $request->cookie(self::COOKIE_NAME);
 
         return is_string($token) && Str::isUuid($token) ? $token : null;
+    }
+
+    private function resolveTokenCartForActor(Request $request, ?User $user, string $token): ?Cart
+    {
+        $tokenCart = Cart::query()->where('session_token', $token)->first();
+        if (! $tokenCart) {
+            return null;
+        }
+
+        $ownerMismatch = $user === null
+            ? $tokenCart->user_id !== null
+            : ($tokenCart->user_id !== null && $tokenCart->user_id !== $user->id);
+
+        if ($ownerMismatch) {
+            $this->forgetCartTokenCookie();
+
+            return null;
+        }
+
+        return $tokenCart;
+    }
+
+    private function forgetForeignCartCookieIfMismatch(Request $request, User $user, ?string $token, Cart $userCart): void
+    {
+        if ($token === null || $token === $userCart->session_token) {
+            return;
+        }
+
+        $this->queueCartTokenCookie($request, $userCart->session_token);
+    }
+
+    private function queueCartTokenCookie(Request $request, string $token): void
+    {
+        Cookie::queue(cookie(
+            self::COOKIE_NAME,
+            $token,
+            60 * 24 * 30,
+            '/',
+            null,
+            $request->isSecure(),
+            true,
+            false,
+            'lax'
+        ));
+    }
+
+    private function forgetCartTokenCookie(): void
+    {
+        Cookie::queue(Cookie::forget(self::COOKIE_NAME));
     }
 
     private function resolveScope(Request $request): string

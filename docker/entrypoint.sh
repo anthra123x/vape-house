@@ -69,7 +69,7 @@ NGINX_PID=$!
 # Pre-warm PHP-FPM OPcache/JIT, APCu L1, Ziggy cache, SSR heap, and Neon connection before user traffic arrives.
 (
     for _ in 1 2 3 4 5 6 7 8 9 10; do
-        if php -r 'exit(@file_get_contents("http://127.0.0.1:'"${PORT_VALUE}"'/internal/fpm-ping") === "pong" ? 0 : 1);' 2>/dev/null; then
+        if php -r 'exit(@file_get_contents("http://127.0.0.1:9099/internal/fpm-ping") === "pong" ? 0 : 1);' 2>/dev/null; then
             break
         fi
         sleep 0.1

@@ -5,8 +5,8 @@ import { CheckoutSummaryCard } from '@/components/checkout/CheckoutSummaryCard';
 import { LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { SharedData } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { FormEvent, useMemo, useState } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 interface CheckoutProps {
     addresses: App.Domains.Identity.DTOs.UserAddressData[];
@@ -90,6 +90,43 @@ export default function CheckoutIndex({
         [shippingQuotes, form.data.shipping_rate_id],
     );
 
+    const lastRequestedZoneRef = useRef(`${form.data.department}|${form.data.city}`);
+
+    useEffect(() => {
+        const nextZone = `${form.data.department}|${form.data.city}`;
+        if (nextZone === lastRequestedZoneRef.current) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            lastRequestedZoneRef.current = nextZone;
+            router.get(
+                route('checkout.index'),
+                {
+                    department: form.data.department,
+                    city: form.data.city,
+                },
+                {
+                    only: ['shippingQuotes'],
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                },
+            );
+        }, 250);
+
+        return () => window.clearTimeout(timer);
+    }, [form.data.department, form.data.city]);
+
+    const { setData } = form;
+
+    useEffect(() => {
+        const currentValid = shippingQuotes.some((q) => q.rateId === Number(form.data.shipping_rate_id));
+        if (!currentValid) {
+            setData('shipping_rate_id', shippingQuotes[0]?.rateId ?? 0);
+        }
+    }, [shippingQuotes, form.data.shipping_rate_id, setData]);
+
     const afterDiscount = Math.max(0, cart.subtotalCop - cart.discountCop);
     const shippingCost = selectedQuote?.effectiveCostCop ?? 0;
     const pointsDiscountCop = store.promotionsEnabled
@@ -131,6 +168,7 @@ export default function CheckoutIndex({
                         <CheckoutShippingSection
                             shippingQuotes={shippingQuotes}
                             selectedRateId={form.data.shipping_rate_id}
+                            error={allErrors.shipping_rate_id}
                             onSelectRate={(rateId) => form.setData('shipping_rate_id', rateId)}
                         />
 

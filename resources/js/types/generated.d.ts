@@ -155,6 +155,8 @@ declare namespace App {
                     createdAt: string;
                     paidAt: string | null;
                     items: App.Domains.Orders.DTOs.OrderItemData[];
+                    cancelledAt: string | null;
+                    cancellationReason: string | null;
                 };
                 export type OrderItemData = {
                     id: number;
@@ -266,7 +268,7 @@ declare namespace App {
                 export type InventoryMovementType = 'in' | 'out' | 'reservation' | 'release' | 'adjustment';
                 export type OrderStatus = 'pending_payment' | 'paid' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
                 export type PaymentMethod = 'wompi_pse' | 'nequi_daviplata' | 'mercadopago' | 'contraentrega';
-                export type PaymentStatus = 'pending' | 'approved' | 'rejected';
+                export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'refunded';
                 export type ProductType = 'disposable' | 'pod_system' | 'e_liquid' | 'accessory';
                 export type UserRole = 'customer' | 'admin';
             }

@@ -469,7 +469,8 @@ class SecurityAndConcurrencyAuditTest extends TestCase
         $userA = User::factory()->create(['age_verified_at' => now()]);
         $userB = User::factory()->create(['age_verified_at' => now()]);
         $variant = ProductVariant::query()->where('stock_quantity', '>=', 4)->firstOrFail();
-        $rate = ShippingRate::query()->where('is_active', true)->firstOrFail();
+        $bogotaRate = ShippingRate::query()->where('is_active', true)->where('department', 'Bogotá D.C.')->firstOrFail();
+        $nationalRate = ShippingRate::query()->where('is_active', true)->whereNull('department')->firstOrFail();
         $sharedUuid = (string) Str::uuid();
 
         $action = app(PlaceOrderAction::class);
@@ -479,7 +480,7 @@ class SecurityAndConcurrencyAuditTest extends TestCase
         app(CartService::class)->addItem($requestA, $variant->id, 1);
         $orderA = $action->execute($requestA, $userA, new PlaceOrderInputData(
             idempotencyKey: $sharedUuid,
-            shippingRateId: $rate->id,
+            shippingRateId: $bogotaRate->id,
             paymentMethod: PaymentMethod::WompiPse,
             recipientName: 'Cliente A',
             phone: '3001112233',
@@ -501,7 +502,7 @@ class SecurityAndConcurrencyAuditTest extends TestCase
         app(CartService::class)->addItem($requestB, $variant->id, 1);
         $orderB = $action->execute($requestB, $userB, new PlaceOrderInputData(
             idempotencyKey: $sharedUuid,
-            shippingRateId: $rate->id,
+            shippingRateId: $nationalRate->id,
             paymentMethod: PaymentMethod::WompiPse,
             recipientName: 'Cliente B',
             phone: '3004445566',

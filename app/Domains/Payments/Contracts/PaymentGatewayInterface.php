@@ -14,5 +14,9 @@ interface PaymentGatewayInterface
 
     public function supportsMethod(PaymentMethod $method): bool;
 
+    public function canInitiateMethod(PaymentMethod $method): bool;
+
+    public function canVerifyWebhook(): bool;
+
     public function isProductionReady(): bool;
 }

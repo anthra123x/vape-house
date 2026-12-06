@@ -86,8 +86,10 @@ export function CheckoutSummaryCard({
                     <span>{formatCop(ivaSplit.ivaCop)}</span>
                 </div>
                 <div className="flex justify-between">
-                    <span>Envío ({selectedQuote?.carrierName})</span>
-                    <span className="font-semibold text-[#EAE8E0]">{shippingCost === 0 ? 'GRATIS' : formatCop(shippingCost)}</span>
+                    <span>Envío ({selectedQuote?.carrierName ?? 'Sin cobertura'})</span>
+                    <span className="font-semibold text-[#EAE8E0]">
+                        {!selectedQuote ? 'NO DISPONIBLE' : shippingCost === 0 ? 'GRATIS' : formatCop(shippingCost)}
+                    </span>
                 </div>
             </div>
 
@@ -99,7 +101,7 @@ export function CheckoutSummaryCard({
             {errorMessage && <p className="mt-3 bg-[#B91C1C]/20 p-2.5 text-xs text-[#FCA5A5]">{errorMessage}</p>}
 
             <div className="mt-6">
-                <BrushButton type="submit" variant="lime" disabled={processing} className="w-full py-3.5 text-sm">
+                <BrushButton type="submit" variant="lime" disabled={processing || !selectedQuote} className="w-full py-3.5 text-sm">
                     {processing ? 'PROCESANDO ORDEN...' : 'CONFIRMAR PEDIDO'}
                 </BrushButton>
             </div>

@@ -36,6 +36,7 @@ Route::get('/healthz', HealthController::class)
         HandleInertiaRequests::class,
         AddLinkHeadersForPreloadedAssets::class,
     ])
+    ->middleware('throttle:healthz')
     ->name('healthz');
 
 Route::get('/sitemap.xml', SitemapController::class)

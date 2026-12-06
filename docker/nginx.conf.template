@@ -85,26 +85,10 @@ http {
             try_files $uri =404;
         }
 
-        location = /internal/fpm-status {
+        location ~ ^/internal/fpm-(?:status|ping)$ {
             access_log off;
-            allow 127.0.0.1;
-            allow ::1;
-            deny all;
-            include /etc/nginx/fastcgi_params;
-            fastcgi_param SCRIPT_FILENAME $document_root/fpm-status;
-            fastcgi_param SCRIPT_NAME /fpm-status;
-            fastcgi_pass php_fpm;
-        }
-
-        location = /internal/fpm-ping {
-            access_log off;
-            allow 127.0.0.1;
-            allow ::1;
-            deny all;
-            include /etc/nginx/fastcgi_params;
-            fastcgi_param SCRIPT_FILENAME $document_root/fpm-ping;
-            fastcgi_param SCRIPT_NAME /fpm-ping;
-            fastcgi_pass php_fpm;
+            log_not_found off;
+            return 404;
         }
 
         location ~* ^/(?:\.env|\.git|wp-(?:login\.php|admin|content|includes)|xmlrpc\.php) {
@@ -169,6 +153,33 @@ http {
 
         location ~ /\.(?!well-known).* {
             deny all;
+        }
+    }
+
+    # Private loopback-only diagnostics for container HEALTHCHECK and boot warmup; never exposed on __PORT__.
+    server {
+        listen 127.0.0.1:9099;
+        server_name _;
+        root /var/www/html/public;
+
+        location = /internal/fpm-status {
+            access_log off;
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $document_root/fpm-status;
+            fastcgi_param SCRIPT_NAME /fpm-status;
+            fastcgi_pass php_fpm;
+        }
+
+        location = /internal/fpm-ping {
+            access_log off;
+            include /etc/nginx/fastcgi_params;
+            fastcgi_param SCRIPT_FILENAME $document_root/fpm-ping;
+            fastcgi_param SCRIPT_NAME /fpm-ping;
+            fastcgi_pass php_fpm;
+        }
+
+        location / {
+            return 404;
         }
     }
 }

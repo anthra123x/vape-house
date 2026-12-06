@@ -49,6 +49,8 @@ class OrderData extends Data
         public ?string $paidAt,
         #[DataCollectionOf(OrderItemData::class)]
         public array $items,
+        public ?string $cancelledAt = null,
+        public ?string $cancellationReason = null,
     ) {}
 
     public static function fromModel(Order $order): self
@@ -88,6 +90,8 @@ class OrderData extends Data
                 ->map(fn (OrderItem $item) => OrderItemData::fromModel($item))
                 ->values()
                 ->all(),
+            cancelledAt: $order->cancelled_at?->toIso8601String(),
+            cancellationReason: $order->cancellation_reason,
         );
     }
 }

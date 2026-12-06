@@ -175,18 +175,6 @@ parameters:
 			path: app/Domains/Inventory/Services/InventoryService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$product_variant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Domains/Inventory/Services/InventoryService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Domains/Inventory/Services/InventoryService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -209,60 +197,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Domains/Orders/Actions/PlaceOrderAction.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domains\\Orders\\DTOs\\OrderItemData, Closure\(App\\Domains\\Orders\\Models\\OrderItem\)\: App\\Domains\\Orders\\DTOs\\OrderItemData given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Parameter \$paymentMethod of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects App\\Domains\\Shared\\Enums\\PaymentMethod, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Parameter \$paymentStatus of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects App\\Domains\\Shared\\Enums\\PaymentStatus, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Parameter \$shippingAddressSnapshot of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects array\<string, string\|null\>, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
-
-		-
-			message: '#^Parameter \$status of class App\\Domains\\Orders\\DTOs\\OrderData constructor expects App\\Domains\\Shared\\Enums\\OrderStatus, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Domains/Orders/DTOs/OrderData.php
 
 		-
 			message: '#^Access to an undefined property App\\Domains\\Orders\\Models\\Order\:\:\$orders_count\.$#'
@@ -311,66 +245,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Domains/Orders/Services/AdminDashboardService.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Domains\\Shared\\Enums\\OrderStatus\:\:Cancelled will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Domains\\Shared\\Enums\\PaymentStatus\:\:Approved will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\OrderStatus\:\:Cancelled will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 2
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\OrderStatus\:\:PendingPayment will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\PaymentMethod\:\:Contraentrega will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\PaymentStatus\:\:Approved will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Domains/Orders/Services/OrderService.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Domains/Payments/Gateways/SimulatedColombiaGateway.php
-
-		-
-			message: '#^Parameter \#1 \$method of method App\\Domains\\Payments\\Gateways\\SimulatedColombiaGateway\:\:supportsMethod\(\) expects App\\Domains\\Shared\\Enums\\PaymentMethod, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Domains/Payments/Gateways/SimulatedColombiaGateway.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Domains\\Shared\\Enums\\PaymentMethod\:\:Contraentrega will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Domains/Payments/Gateways/SimulatedColombiaGateway.php
 
 		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'

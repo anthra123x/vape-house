@@ -28,6 +28,7 @@ use Illuminate\Notifications\Notifiable;
  * @property CarbonInterface|null $age_verified_at
  * @property CarbonInterface|null $email_verified_at
  * @property CarbonInterface|null $privacy_accepted_at
+ * @property CarbonInterface|null $anonymized_at
  */
 class User extends Authenticatable
 {
@@ -57,6 +58,7 @@ class User extends Authenticatable
             'birth_date' => 'date',
             'age_verified_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
+            'anonymized_at' => 'datetime',
             'loyalty_points' => 'integer',
             'lifetime_spent_cop' => 'integer',
         ];
@@ -85,5 +87,10 @@ class User extends Authenticatable
     public function isAgeVerified(): bool
     {
         return $this->age_verified_at !== null;
+    }
+
+    public function isAnonymized(): bool
+    {
+        return $this->anonymized_at !== null;
     }
 }
