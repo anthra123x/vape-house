@@ -1,12 +1,10 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
 import { ScribbleArrow, TornEdgeDivider } from '@/components/urban/UrbanPrimitives';
-import { formatCop } from '@/lib/money';
 import { Link } from '@inertiajs/react';
-import { Cpu, Droplets, Flame, Truck, Wrench } from 'lucide-react';
+import { Cpu, Droplets, Flame, Wrench } from 'lucide-react';
 
 interface HomeCategoriesSectionProps {
     categories: App.Domains.Catalog.DTOs.CategoryData[];
-    shippingHighlights: App.Domains.Shipping.DTOs.HomeShippingHighlightData[];
 }
 
 const categoryIcon = (iconKey: string | null) => {
@@ -22,7 +20,7 @@ const categoryIcon = (iconKey: string | null) => {
     }
 };
 
-export function HomeCategoriesSection({ categories, shippingHighlights }: HomeCategoriesSectionProps) {
+export function HomeCategoriesSection({ categories }: HomeCategoriesSectionProps) {
     return (
         <div className="relative z-20 overflow-x-clip py-2">
             <div className="origin-center lg:scale-x-[1.03] lg:-rotate-[1.25deg]">
@@ -37,7 +35,7 @@ export function HomeCategoriesSection({ categories, shippingHighlights }: HomeCa
                                 </h2>
                                 <ScribbleArrow className="mt-4" />
                                 <p className="mt-4 text-xs leading-relaxed text-[#A6A49B]">
-                                    Curaduría 100% original con tarifas claras por transportadora en toda Colombia.
+                                    Curaduría 100% original con despachos asegurados en toda Colombia.
                                 </p>
                             </div>
 
@@ -65,27 +63,6 @@ export function HomeCategoriesSection({ categories, shippingHighlights }: HomeCa
                                 ))}
                             </RevealOnce>
                         </div>
-
-                        {shippingHighlights.length > 0 && (
-                            <div className="mt-12 grid gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
-                                {shippingHighlights.map((rate) => (
-                                    <div key={rate.rateId} className="flex items-start gap-3 border-l border-[#C8DF2D]/35 pl-3.5">
-                                        <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#C8DF2D]" strokeWidth={1.65} />
-                                        <div className="min-w-0 text-xs">
-                                            <p className="font-bold tracking-wide text-[#F4F2EA] uppercase">
-                                                {rate.carrierName} · {formatCop(rate.baseRateCop, false)}
-                                            </p>
-                                            <p className="mt-0.5 text-[#A6A49B]">
-                                                {rate.zoneName} ({rate.estimatedDaysMin}–{rate.estimatedDaysMax} días)
-                                                {rate.freeShippingThresholdCop
-                                                    ? ` · Gratis desde ${formatCop(rate.freeShippingThresholdCop, false)}`
-                                                    : ''}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
                     </div>
                 </section>
                 <TornEdgeDivider fill="#0E0E0D" flip />

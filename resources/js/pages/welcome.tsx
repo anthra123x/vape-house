@@ -13,10 +13,9 @@ interface WelcomeProps {
     categories: App.Domains.Catalog.DTOs.CategoryData[];
     activeCoupons: App.Domains.Promotions.DTOs.HomeCouponHighlightData[];
     activeGifts: App.Domains.Promotions.DTOs.HomeGiftHighlightData[];
-    shippingHighlights: App.Domains.Shipping.DTOs.HomeShippingHighlightData[];
 }
 
-export default function Welcome({ featuredDrops, categories, activeCoupons, activeGifts, shippingHighlights }: WelcomeProps) {
+export default function Welcome({ featuredDrops, categories, activeCoupons, activeGifts }: WelcomeProps) {
     const { auth, store } = useStorefrontSession();
     const [cartOpen, setCartOpen] = useState(false);
 
@@ -40,7 +39,7 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
 
             <HomeHeroSection isAuthenticated={Boolean(auth.user)} promotionsEnabled={store.promotionsEnabled} />
 
-            <HomeCategoriesSection categories={categories} shippingHighlights={shippingHighlights} />
+            <HomeCategoriesSection categories={categories} />
 
             <HomeCatalogShowcase featuredDrops={featuredDrops} categories={categories} onAdded={() => setCartOpen(true)} />
 

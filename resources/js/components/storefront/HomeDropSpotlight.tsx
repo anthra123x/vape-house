@@ -1,10 +1,10 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
-import { BrushButton, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
+import { BrushButton, MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, SPOTLIGHT_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
 import { Link, router } from '@inertiajs/react';
-import { ArrowUpRight, Check, PackageCheck } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface HomeDropSpotlightProps {
@@ -26,7 +26,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
 
     const activeVariant = product.variants.find((variant) => variant.id === selectedVariantId) ?? defaultVariant;
     const priceCop = activeVariant?.priceCop ?? product.minPriceCop;
-    const compareAtCop = activeVariant?.compareAtPriceCop ?? product.compareAtPriceCop;
+    const compareAtCop = activeVariant ? activeVariant.compareAtPriceCop : product.compareAtPriceCop;
     const stock = activeVariant ? activeVariant.availableStock : product.totalStock;
     const discountPct = compareAtCop && compareAtCop > priceCop ? Math.round(((compareAtCop - priceCop) / compareAtCop) * 100) : null;
 
@@ -62,44 +62,36 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                 {/* Left Wall-Painted Mural Showcase */}
                 <div className="relative lg:col-span-6">
                     <MuralProductFrame variant="spotlight" dripVariant={0} className="h-full">
-                        <Link
-                            href={route('catalog.show', product.slug)}
-                            className="group relative block h-full min-h-[260px] overflow-hidden bg-[#0E0E0D]"
-                        >
-                            <span className="mural-stencil-wipe relative block h-full w-full">
-                                <img
-                                    ref={imgRef}
-                                    src={product.imagePath}
-                                    {...responsiveProps}
-                                    alt={product.name}
-                                    width={960}
-                                    height={717}
-                                    loading="lazy"
-                                    decoding="async"
-                                    onLoad={onImgLoad}
-                                    onError={onImgLoad}
-                                    className="h-full max-h-[420px] w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] [mask-image:radial-gradient(ellipse_96%_94%_at_50%_48%,#000_72%,transparent_100%)] group-hover:scale-105 group-hover:grayscale-0"
-                                />
-                                <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E0D]/80 via-transparent to-[#0E0E0D]/25"
-                                />
-                            </span>
-                            <span className="urban-stencil-tag absolute bottom-4 left-4 bg-[#C8DF2D] px-3.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase">
-                                DROP PRINCIPAL · {product.categoryName}
-                            </span>
-                            <div className="absolute top-4 right-4 flex items-center gap-2">
-                                {discountPct && (
-                                    <span className="urban-stencil-tag bg-[#C8DF2D] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#0D0D0C] uppercase">
-                                        AHORRA {discountPct}%
+                        <Link href={route('catalog.show', product.slug)} className="group block h-full">
+                            <MuralProductCanvas
+                                src={product.imagePath}
+                                srcSet={responsiveProps.srcSet}
+                                sizes={responsiveProps.sizes}
+                                alt={product.name}
+                                imgRef={imgRef}
+                                onLoad={onImgLoad}
+                                onError={onImgLoad}
+                                aspectClassName="aspect-[4/3] h-full min-h-[280px] lg:min-h-[370px]"
+                                topRightOverlay={
+                                    <>
+                                        {discountPct && (
+                                            <span className="urban-stencil-tag bg-[#C8DF2D] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
+                                                AHORRA {discountPct}%
+                                            </span>
+                                        )}
+                                        {product.badgeText && (
+                                            <span className="urban-stencil-tag border border-[#EAE8E0]/55 bg-[#0D0D0C]/90 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#EAE8E0] uppercase">
+                                                {product.badgeText}
+                                            </span>
+                                        )}
+                                    </>
+                                }
+                                bottomLeftOverlay={
+                                    <span className="urban-stencil-tag bg-[#C8DF2D] px-3.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
+                                        DROP PRINCIPAL · {product.categoryName}
                                     </span>
-                                )}
-                                {product.badgeText && (
-                                    <span className="urban-stencil-tag border border-[#EAE8E0]/40 bg-[#0D0D0C]/90 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#EAE8E0] uppercase">
-                                        {product.badgeText}
-                                    </span>
-                                )}
-                            </div>
+                                }
+                            />
                         </Link>
                     </MuralProductFrame>
                 </div>
@@ -107,15 +99,9 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                 {/* Right Spec & Flavor Selection Sheet */}
                 <div className="mural-spec-sheet flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
                     <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">
-                                {product.brandName} · {product.categoryName}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 bg-[#0D0D0C] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#C8DF2D] uppercase">
-                                <PackageCheck className="h-3.5 w-3.5" />
-                                {stock > 0 ? `${stock} EN STOCK` : 'AGOTADO'}
-                            </span>
-                        </div>
+                        <p className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">
+                            {product.brandName} · {product.categoryName}
+                        </p>
 
                         <Link href={route('catalog.show', product.slug)} className="mt-3 block">
                             <h3 className="font-display text-4xl leading-[0.95] tracking-tight text-[#0D0D0C] uppercase transition-colors hover:text-[#43423C] sm:text-5xl">

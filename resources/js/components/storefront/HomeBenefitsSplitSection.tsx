@@ -17,7 +17,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
     const { imgRef: handRef, ready: handReady, onLoad: onHandLoad } = useDecodedImage('/images/collage/urban-hand-vape.webp');
     return (
         <section id="beneficios" className="grid lg:grid-cols-2">
-            <div className="urban-grain-dark relative flex flex-col justify-between px-6 py-14 text-[#EAE8E0] sm:px-10 lg:px-14">
+            <div className="urban-grain-dark relative flex flex-col justify-center px-6 py-14 text-[#EAE8E0] sm:px-10 lg:px-14">
                 <div>
                     <p className="text-xs font-bold tracking-[0.18em] text-[#A6A49B] uppercase">
                         {promotionsEnabled ? '— CLUB VAPRZ' : '— RESPALDO Y CUMPLIMIENTO'}
@@ -101,21 +101,6 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                             )}
                         </>
                     )}
-                </div>
-
-                <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
-                    <div>
-                        <p className="font-display text-3xl text-[#C8DF2D] sm:text-4xl">50+</p>
-                        <p className="mt-1 text-[10px] font-bold tracking-wider text-[#A6A49B] uppercase">SABORES EN STOCK</p>
-                    </div>
-                    <div>
-                        <p className="font-display text-3xl text-[#C8DF2D] sm:text-4xl">100%</p>
-                        <p className="mt-1 text-[10px] font-bold tracking-wider text-[#A6A49B] uppercase">SELLOS ORIGINALES</p>
-                    </div>
-                    <div>
-                        <p className="font-display text-3xl text-[#C8DF2D] sm:text-4xl">24H</p>
-                        <p className="mt-1 text-[10px] font-bold tracking-wider text-[#A6A49B] uppercase">DESPACHO BOGOTÁ</p>
-                    </div>
                 </div>
             </div>
 

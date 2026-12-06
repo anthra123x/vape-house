@@ -250,14 +250,32 @@
 
 .urban-mural-mist-dark {
     background:
-        radial-gradient(closest-side at 28% 24%, rgba(13, 13, 12, 0.24), transparent 95%),
-        radial-gradient(closest-side at 74% 78%, rgba(13, 13, 12, 0.26), transparent 95%);
+        radial-gradient(closest-side at 28% 24%, rgba(13, 13, 12, 0.22), transparent 95%),
+        radial-gradient(closest-side at 74% 78%, rgba(13, 13, 12, 0.24), transparent 95%);
 }
 
 .urban-mural-mist-lime {
     background:
-        radial-gradient(closest-side at 22% 22%, rgba(200, 223, 45, 0.22), transparent 92%),
-        radial-gradient(closest-side at 80% 80%, rgba(200, 223, 45, 0.18), transparent 92%);
+        radial-gradient(closest-side at 22% 22%, rgba(200, 223, 45, 0.34), transparent 92%),
+        radial-gradient(closest-side at 80% 78%, rgba(200, 223, 45, 0.28), transparent 92%);
+}
+
+.urban-product-stage {
+    background: radial-gradient(
+        ellipse 68% 64% at 48% 42%,
+        rgba(234, 232, 224, 0.2) 0%,
+        rgba(200, 223, 45, 0.11) 42%,
+        rgba(17, 17, 16, 0.94) 84%,
+        #0d0d0c 100%
+    );
+    box-shadow:
+        inset 0 0 0 1px rgba(234, 232, 224, 0.18),
+        inset 0 0 36px rgba(200, 223, 45, 0.08);
+}
+
+.urban-product-rimlight {
+    background: radial-gradient(ellipse 64% 58% at 48% 42%, rgba(244, 242, 234, 0.14) 0%, rgba(200, 223, 45, 0.09) 38%, transparent 74%);
+    transition: opacity 260ms var(--ease-out);
 }
 
 .urban-stencil-tag {

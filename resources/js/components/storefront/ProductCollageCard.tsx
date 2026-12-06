@@ -1,5 +1,5 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
-import { MuralProductFrame } from '@/components/urban/UrbanPrimitives';
+import { MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, CARD_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
@@ -24,7 +24,7 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
 
     const activeVariant = product.variants.find((variant) => variant.id === selectedVariantId) ?? defaultVariant;
     const displayPrice = activeVariant?.priceCop ?? product.minPriceCop;
-    const displayCompareAt = activeVariant?.compareAtPriceCop ?? product.compareAtPriceCop;
+    const displayCompareAt = activeVariant ? activeVariant.compareAtPriceCop : product.compareAtPriceCop;
     const activeStock = activeVariant ? activeVariant.availableStock : product.totalStock;
     const discountPct =
         displayCompareAt && displayCompareAt > displayPrice ? Math.round(((displayCompareAt - displayPrice) / displayCompareAt) * 100) : null;
@@ -64,45 +64,40 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
     return (
         <RevealOnce as="article" readyWhen={imgReady} style={muralStyle} className="anim-mural-spray group relative flex flex-col">
             <MuralProductFrame variant="card" dripVariant={dripVariant} className="flex-1">
-                <Link href={route('catalog.show', product.slug)} className="relative block overflow-hidden bg-[#0E0E0D]">
-                    <span className="mural-stencil-wipe relative block aspect-[16/11] w-full overflow-hidden">
-                        <img
-                            ref={imgRef}
-                            src={product.imagePath}
-                            {...responsiveProps}
-                            alt={product.name}
-                            width={960}
-                            height={717}
-                            loading={priority ? 'eager' : 'lazy'}
-                            decoding="async"
-                            onLoad={onImgLoad}
-                            onError={onImgLoad}
-                            className="h-full w-full object-cover contrast-125 grayscale transition-[transform,filter] duration-300 ease-[var(--ease-out)] [mask-image:radial-gradient(ellipse_95%_92%_at_50%_46%,#000_70%,transparent_100%)] group-hover:scale-105 group-hover:grayscale-0"
-                        />
-                        <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0E0D]/85 via-transparent to-[#0E0E0D]/20"
-                        />
-                    </span>
-                    {/* Category / Drop Stencil Tag */}
-                    <span className="urban-stencil-tag absolute bottom-3 left-3 bg-[#C8DF2D] px-3 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#0D0D0C] uppercase">
-                        {product.categoryName}
-                    </span>
-                    <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                        {discountPct && (
-                            <span className="urban-stencil-tag bg-[#C8DF2D] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#0D0D0C] uppercase">
-                                -{discountPct}%
+                <Link href={route('catalog.show', product.slug)} className="block">
+                    <MuralProductCanvas
+                        src={product.imagePath}
+                        srcSet={responsiveProps.srcSet}
+                        sizes={responsiveProps.sizes}
+                        alt={product.name}
+                        imgRef={imgRef}
+                        loading={priority ? 'eager' : 'lazy'}
+                        onLoad={onImgLoad}
+                        onError={onImgLoad}
+                        aspectClassName="aspect-[16/11]"
+                        topRightOverlay={
+                            <>
+                                {discountPct && (
+                                    <span className="urban-stencil-tag bg-[#C8DF2D] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
+                                        -{discountPct}%
+                                    </span>
+                                )}
+                                {product.badgeText && (
+                                    <span className="urban-stencil-tag border border-[#EAE8E0]/55 bg-[#0D0D0C]/90 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#EAE8E0] uppercase">
+                                        {product.badgeText}
+                                    </span>
+                                )}
+                            </>
+                        }
+                        bottomLeftOverlay={
+                            <span className="urban-stencil-tag bg-[#C8DF2D] px-3 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
+                                {product.categoryName}
                             </span>
-                        )}
-                        {product.badgeText && (
-                            <span className="urban-stencil-tag border border-[#EAE8E0]/40 bg-[#0D0D0C]/85 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#EAE8E0] uppercase">
-                                {product.badgeText}
-                            </span>
-                        )}
-                    </div>
+                        }
+                    />
                 </Link>
 
-                <div className="flex flex-1 flex-col justify-between px-4 pt-3.5 pb-4">
+                <div className="flex flex-1 flex-col justify-between px-3 pt-3.5 pb-3">
                     <div>
                         <p className="text-[10px] font-semibold tracking-[0.16em] text-[#A6A49B] uppercase">
                             {product.brandName}
@@ -163,24 +158,16 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
                             )}
                         </div>
 
-                        <div className="flex items-center gap-1.5">
-                            <Link
-                                href={route('catalog.show', product.slug)}
-                                className="border border-white/20 px-2.5 py-1.5 text-[10px] font-bold tracking-wider text-[#EAE8E0] uppercase hover:border-[#C8DF2D] hover:text-[#C8DF2D]"
-                            >
-                                DETALLE
-                            </Link>
-                            <button
-                                type="button"
-                                disabled={adding || activeStock <= 0}
-                                onClick={handleQuickAdd}
-                                title={activeStock > 0 ? 'Agregar rápido al carrito' : 'Agotado'}
-                                className="anim-press inline-flex cursor-pointer items-center gap-1 bg-[#C8DF2D] px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase hover:bg-[#D6EE36] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                <Plus className="h-3.5 w-3.5" />
-                                {activeStock > 0 ? (adding ? '...' : 'ADD') : 'AGOTADO'}
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            disabled={adding || activeStock <= 0}
+                            onClick={handleQuickAdd}
+                            title={activeStock > 0 ? 'Agregar rápido al carrito' : 'Agotado'}
+                            className="inline-flex cursor-pointer items-center gap-1 bg-[#C8DF2D] px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <Plus className="h-3.5 w-3.5" />
+                            {activeStock > 0 ? (adding ? '...' : 'ADD') : 'AGOTADO'}
+                        </button>
                     </div>
                 </div>
             </MuralProductFrame>

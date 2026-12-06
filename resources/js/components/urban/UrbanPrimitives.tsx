@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode, RefObject } from 'react';
 
 export function TornEdgeDivider({ fill = '#0E0E0D', flip = false, className }: { fill?: string; flip?: boolean; className?: string }) {
     return (
@@ -216,7 +216,7 @@ const MURAL_DRIP_LAYOUTS: Record<DripVariant, DripClusterConfig> = {
         dripPositionClass: 'left-6',
         dripSvg:
             'M8,0 L12,0 L11.5,19 C11.5,21.5 8.5,21.5 8.5,19 Z M20,0 L23,0 L22.4,9 C22.4,10.8 20.6,10.8 20.6,9 Z M68,0 L71.5,0 L71,14 C71,16 68.5,16 68.5,14 Z',
-        limeUndercoatClass: '-top-3 -left-3 h-24 w-32 -rotate-6',
+        limeUndercoatClass: '-top-3 -left-3 h-32 w-44 -rotate-3 sm:h-36 sm:w-52',
         splatterCornerClass: '-right-2.5 -bottom-2.5',
         mistPosition: 'rotate-0',
     },
@@ -225,7 +225,7 @@ const MURAL_DRIP_LAYOUTS: Record<DripVariant, DripClusterConfig> = {
         dripPositionClass: 'right-8',
         dripSvg:
             'M18,0 L21.5,0 L21,13 C21,15 18.5,15 18.5,13 Z M52,0 L56.5,0 L55.8,22 C55.8,24.5 52.7,24.5 52.7,22 Z M63,0 L65.5,0 L65,8 C65,9.5 63.4,9.5 63.4,8 Z',
-        limeUndercoatClass: '-right-3 -bottom-3 h-24 w-32 rotate-3',
+        limeUndercoatClass: '-right-3 -bottom-3 h-28 w-40 rotate-3 sm:h-32 sm:w-44',
         splatterCornerClass: '-top-2.5 -left-2.5',
         mistPosition: 'rotate-180',
     },
@@ -234,16 +234,16 @@ const MURAL_DRIP_LAYOUTS: Record<DripVariant, DripClusterConfig> = {
         dripPositionClass: 'left-12',
         dripSvg:
             'M10,0 L14,0 L13.4,15 C13.4,17.2 10.6,17.2 10.6,15 Z M40,0 L43,0 L42.5,10 C42.5,11.5 40.5,11.5 40.5,10 Z M78,0 L81.8,0 L81,20 C81,22.2 78.6,22.2 78.6,20 Z',
-        limeUndercoatClass: '-top-3 -right-3 h-24 w-32 rotate-6',
+        limeUndercoatClass: '-top-3 -right-3 h-28 w-40 rotate-3 sm:h-32 sm:w-44',
         splatterCornerClass: '-bottom-2.5 -left-2.5',
         mistPosition: '-scale-x-100',
     },
 };
 
 const MURAL_PADDING_CLASS: Record<MuralVariant, string> = {
-    spotlight: 'p-0',
-    card: 'p-0',
-    detail: 'p-0',
+    spotlight: 'p-2.5 sm:p-3.5',
+    card: 'p-2',
+    detail: 'p-2.5 sm:p-3',
 };
 
 interface MuralProductFrameProps {
@@ -256,8 +256,8 @@ interface MuralProductFrameProps {
 
 /**
  * Shared painted-on-wall product showcase container: renders an asymmetric acid-lime
- * spray undercoat, un-distorted vertical paint drips, fine aerosol splatter,
- * concrete grain bleed, and stencil registration marks.
+ * spray undercoat, crisp stencil offset border, un-distorted vertical paint drips,
+ * fine aerosol splatter, and concrete grain relief framing a high-contrast product stage.
  */
 export function MuralProductFrame({ variant = 'card', dripVariant = 0, className, surfaceClassName, children }: MuralProductFrameProps) {
     const layout = MURAL_DRIP_LAYOUTS[dripVariant];
@@ -277,13 +277,19 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                 )}
             />
 
+            {/* Asymmetric acid-lime painted stencil backplate peeking behind mural edge */}
+            <span
+                aria-hidden="true"
+                className="mural-mist mural-lime-mist urban-mural-panel pointer-events-none absolute top-2 -right-1.5 -bottom-1.5 left-2 z-0 bg-[#C8DF2D]/90"
+            />
+
             {/* Painted acid-lime roller swipe undercoat peeking organically behind corner */}
             <svg
                 viewBox="0 0 120 96"
                 aria-hidden="true"
                 className={cn('mural-mist mural-lime-mist wall-ink pointer-events-none absolute z-0', layout.limeUndercoatClass)}
             >
-                <path fill="#C8DF2D" opacity="0.92" d="M8,18 L34,9 L76,12 L108,7 L115,24 L106,48 L112,74 L92,88 L56,83 L22,90 L5,72 L11,44 Z" />
+                <path fill="#C8DF2D" opacity="0.96" d="M8,18 L34,9 L76,12 L108,7 L115,24 L106,48 L112,74 L92,88 L56,83 L22,90 L5,72 L11,44 Z" />
                 <circle cx="113" cy="14" r="2.2" fill="#C8DF2D" />
                 <circle cx="6" cy="84" r="1.8" fill="#C8DF2D" />
                 <circle cx="101" cy="91" r="1.4" fill="#C8DF2D" />
@@ -292,7 +298,7 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
             {/* Offset painted charcoal wall shadow layer */}
             <span
                 aria-hidden="true"
-                className="mural-mist urban-mural-panel wall-ink pointer-events-none absolute inset-x-1 top-1.5 -bottom-1.5 translate-x-1 bg-[#0D0D0C]/26"
+                className="mural-mist urban-mural-panel wall-ink pointer-events-none absolute inset-x-1 top-1.5 -bottom-1.5 translate-x-1 bg-[#0D0D0C]/30"
             />
 
             {/* Crisp un-distorted aerosol splatter flecks in opposite corner */}
@@ -301,11 +307,11 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                 aria-hidden="true"
                 className={cn('mural-mist wall-ink pointer-events-none absolute z-20 h-7 w-10', layout.splatterCornerClass)}
             >
-                <circle cx="10" cy="14" r="2.4" fill="#0E0E0D" opacity="0.85" />
-                <circle cx="20" cy="8" r="1.5" fill="#0E0E0D" opacity="0.72" />
-                <circle cx="29" cy="20" r="2.1" fill="#C8DF2D" opacity="0.92" />
-                <circle cx="36" cy="11" r="1.3" fill="#0E0E0D" opacity="0.6" />
-                <circle cx="15" cy="24" r="1.2" fill="#0E0E0D" opacity="0.55" />
+                <circle cx="10" cy="14" r="2.4" fill="#0E0E0D" opacity="0.88" />
+                <circle cx="20" cy="8" r="1.5" fill="#0E0E0D" opacity="0.75" />
+                <circle cx="29" cy="20" r="2.2" fill="#C8DF2D" opacity="0.96" />
+                <circle cx="36" cy="11" r="1.3" fill="#0E0E0D" opacity="0.65" />
+                <circle cx="15" cy="24" r="1.2" fill="#0E0E0D" opacity="0.58" />
             </svg>
 
             {/* Top subtle dry-brush speckle line along painted upper edge */}
@@ -315,31 +321,28 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                 aria-hidden="true"
                 className="mural-mist wall-ink pointer-events-none absolute inset-x-2 -top-1.5 z-20 h-2.5 w-[calc(100%-1rem)]"
             >
-                <path fill="#0E0E0D" opacity="0.82" d={layout.topBrushPath} />
+                <path fill="#0E0E0D" opacity="0.86" d={layout.topBrushPath} />
             </svg>
 
             {/* Main charcoal painted wall zone */}
             <div
                 className={cn(
-                    'mural-paint urban-mural-panel urban-grain-dark relative z-10 flex flex-1 flex-col overflow-hidden text-[#EAE8E0]',
+                    'mural-paint urban-mural-panel urban-grain-dark relative z-10 flex flex-1 flex-col overflow-hidden border border-[#EAE8E0]/15 text-[#EAE8E0]',
                     MURAL_PADDING_CLASS[variant],
                     surfaceClassName,
                 )}
             >
-                {/* Concrete plaster relief bleeding subtly across matte black paint */}
-                <span
-                    aria-hidden="true"
-                    className="urban-mural-concrete pointer-events-none absolute inset-0 z-10 opacity-[0.08] mix-blend-overlay"
-                />
+                {/* Concrete plaster relief around matte black mural surface (kept subtle on perimeter) */}
+                <span aria-hidden="true" className="urban-mural-concrete pointer-events-none absolute inset-0 z-0 opacity-[0.06] mix-blend-overlay" />
 
-                {/* Minimal stencil corner registration marks */}
+                {/* Sharp stencil corner registration brackets */}
                 <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-2 left-2 z-20 h-2.5 w-2.5 border-t border-l border-[#C8DF2D]/70"
+                    className="pointer-events-none absolute top-1.5 left-1.5 z-20 h-3 w-3 border-t-2 border-l-2 border-[#C8DF2D]"
                 />
                 <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-2 bottom-2 z-20 h-2.5 w-2.5 border-r border-b border-[#EAE8E0]/35"
+                    className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 h-3 w-3 border-r-2 border-b-2 border-[#C8DF2D]/60"
                 />
 
                 <div className="relative z-10 flex flex-1 flex-col">{children}</div>
@@ -351,10 +354,89 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                 aria-hidden="true"
                 className={cn('mural-drips wall-ink pointer-events-none absolute -bottom-6 z-20 h-7 w-24', layout.dripPositionClass)}
             >
-                <path fill="#0E0E0D" opacity="0.92" d={layout.dripSvg} />
-                <circle cx="10" cy="24.5" r="1.4" fill="#0E0E0D" opacity="0.7" />
-                <circle cx="54.2" cy="26" r="1.2" fill="#C8DF2D" opacity="0.85" />
+                <path fill="#0E0E0D" opacity="0.94" d={layout.dripSvg} />
+                <circle cx="10" cy="24.5" r="1.4" fill="#0E0E0D" opacity="0.72" />
+                <circle cx="54.2" cy="26" r="1.3" fill="#C8DF2D" opacity="0.95" />
             </svg>
+        </div>
+    );
+}
+
+interface MuralProductCanvasProps {
+    src: string;
+    srcSet?: string;
+    sizes?: string;
+    alt: string;
+    imgRef?: RefObject<HTMLImageElement | null>;
+    loading?: 'eager' | 'lazy';
+    decoding?: 'sync' | 'async';
+    fetchPriority?: 'high' | 'low' | 'auto';
+    onLoad?: () => void;
+    onError?: () => void;
+    aspectClassName?: string;
+    imgClassName?: string;
+    topRightOverlay?: ReactNode;
+    bottomLeftOverlay?: ReactNode;
+    bottomRightOverlay?: ReactNode;
+    style?: CSSProperties;
+}
+
+/**
+ * Shared studio-lit product stage inside MuralProductFrame: elevates dark/metallic hardware
+ * with a centered lime/ivory radial spotlight glow and crisp rim highlights while keeping
+ * badge readability scrims restricted to the bottom edge.
+ */
+export function MuralProductCanvas({
+    src,
+    srcSet,
+    sizes,
+    alt,
+    imgRef,
+    loading = 'lazy',
+    decoding = 'async',
+    fetchPriority,
+    onLoad,
+    onError,
+    aspectClassName = 'aspect-[4/3]',
+    imgClassName,
+    topRightOverlay,
+    bottomLeftOverlay,
+    bottomRightOverlay,
+    style,
+}: MuralProductCanvasProps) {
+    return (
+        <div style={style} className={cn('urban-product-stage mural-stencil-wipe relative w-full overflow-hidden', aspectClassName)}>
+            <img
+                ref={imgRef}
+                src={src}
+                srcSet={srcSet}
+                sizes={sizes}
+                alt={alt}
+                width={960}
+                height={717}
+                loading={loading}
+                decoding={decoding}
+                fetchPriority={fetchPriority}
+                onLoad={onLoad}
+                onError={onError}
+                className={cn(
+                    'relative z-10 h-full w-full object-cover brightness-[1.16] contrast-[1.09] saturate-[1.08] transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-[1.035] group-hover:brightness-[1.24] group-hover:contrast-[1.12]',
+                    imgClassName,
+                )}
+            />
+            {/* Backlit studio aura accenting smoke plumes, metal bevels, and frosted bottles */}
+            <span
+                aria-hidden="true"
+                className="urban-product-rimlight pointer-events-none absolute inset-0 z-20 opacity-90 mix-blend-screen group-hover:opacity-100"
+            />
+            {/* Subtle bottom-only readability scrim where stencil pills sit; product center stays completely unshaded */}
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#0D0D0C]/80 via-[#0D0D0C]/30 to-transparent"
+            />
+            {topRightOverlay && <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5">{topRightOverlay}</div>}
+            {bottomLeftOverlay && <div className="absolute bottom-3 left-3 z-30">{bottomLeftOverlay}</div>}
+            {bottomRightOverlay && <div className="absolute right-3 bottom-3 z-30">{bottomRightOverlay}</div>}
         </div>
     );
 }
