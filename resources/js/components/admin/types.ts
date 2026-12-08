@@ -14,6 +14,14 @@ export interface AdminVariantRow {
     stockQuantity: number;
 }
 
+export interface AdminProductRow {
+    id: number;
+    name: string;
+    slug: string;
+    imagePath: string;
+    galleryPaths: string[];
+}
+
 export interface AdminOptionItem {
     value: string;
     label: string;

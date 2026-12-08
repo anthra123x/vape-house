@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
 {
+    public const IMAGE_PATH_REGEX = '/^(?:\/(?!\/)(?!.*\.\.)[a-zA-Z0-9_\-\/]+\.(?:jpg|jpeg|png|webp)|https:\/\/[^\s]+)$/';
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->isAdmin();
@@ -26,7 +28,9 @@ class StoreProductRequest extends FormRequest
             'battery_mah' => ['nullable', 'integer', 'min:1', 'max:50000'],
             'capacity_ml' => ['nullable', 'numeric', 'min:0.1', 'max:1000'],
             'coil_resistance' => ['nullable', 'string', 'max:32'],
-            'image_path' => ['required', 'string', 'max:255', 'regex:/^(?:\/(?!\/)(?!.*\.\.)[a-zA-Z0-9_\-\/]+\.(?:jpg|jpeg|png|webp)|https:\/\/[^\s]+)$/'],
+            'image_path' => ['required', 'string', 'max:255', 'regex:'.self::IMAGE_PATH_REGEX],
+            'gallery_paths' => ['nullable', 'array', 'max:24'],
+            'gallery_paths.*' => ['required', 'string', 'max:255', 'regex:'.self::IMAGE_PATH_REGEX],
             'badge_text' => ['nullable', 'string', 'max:48'],
             'is_featured' => ['nullable', 'boolean'],
             'flavor' => ['required', 'string', 'max:120'],

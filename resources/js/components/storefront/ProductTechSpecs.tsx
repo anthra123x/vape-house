@@ -1,85 +1,77 @@
-import { VaporPlumeCanvas } from '@/components/storefront/VaporPlumeCanvas';
 import { MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
-import { buildResponsiveImageProps, PRODUCT_HERO_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
-import { Battery, Droplet, Flame, Rotate3d, Wind, Zap } from 'lucide-react';
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { buildResponsiveImageProps, PRODUCT_HERO_IMAGE_SIZES, resolveStorefrontImageSrc, useDecodedImage } from '@/lib/imagePreload';
+import { Battery, Droplet, Flame, Zap } from 'lucide-react';
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 interface ProductTechSpecsProps {
     card: App.Domains.Catalog.DTOs.ProductCardData;
+    galleryPaths: string[];
     coilResistance: string | null;
     activeSku?: string;
     activeVariant?: App.Domains.Catalog.DTOs.ProductVariantData;
 }
 
-interface StageAnchor {
-    supportsPuff: boolean;
-    nozzleX: number;
-    nozzleY: number;
-    ledX: number;
-    ledY: number;
+const FACE_LABELS = ['Frontal', 'Lateral der.', 'Posterior', 'Lateral izq.'];
+const SCRUB_STEP_PX = 48;
+const CLICK_DRAG_THRESHOLD_PX = 8;
+
+function resolveFaceLabel(index: number, total: number): string {
+    if (total <= 4 && FACE_LABELS[index]) {
+        return FACE_LABELS[index];
+    }
+    return `Vista ${index + 1}`;
 }
 
-const STAGE_ANCHOR_BY_TYPE: Record<App.Domains.Shared.Enums.ProductType, StageAnchor> = {
-    disposable: { supportsPuff: true, nozzleX: 0.46, nozzleY: 0.16, ledX: 0.51, ledY: 0.62 },
-    pod_system: { supportsPuff: true, nozzleX: 0.5, nozzleY: 0.12, ledX: 0.48, ledY: 0.58 },
-    e_liquid: { supportsPuff: false, nozzleX: 0.5, nozzleY: 0.18, ledX: 0.5, ledY: 0.6 },
-    accessory: { supportsPuff: false, nozzleX: 0.5, nozzleY: 0.18, ledX: 0.5, ledY: 0.6 },
-};
+export function ProductTechSpecs({ card, galleryPaths, coilResistance, activeSku, activeVariant }: ProductTechSpecsProps) {
+    const angles = useMemo(() => {
+        const seen = new Set<string>();
+        const list: string[] = [];
+        for (const candidate of [card.imagePath, ...galleryPaths]) {
+            const trimmed = candidate?.trim();
+            if (!trimmed || seen.has(trimmed)) continue;
+            seen.add(trimmed);
+            list.push(trimmed);
+        }
+        return list.length > 0 ? list : [card.imagePath];
+    }, [card.imagePath, galleryPaths]);
 
-const clampAngle = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+    const hasMultiAngle = angles.length > 1;
+    const [activeAngleIdx, setActiveAngleIdx] = useState(0);
+    const [zoomed, setZoomed] = useState(false);
+    const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
 
-export function ProductTechSpecs({ card, coilResistance, activeSku, activeVariant }: ProductTechSpecsProps) {
-    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(card.imagePath, PRODUCT_HERO_IMAGE_SIZES);
-    const responsiveProps = buildResponsiveImageProps(card.imagePath, PRODUCT_HERO_IMAGE_SIZES);
-    const anchor = STAGE_ANCHOR_BY_TYPE[card.productType] ?? STAGE_ANCHOR_BY_TYPE.disposable;
+    const safeAngleIdx = activeAngleIdx < angles.length ? activeAngleIdx : 0;
+    const activeSrc = angles[safeAngleIdx] ?? card.imagePath;
 
-    const stageRef = useRef<HTMLDivElement | null>(null);
-    const dragRef = useRef<{ active: boolean; pointerId: number | null; startX: number; startY: number; baseRx: number; baseRy: number }>({
+    const { imgRef, ready: imgReady, onLoad: onImgLoad } = useDecodedImage(activeSrc, PRODUCT_HERO_IMAGE_SIZES);
+    const responsiveProps = buildResponsiveImageProps(activeSrc, PRODUCT_HERO_IMAGE_SIZES);
+
+    const dragRef = useRef<{
+        active: boolean;
+        pointerId: number | null;
+        startX: number;
+        startIdx: number;
+        movedPx: number;
+    }>({
         active: false,
         pointerId: null,
         startX: 0,
-        startY: 0,
-        baseRx: 0,
-        baseRy: 0,
+        startIdx: 0,
+        movedPx: 0,
     });
-    const pressTimerRef = useRef<number | null>(null);
-    const pressStartedAtRef = useRef<number>(0);
-    const puffPressedRef = useRef<boolean>(false);
-    const usedPointerForClickRef = useRef<boolean>(false);
-
-    const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-    const [isDragging, setIsDragging] = useState(false);
-    const [autoOrbit, setAutoOrbit] = useState(false);
-    const [inhaling, setInhaling] = useState(false);
-    const [exhaleSeq, setExhaleSeq] = useState(0);
 
     useEffect(() => {
-        return () => {
-            if (pressTimerRef.current !== null) {
-                window.clearTimeout(pressTimerRef.current);
-            }
-        };
+        setActiveAngleIdx(0);
+        setZoomed(false);
+    }, [card.id]);
+
+    const updateZoomFocus = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(10, Math.min(90, ((event.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(10, Math.min(90, ((event.clientY - rect.top) / rect.height) * 100));
+        setZoomOrigin({ x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) });
     }, []);
-
-    useEffect(() => {
-        if (!autoOrbit || isDragging || typeof window === 'undefined') return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        let rafId = 0;
-        const start = performance.now();
-
-        const loop = (now: number) => {
-            const elapsed = (now - start) / 1000;
-            setTilt({
-                rx: Number((Math.cos(elapsed * 1.15) * 4.5).toFixed(2)),
-                ry: Number((Math.sin(elapsed * 1.6) * 18).toFixed(2)),
-            });
-            rafId = requestAnimationFrame(loop);
-        };
-
-        rafId = requestAnimationFrame(loop);
-        return () => cancelAnimationFrame(rafId);
-    }, [autoOrbit, isDragging]);
 
     const handleStagePointerDown = useCallback(
         (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -88,111 +80,72 @@ export function ProductTechSpecs({ card, coilResistance, activeSku, activeVarian
                 active: true,
                 pointerId: event.pointerId,
                 startX: event.clientX,
-                startY: event.clientY,
-                baseRx: tilt.rx,
-                baseRy: tilt.ry,
+                startIdx: safeAngleIdx,
+                movedPx: 0,
             };
-            setIsDragging(true);
-            event.currentTarget.setPointerCapture?.(event.pointerId);
+            if (hasMultiAngle && !zoomed) {
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+            }
         },
-        [tilt.rx, tilt.ry],
+        [hasMultiAngle, safeAngleIdx, zoomed],
     );
 
-    const handleStagePointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
-        if (!dragRef.current.active || dragRef.current.pointerId !== event.pointerId) return;
-        const dx = event.clientX - dragRef.current.startX;
-        const dy = event.clientY - dragRef.current.startY;
-        setTilt({
-            ry: clampAngle(dragRef.current.baseRy + dx * 0.24, 28),
-            rx: clampAngle(dragRef.current.baseRx - dy * 0.14, 14),
-        });
-    }, []);
-
-    const endDrag = useCallback(
+    const handleStagePointerMove = useCallback(
         (event: ReactPointerEvent<HTMLDivElement>) => {
-            if (!dragRef.current.active || dragRef.current.pointerId !== event.pointerId) return;
-            dragRef.current.active = false;
-            dragRef.current.pointerId = null;
-            setIsDragging(false);
-            if (!autoOrbit) {
-                setTilt({ rx: 0, ry: 0 });
+            if (zoomed) {
+                updateZoomFocus(event);
+                return;
             }
-            if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-                event.currentTarget.releasePointerCapture(event.pointerId);
-            }
+            if (!hasMultiAngle || !dragRef.current.active || dragRef.current.pointerId !== event.pointerId) return;
+            const dx = event.clientX - dragRef.current.startX;
+            dragRef.current.movedPx = Math.max(dragRef.current.movedPx, Math.abs(dx));
+            const stepDelta = Math.trunc(dx / SCRUB_STEP_PX);
+            const nextIdx = (((dragRef.current.startIdx + stepDelta) % angles.length) + angles.length) % angles.length;
+            setActiveAngleIdx(nextIdx);
         },
-        [autoOrbit],
+        [angles.length, hasMultiAngle, updateZoomFocus, zoomed],
     );
 
-    const stopInhaleAndExhale = useCallback(() => {
-        puffPressedRef.current = false;
-        setInhaling(false);
-        setExhaleSeq((n) => n + 1);
+    const handleStagePointerEnd = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+        if (dragRef.current.pointerId !== event.pointerId) return;
+        dragRef.current.active = false;
+        dragRef.current.pointerId = null;
+        if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+        }
     }, []);
 
-    const triggerDemoDraw = useCallback(() => {
-        if (pressTimerRef.current !== null) {
-            window.clearTimeout(pressTimerRef.current);
-            pressTimerRef.current = null;
-        }
-        puffPressedRef.current = true;
-        setInhaling(true);
-        pressTimerRef.current = window.setTimeout(() => {
-            pressTimerRef.current = null;
-            stopInhaleAndExhale();
-        }, 1050);
-    }, [stopInhaleAndExhale]);
-
-    const handlePuffPointerDown = useCallback(() => {
-        if (pressTimerRef.current !== null) {
-            window.clearTimeout(pressTimerRef.current);
-            pressTimerRef.current = null;
-        }
-        usedPointerForClickRef.current = true;
-        puffPressedRef.current = true;
-        pressStartedAtRef.current = Date.now();
-        setInhaling(true);
-    }, []);
-
-    const handlePuffPointerRelease = useCallback(() => {
-        if (!puffPressedRef.current) return;
-        puffPressedRef.current = false;
-        const heldMs = Date.now() - pressStartedAtRef.current;
-        if (heldMs < 320) {
-            const remaining = Math.max(400, 1050 - heldMs);
-            if (pressTimerRef.current !== null) {
-                window.clearTimeout(pressTimerRef.current);
-            }
-            pressTimerRef.current = window.setTimeout(() => {
-                pressTimerRef.current = null;
-                stopInhaleAndExhale();
-            }, remaining);
+    const handleStageClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+        if (dragRef.current.movedPx >= CLICK_DRAG_THRESHOLD_PX) {
+            dragRef.current.movedPx = 0;
             return;
         }
-        stopInhaleAndExhale();
-    }, [stopInhaleAndExhale]);
-
-    const toggleAutoOrbit = useCallback(() => {
-        setAutoOrbit((prev) => {
-            const next = !prev;
-            if (!next) {
-                setTilt({ rx: 0, ry: 0 });
-            }
-            return next;
-        });
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (rect.width && rect.height) {
+            const x = Math.max(10, Math.min(90, ((event.clientX - rect.left) / rect.width) * 100));
+            const y = Math.max(10, Math.min(90, ((event.clientY - rect.top) / rect.height) * 100));
+            setZoomOrigin({ x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) });
+        }
+        setZoomed((prev) => !prev);
     }, []);
 
-    const activeAccentHex = activeVariant?.colorHex ?? '#C8DF2D';
-    const inhaleScale = inhaling ? 1.015 : 1;
+    const deviceStyle: CSSProperties | undefined = zoomed
+        ? {
+              transform: 'scale(1.85)',
+              transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+              transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }
+        : {
+              transform: 'scale(1)',
+              transformOrigin: '50% 50%',
+              transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          };
 
-    const deviceStyle: CSSProperties = {
-        transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${inhaleScale})`,
-        transition: isDragging || autoOrbit ? 'transform 80ms linear' : 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1)',
-    };
-
-    const floorShadowStyle: CSSProperties = {
-        transform: `translateX(${-tilt.ry * 1.15}px) scaleX(${(1 - Math.abs(tilt.ry) * 0.008).toFixed(3)})`,
-    };
+    const stageCursorClass = zoomed
+        ? 'cursor-zoom-out touch-none'
+        : hasMultiAngle
+          ? 'cursor-grab active:cursor-grabbing touch-pan-y'
+          : 'cursor-zoom-in touch-pan-y';
 
     return (
         <div>
@@ -200,10 +153,10 @@ export function ProductTechSpecs({ card, coilResistance, activeSku, activeVarian
                 <MuralProductFrame variant="detail" dripVariant={1}>
                     <div className={imgReady ? 'anim-collage-enter' : 'opacity-0'}>
                         <MuralProductCanvas
-                            src={card.imagePath}
+                            src={activeSrc}
                             srcSet={responsiveProps.srcSet}
                             sizes={responsiveProps.sizes}
-                            alt={card.name}
+                            alt={hasMultiAngle ? `${card.name} — ${resolveFaceLabel(safeAngleIdx, angles.length)}` : card.name}
                             imgRef={imgRef}
                             loading="eager"
                             decoding="sync"
@@ -213,21 +166,15 @@ export function ProductTechSpecs({ card, coilResistance, activeSku, activeVarian
                             variantKey={activeVariant?.id}
                             accentHex={activeVariant?.colorHex}
                             disableHoverZoom
-                            stageRef={stageRef}
-                            stageClassName="cursor-grab active:cursor-grabbing touch-pan-y"
+                            deviceStyle={deviceStyle}
+                            stageClassName={stageCursorClass}
                             onStagePointerDown={handleStagePointerDown}
                             onStagePointerMove={handleStagePointerMove}
-                            onStagePointerUp={endDrag}
-                            onStagePointerCancel={endDrag}
-                            deviceStyle={deviceStyle}
-                            floorShadowStyle={floorShadowStyle}
+                            onStagePointerUp={handleStagePointerEnd}
+                            onStagePointerCancel={handleStagePointerEnd}
+                            onStageClick={handleStageClick}
                             aspectClassName="aspect-[4/3]"
                             imgClassName="sm:p-8"
-                            topRightOverlay={
-                                <span className="border border-[#0D0D0C]/15 bg-[#F4F2EA]/95 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#43423C] uppercase select-none">
-                                    {isDragging || autoOrbit ? `3D ${Math.round(tilt.ry)}°` : 'Arrastra 3D'}
-                                </span>
-                            }
                             bottomRightOverlay={
                                 activeVariant && (
                                     <span className="inline-flex items-center gap-1.5 border border-[#0D0D0C]/15 bg-[#F4F2EA]/95 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase">
@@ -241,81 +188,57 @@ export function ProductTechSpecs({ card, coilResistance, activeSku, activeVarian
                                     </span>
                                 )
                             }
-                            deviceOverlay={
-                                anchor.supportsPuff ? (
-                                    <>
-                                        <VaporPlumeCanvas
-                                            inhaling={inhaling}
-                                            exhaleSeq={exhaleSeq}
-                                            nozzleXRatio={anchor.nozzleX}
-                                            nozzleYRatio={anchor.nozzleY}
-                                            accentHex={activeVariant?.colorHex}
-                                        />
-                                        {inhaling && (
-                                            <span
-                                                aria-hidden="true"
-                                                className="vaper-led-active pointer-events-none absolute z-30 h-3.5 w-3.5 rounded-full blur-[2px]"
-                                                style={{
-                                                    left: `${anchor.ledX * 100}%`,
-                                                    top: `${anchor.ledY * 100}%`,
-                                                    backgroundColor: activeAccentHex,
-                                                    boxShadow: `0 0 14px 4px ${activeAccentHex}`,
-                                                }}
-                                            />
-                                        )}
-                                    </>
-                                ) : undefined
-                            }
                         />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 pt-3 pb-2 text-xs text-[#A6A49B]">
                         <span className="font-bold tracking-widest text-[#C8DF2D] uppercase">
                             {card.brandName} · SKU {activeSku}
                         </span>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                aria-pressed={autoOrbit}
-                                onClick={toggleAutoOrbit}
-                                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase transition-colors ${
-                                    autoOrbit
-                                        ? 'border-[#C8DF2D] bg-[#C8DF2D] text-[#0D0D0C]'
-                                        : 'border-white/20 bg-white/[0.04] text-[#EAE8E0] hover:border-[#C8DF2D]/60 hover:text-[#C8DF2D]'
-                                }`}
-                            >
-                                <Rotate3d className="h-3.5 w-3.5" />
-                                <span>{autoOrbit ? 'VISTA 3D ON' : 'VISTA 3D'}</span>
-                            </button>
-
-                            {anchor.supportsPuff && (
-                                <button
-                                    type="button"
-                                    aria-pressed={inhaling}
-                                    onPointerDown={handlePuffPointerDown}
-                                    onPointerUp={handlePuffPointerRelease}
-                                    onPointerLeave={handlePuffPointerRelease}
-                                    onPointerCancel={handlePuffPointerRelease}
-                                    onClick={() => {
-                                        if (usedPointerForClickRef.current) {
-                                            usedPointerForClickRef.current = false;
-                                            return;
-                                        }
-                                        triggerDemoDraw();
-                                    }}
-                                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase transition-colors select-none ${
-                                        inhaling
-                                            ? 'border-[#C8DF2D] bg-[#C8DF2D] text-[#0D0D0C]'
-                                            : 'border-[#C8DF2D]/50 bg-[#C8DF2D]/12 text-[#C8DF2D] hover:bg-[#C8DF2D] hover:text-[#0D0D0C]'
-                                    }`}
-                                >
-                                    <Wind className="h-3.5 w-3.5" />
-                                    <span>{inhaling ? 'INHALANDO...' : 'SIMULAR CALADA'}</span>
-                                </button>
-                            )}
-                        </div>
+                        <span className="font-hand text-base text-[#EAE8E0]">
+                            {hasMultiAngle ? `vista ${safeAngleIdx + 1}/${angles.length} · garantía original` : 'garantía original'}
+                        </span>
                     </div>
                 </MuralProductFrame>
             </div>
+
+            {hasMultiAngle && (
+                <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1" aria-label="Ángulos del producto">
+                    {angles.map((anglePath, idx) => {
+                        const isSelected = idx === safeAngleIdx;
+                        const label = resolveFaceLabel(idx, angles.length);
+                        const thumbResponsive = buildResponsiveImageProps(anglePath, '96px');
+                        return (
+                            <button
+                                key={`${anglePath}-${idx}`}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => {
+                                    setActiveAngleIdx(idx);
+                                    setZoomed(false);
+                                }}
+                                className={`flex w-24 shrink-0 cursor-pointer snap-start flex-col items-center border-2 p-1.5 transition-colors ${
+                                    isSelected
+                                        ? 'border-[#0D0D0C] bg-[#C8DF2D]/35 text-[#0D0D0C]'
+                                        : 'border-[#0D0D0C]/25 bg-[#F7F6F1] text-[#57564F] hover:border-[#0D0D0C]'
+                                }`}
+                            >
+                                <div className="flex h-14 w-full items-center justify-center overflow-hidden bg-white p-1">
+                                    <img
+                                        src={resolveStorefrontImageSrc(anglePath)}
+                                        srcSet={thumbResponsive.srcSet}
+                                        sizes="96px"
+                                        alt={`${card.name} ${label}`}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="h-full w-full object-contain mix-blend-multiply"
+                                    />
+                                </div>
+                                <span className="mt-1 w-full truncate text-center text-[9px] font-bold tracking-wider uppercase">{label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {card.puffsCount && (

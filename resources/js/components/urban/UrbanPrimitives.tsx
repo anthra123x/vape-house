@@ -1,7 +1,16 @@
 import { resolveStorefrontImageSrc } from '@/lib/imagePreload';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type PointerEventHandler, type ReactNode, type RefObject } from 'react';
+import {
+    useEffect,
+    useRef,
+    type ButtonHTMLAttributes,
+    type CSSProperties,
+    type MouseEventHandler,
+    type PointerEventHandler,
+    type ReactNode,
+    type RefObject,
+} from 'react';
 
 export function TornEdgeDivider({ fill = '#0E0E0D', flip = false, className }: { fill?: string; flip?: boolean; className?: string }) {
     return (
@@ -377,24 +386,22 @@ interface MuralProductCanvasProps {
     topRightOverlay?: ReactNode;
     bottomLeftOverlay?: ReactNode;
     bottomRightOverlay?: ReactNode;
-    deviceOverlay?: ReactNode;
     variantKey?: string | number;
     accentHex?: string | null;
     disableHoverZoom?: boolean;
-    stageRef?: RefObject<HTMLDivElement | null>;
     deviceStyle?: CSSProperties;
-    floorShadowStyle?: CSSProperties;
     onStagePointerDown?: PointerEventHandler<HTMLDivElement>;
     onStagePointerMove?: PointerEventHandler<HTMLDivElement>;
     onStagePointerUp?: PointerEventHandler<HTMLDivElement>;
     onStagePointerCancel?: PointerEventHandler<HTMLDivElement>;
+    onStageClick?: MouseEventHandler<HTMLDivElement>;
     style?: CSSProperties;
 }
 
 /**
  * Clean light-studio product gallery stage inside MuralProductFrame: isolates pure-white
  * packshot photography via mix-blend-multiply over a warm off-white surface, animating only
- * the device plane smoothly on flavor swaps or 3D inspection.
+ * the device layer cleanly on flavor swaps or zoom/angle inspection.
  */
 export function MuralProductCanvas({
     src,
@@ -413,17 +420,15 @@ export function MuralProductCanvas({
     topRightOverlay,
     bottomLeftOverlay,
     bottomRightOverlay,
-    deviceOverlay,
     variantKey,
     accentHex,
     disableHoverZoom = false,
-    stageRef,
     deviceStyle,
-    floorShadowStyle,
     onStagePointerDown,
     onStagePointerMove,
     onStagePointerUp,
     onStagePointerCancel,
+    onStageClick,
     style,
 }: MuralProductCanvasProps) {
     const deviceMotionRef = useRef<HTMLDivElement | null>(null);
@@ -444,12 +449,11 @@ export function MuralProductCanvas({
         swapAnimRef.current?.cancel();
         swapAnimRef.current = el.animate(
             [
-                { opacity: 0.45, transform: 'perspective(900px) rotateY(-12deg) translateY(5px) scale(0.95)' },
-                { opacity: 1, transform: 'perspective(900px) rotateY(3deg) translateY(-2px) scale(1.015)', offset: 0.62 },
-                { opacity: 1, transform: 'perspective(900px) rotateY(0deg) translateY(0px) scale(1)' },
+                { opacity: 0.52, transform: 'translateY(4px) scale(0.96)' },
+                { opacity: 1, transform: 'translateY(0px) scale(1)' },
             ],
             {
-                duration: 430,
+                duration: 320,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             },
         );
@@ -457,12 +461,12 @@ export function MuralProductCanvas({
 
     return (
         <div
-            ref={stageRef}
             style={style}
             onPointerDown={onStagePointerDown}
             onPointerMove={onStagePointerMove}
             onPointerUp={onStagePointerUp}
             onPointerCancel={onStagePointerCancel}
+            onClick={onStageClick}
             className={cn('urban-product-stage mural-stencil-wipe relative w-full overflow-hidden', aspectClassName, stageClassName)}
         >
             {/* Subtle flavor studio gel lighting behind mix-blend-multiply packshot */}
@@ -478,15 +482,8 @@ export function MuralProductCanvas({
                 }
             />
 
-            {/* Soft grounding pedestal shadow tracking 3D rotation */}
-            <div
-                aria-hidden="true"
-                style={floorShadowStyle}
-                className="vaper-floor-shadow pointer-events-none absolute bottom-[8%] left-1/2 z-[5] h-4 w-[38%] -translate-x-1/2 rounded-full blur-[5px]"
-            />
-
-            {/* Animated device plane: mix-blend-multiply sits on the transformed root so 3D rotation never shows a white box */}
-            <div style={deviceStyle} className={cn('relative z-10 h-full w-full mix-blend-multiply', deviceStyle && 'will-change-transform')}>
+            {/* Device plane: mix-blend-multiply isolates pure-white packshot studio surfaces cleanly */}
+            <div style={deviceStyle} className="relative z-10 h-full w-full mix-blend-multiply">
                 <div ref={deviceMotionRef} className="relative h-full w-full">
                     <img
                         ref={imgRef}
@@ -510,12 +507,6 @@ export function MuralProductCanvas({
                     />
                 </div>
             </div>
-
-            {deviceOverlay && (
-                <div style={deviceStyle} className="pointer-events-none absolute inset-0 z-20 will-change-transform">
-                    {deviceOverlay}
-                </div>
-            )}
 
             {topRightOverlay && <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">{topRightOverlay}</div>}
             {bottomLeftOverlay && <div className="absolute bottom-3 left-3 z-20">{bottomLeftOverlay}</div>}

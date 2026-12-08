@@ -167,6 +167,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->name('gifts.toggle');
 
     Route::post('/productos', [AdminController::class, 'storeProduct'])->name('products.store');
+    Route::patch('/productos/{product}/galeria', [AdminController::class, 'updateProductGallery'])
+        ->name('products.gallery');
 });
 
 Route::post('/webhooks/pagos', [PaymentWebhookController::class, 'handle'])

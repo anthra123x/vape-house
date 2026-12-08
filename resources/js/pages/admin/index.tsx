@@ -3,7 +3,7 @@ import { AdminMetricsGrid } from '@/components/admin/AdminMetricsGrid';
 import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab';
 import { AdminPromotionsTab } from '@/components/admin/AdminPromotionsTab';
 import { AdminShippingTab } from '@/components/admin/AdminShippingTab';
-import { AdminMetrics, AdminOptionItem, AdminTab, AdminVariantRow } from '@/components/admin/types';
+import { AdminMetrics, AdminOptionItem, AdminProductRow, AdminTab, AdminVariantRow } from '@/components/admin/types';
 import { LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { Head } from '@inertiajs/react';
@@ -17,6 +17,7 @@ interface AdminIndexProps {
     coupons: App.Domains.Promotions.DTOs.CouponData[];
     giftRules: App.Domains.Promotions.DTOs.GiftRuleData[];
     allVariants: AdminVariantRow[];
+    adminProducts: AdminProductRow[];
     brands: App.Domains.Catalog.DTOs.BrandData[];
     categories: App.Domains.Catalog.DTOs.CategoryData[];
     orderStatuses: AdminOptionItem[];
@@ -30,6 +31,7 @@ export default function AdminIndex({
     coupons,
     giftRules,
     allVariants,
+    adminProducts,
     brands,
     categories,
     orderStatuses,
@@ -81,7 +83,13 @@ export default function AdminIndex({
                 {tab === 'promotions' && <AdminPromotionsTab coupons={coupons} giftRules={giftRules} allVariants={allVariants} />}
 
                 {tab === 'inventory' && (
-                    <AdminInventoryTab allVariants={allVariants} brands={brands} categories={categories} productTypes={productTypes} />
+                    <AdminInventoryTab
+                        allVariants={allVariants}
+                        adminProducts={adminProducts}
+                        brands={brands}
+                        categories={categories}
+                        productTypes={productTypes}
+                    />
                 )}
             </section>
         </UrbanStoreLayout>

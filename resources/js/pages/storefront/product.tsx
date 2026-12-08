@@ -28,11 +28,13 @@ export default function ProductShow({ product, related }: ProductShowProps) {
     const [cartOpen, setCartOpen] = useState(false);
 
     useEffect(() => {
+        const galleryItems = product.galleryPaths.map((src) => ({ src, sizes: PRODUCT_HERO_IMAGE_SIZES }));
         return preloadImageBatch([
             { src: card.imagePath, sizes: PRODUCT_HERO_IMAGE_SIZES },
+            ...galleryItems,
             ...related.map((item) => ({ src: item.imagePath, sizes: CARD_IMAGE_SIZES })),
         ]);
-    }, [card.imagePath, related]);
+    }, [card.imagePath, product.galleryPaths, related]);
 
     const categoryLabel = localizeCategoryName(card.categoryName);
     const badgeLabel = localizeBadgeText(card.badgeText);
@@ -75,6 +77,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                     <div className="lg:col-span-6">
                         <ProductTechSpecs
                             card={card}
+                            galleryPaths={product.galleryPaths}
                             coilResistance={product.coilResistance}
                             activeSku={activeVariant?.sku}
                             activeVariant={activeVariant}

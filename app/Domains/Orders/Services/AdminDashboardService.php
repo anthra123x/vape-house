@@ -119,7 +119,21 @@ class AdminDashboardService
             ->values()
             ->all();
 
-        $productsCount = Product::query()->where('is_active', true)->count();
+        $adminProducts = Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'image_path', 'gallery_paths'])
+            ->map(fn (Product $p): array => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'slug' => $p->slug,
+                'imagePath' => $p->image_path,
+                'galleryPaths' => $p->gallery_paths ?: [$p->image_path],
+            ])
+            ->values()
+            ->all();
+
+        $productsCount = count($adminProducts);
 
         return [
             'metrics' => [
@@ -135,6 +149,7 @@ class AdminDashboardService
             'coupons' => $coupons,
             'giftRules' => $giftRules,
             'allVariants' => $allVariants,
+            'adminProducts' => $adminProducts,
         ];
     }
 }

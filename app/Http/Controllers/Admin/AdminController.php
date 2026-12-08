@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domains\Catalog\Actions\CreateProductWithVariantAction;
+use App\Domains\Catalog\Actions\UpdateProductGalleryAction;
+use App\Domains\Catalog\Models\Product;
 use App\Domains\Catalog\Models\ProductVariant;
 use App\Domains\Catalog\Services\CatalogService;
 use App\Domains\Inventory\Services\InventoryService;
@@ -23,6 +25,7 @@ use App\Http\Requests\Admin\StoreCouponRequest;
 use App\Http\Requests\Admin\StoreGiftRuleRequest;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
+use App\Http\Requests\Admin\UpdateProductGalleryRequest;
 use App\Http\Requests\Admin\UpsertShippingRateRequest;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -136,5 +139,15 @@ class AdminController extends Controller
         $createProduct->execute($request->validated(), $request->user());
 
         return back()->with('success', 'Producto y variante inicial publicados.');
+    }
+
+    public function updateProductGallery(
+        UpdateProductGalleryRequest $request,
+        Product $product,
+        UpdateProductGalleryAction $updateGallery,
+    ): RedirectResponse {
+        $updateGallery->execute($product, $request->validated('gallery_paths'));
+
+        return back()->with('success', "Vistas 360° actualizadas para {$product->name}.");
     }
 }

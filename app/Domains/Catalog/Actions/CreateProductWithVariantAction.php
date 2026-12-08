@@ -15,6 +15,27 @@ use Illuminate\Support\Str;
 class CreateProductWithVariantAction
 {
     /**
+     * @param  array<int, string>  $galleryPaths
+     * @return array<int, string>
+     */
+    public static function normalizeGalleryPaths(string $primaryPath, array $galleryPaths = []): array
+    {
+        $ordered = [];
+        $seen = [];
+
+        foreach ([$primaryPath, ...$galleryPaths] as $raw) {
+            $path = trim((string) $raw);
+            if ($path === '' || isset($seen[$path])) {
+                continue;
+            }
+            $seen[$path] = true;
+            $ordered[] = $path;
+        }
+
+        return array_slice($ordered, 0, 24);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public function execute(array $data, User $admin): Product
@@ -24,6 +45,12 @@ class CreateProductWithVariantAction
             $slug = Product::query()->where('slug', $baseSlug)->exists()
                 ? "{$baseSlug}-".Str::lower(Str::random(4))
                 : $baseSlug;
+
+            $imagePath = (string) $data['image_path'];
+            $galleryPaths = self::normalizeGalleryPaths(
+                $imagePath,
+                is_array($data['gallery_paths'] ?? null) ? $data['gallery_paths'] : [],
+            );
 
             $product = Product::create([
                 'brand_id' => (int) $data['brand_id'],
@@ -37,7 +64,8 @@ class CreateProductWithVariantAction
                 'battery_mah' => isset($data['battery_mah']) ? (int) $data['battery_mah'] : null,
                 'capacity_ml' => isset($data['capacity_ml']) ? (float) $data['capacity_ml'] : null,
                 'coil_resistance' => $data['coil_resistance'] ?? null,
-                'image_path' => $data['image_path'],
+                'image_path' => $imagePath,
+                'gallery_paths' => $galleryPaths,
                 'badge_text' => $data['badge_text'] ?? null,
                 'is_featured' => (bool) ($data['is_featured'] ?? false),
                 'is_active' => true,
@@ -65,8 +93,7 @@ class CreateProductWithVariantAction
                 ]);
             }
 
-            StorefrontCache::invalidate('catalog');
-            StorefrontCache::invalidate('catalog_meta');
+            StorefrontCache::invalidateMany(['catalog', 'catalog_meta', 'home', 'admin']);
 
             return $product;
         });
