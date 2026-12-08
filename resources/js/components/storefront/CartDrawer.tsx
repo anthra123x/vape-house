@@ -1,7 +1,7 @@
 import { CartCouponSection } from '@/components/storefront/CartCouponSection';
 import { CartItemRow } from '@/components/storefront/CartItemRow';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { BrushButton, BrushLink } from '@/components/urban/UrbanPrimitives';
+import { BrushButton, BrushLink, VapeCartIcon } from '@/components/urban/UrbanPrimitives';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie, useStorefrontSession } from '@/lib/storefrontContext';
 import { Link, router } from '@inertiajs/react';
@@ -45,8 +45,11 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
             <SheetContent side="right" className="flex w-full flex-col border-l-2 border-[#0D0D0C] bg-[#EAE8E0] p-0 text-[#111110] sm:max-w-md">
                 <SheetHeader className="border-b-2 border-[#0D0D0C] bg-[#0D0D0C] px-6 py-5 text-left text-[#EAE8E0]">
                     <div className="flex items-center justify-between pr-8">
-                        <SheetTitle className="font-display text-2xl tracking-wide text-[#EAE8E0] uppercase">
-                            TU BOLSA <span className="text-[#C8DF2D]">({cart.itemsCount})</span>
+                        <SheetTitle className="font-display flex items-center gap-2.5 text-2xl tracking-wide text-[#EAE8E0] uppercase">
+                            <VapeCartIcon className="h-5 w-5 text-[#C8DF2D]" />
+                            <span>
+                                TU PEDIDO <span className="text-[#C8DF2D]">({cart.itemsCount})</span>
+                            </span>
                         </SheetTitle>
                     </div>
                     <SheetDescription className="text-xs text-[#A6A49B]">
@@ -117,7 +120,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                 <div className="flex-1 overflow-y-auto px-6 py-4">
                     {cart.items.length === 0 ? (
                         <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-                            <p className="font-display text-3xl uppercase">TU BOLSA ESTÁ VACÍA</p>
+                            <p className="font-display text-3xl uppercase">TU CARRITO ESTÁ VACÍO</p>
                             <p className="mt-2 max-w-xs text-sm text-[#57564F]">
                                 Explora desechables, pods o sales con envíos asegurados en Colombia.
                             </p>
@@ -180,7 +183,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                         <div className="mt-4">
                             {auth.user ? (
                                 <BrushLink href={route('checkout.index')} className="w-full">
-                                    IR AL CHECKOUT
+                                    FINALIZAR COMPRA
                                 </BrushLink>
                             ) : (
                                 <div className="space-y-2">

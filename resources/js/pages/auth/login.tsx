@@ -36,7 +36,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         ? [
               { icon: Sparkles, label: 'Acumula puntos con cada pedido' },
               { icon: Gift, label: 'Cupones y regalos desbloqueables' },
-              { icon: Zap, label: 'Direcciones guardadas y checkout ágil' },
+              { icon: Zap, label: 'Direcciones guardadas y compra rápida' },
           ]
         : [
               { icon: ShieldCheck, label: `Verificación ${store.minAge}+ activa en tu cuenta` },

@@ -65,7 +65,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                                     className="aspect-[4/3] w-full object-cover contrast-125 grayscale"
                                 />
                             </div>
-                            <span className="font-hand mt-2 block text-right text-xl text-[#C8DF2D]">pure cloud!</span>
+                            <span className="font-hand mt-2 block text-right text-xl text-[#C8DF2D]">¡vapor puro!</span>
                         </RevealOnce>
                     </div>
 
@@ -113,12 +113,12 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                                 CUENTA VERIFICADA 18+
                             </span>
                             <h2 className="font-display mt-4 text-5xl leading-[0.9] tracking-tight uppercase sm:text-6xl">
-                                ¿LISTO PARA TU PRÓXIMO DROP?
+                                ¿LISTO PARA TU PRÓXIMO PEDIDO?
                             </h2>
                             <p className="mt-4 max-w-sm text-sm leading-relaxed font-medium text-[#1D1D1A]">
                                 {promotionsEnabled
                                     ? 'Registra tu cuenta para guardar direcciones en Colombia, aplicar cupones y llevarte regalos automáticos según el valor de tu carrito.'
-                                    : 'Registra tu cuenta 18+ para guardar direcciones de envío en Colombia, hacer seguimiento de guías y agilizar tu checkout.'}
+                                    : 'Registra tu cuenta 18+ para guardar direcciones de envío en Colombia, hacer seguimiento de guías y agilizar tu compra.'}
                             </p>
                         </div>
 
@@ -130,7 +130,7 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                     </div>
 
                     <RevealOnce readyWhen={handReady} className="anim-reveal-clip relative flex items-end justify-end sm:col-span-5">
-                        <span className="font-hand absolute top-2 right-2 -rotate-12 text-3xl font-bold text-[#0D0D0C]">let&apos;s go!</span>
+                        <span className="font-hand absolute top-2 right-2 -rotate-12 text-3xl font-bold text-[#0D0D0C]">¡vamos!</span>
                         <img
                             ref={handRef}
                             src="/images/collage/urban-hand-vape.webp"

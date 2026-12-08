@@ -43,12 +43,12 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Contactar por WhatsApp"
-                    className="anim-press inline-flex items-center gap-2.5 border-2 border-[#0D0D0C] bg-[#0D0D0C] px-4 py-2.5 text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase shadow-[4px_4px_0px_0px_#C8DF2D] transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C]"
+                    className="anim-press inline-flex h-11 w-11 items-center justify-center border-2 border-[#0D0D0C] bg-[#0D0D0C] text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase shadow-[4px_4px_0px_0px_#C8DF2D] transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C] sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5"
                 >
                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-[#0D0D0C]">
                         <MessageCircle className="h-3.5 w-3.5" />
                     </span>
-                    <span>WHATSAPP</span>
+                    <span className="hidden sm:inline">WHATSAPP</span>
                 </a>
             </div>
         );
@@ -80,7 +80,8 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
                     </div>
 
                     <p className="mt-2 text-xs leading-relaxed text-[#3C3B36]">
-                        Estamos habilitando nuestra línea oficial de WhatsApp para asesoría directa en sabores, stock y seguimiento de envíos.
+                        Estamos habilitando nuestra línea oficial de WhatsApp para asesoría directa en sabores, disponibilidad y seguimiento de
+                        envíos.
                     </p>
 
                     <div className="mt-3 border-t border-[#0D0D0C]/15 pt-3">
@@ -100,12 +101,12 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
                 onClick={() => onOpenChange(!open)}
                 aria-expanded={open}
                 aria-label="Contacto por WhatsApp"
-                className="anim-press inline-flex cursor-pointer items-center gap-2.5 border-2 border-[#0D0D0C] bg-[#0D0D0C] px-4 py-2.5 text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase shadow-[4px_4px_0px_0px_#C8DF2D] transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C]"
+                className="anim-press inline-flex h-11 w-11 cursor-pointer items-center justify-center border-2 border-[#0D0D0C] bg-[#0D0D0C] text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase shadow-[4px_4px_0px_0px_#C8DF2D] transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C] sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5"
             >
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-[#0D0D0C]">
                     <MessageCircle className="h-3.5 w-3.5" />
                 </span>
-                <span>WHATSAPP</span>
+                <span className="hidden sm:inline">WHATSAPP</span>
             </button>
         </div>
     );
@@ -132,7 +133,7 @@ export function WhatsAppInquiryAction({ whatsapp, productName, variantLabel, onU
                 className="anim-press mt-3 flex w-full items-center justify-center gap-2 border-2 border-[#0D0D0C] bg-[#F4F2EA] px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase transition-colors hover:bg-[#C8DF2D]"
             >
                 <MessageCircle className="h-4 w-4 text-[#16A34A]" />
-                <span>CONSULTAR ESTE DROP POR WHATSAPP</span>
+                <span>CONSULTAR ESTE PRODUCTO POR WHATSAPP</span>
             </a>
         );
     }

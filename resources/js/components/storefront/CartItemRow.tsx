@@ -16,16 +16,18 @@ export function CartItemRow({ item, busy, onUpdateQty, onRemove, onNavigate }: C
 
     return (
         <div className="flex gap-3 border border-[#0D0D0C]/20 bg-[#F4F2EA] p-3">
-            <img
-                src={item.imagePath}
-                {...responsiveProps}
-                alt={item.productName}
-                width={80}
-                height={80}
-                loading="eager"
-                decoding="async"
-                className="h-20 w-20 shrink-0 border border-[#0D0D0C] object-cover grayscale"
-            />
+            <div className="h-20 w-20 shrink-0 border border-[#0D0D0C] bg-[#F7F6F1] p-1">
+                <img
+                    src={item.imagePath}
+                    {...responsiveProps}
+                    alt={item.productName}
+                    width={80}
+                    height={80}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-contain mix-blend-multiply"
+                />
+            </div>
             <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
                     <div className="flex items-start justify-between gap-2">

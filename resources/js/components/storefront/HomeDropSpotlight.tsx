@@ -3,6 +3,7 @@ import { BrushButton, MuralProductCanvas, MuralProductFrame } from '@/components
 import { buildResponsiveImageProps, SPOTLIGHT_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
+import { localizeBadgeText, localizeCategoryName } from '@/lib/storefrontLabels';
 import { Link, router } from '@inertiajs/react';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -30,8 +31,11 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
     const stock = activeVariant ? activeVariant.availableStock : product.totalStock;
     const discountPct = compareAtCop && compareAtCop > priceCop ? Math.round(((compareAtCop - priceCop) / compareAtCop) * 100) : null;
 
+    const categoryLabel = localizeCategoryName(product.categoryName);
+    const badgeLabel = localizeBadgeText(product.badgeText);
+
     const specs = [
-        product.puffsCount ? `${product.puffsCount.toLocaleString('es-CO')} PUFFS` : null,
+        product.puffsCount ? `${product.puffsCount.toLocaleString('es-CO')} CALADAS` : null,
         product.batteryMah ? `${product.batteryMah} MAH` : null,
         product.capacityMl ? `${product.capacityMl} ML` : null,
     ].filter(Boolean) as string[];
@@ -71,6 +75,8 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                 imgRef={imgRef}
                                 onLoad={onImgLoad}
                                 onError={onImgLoad}
+                                variantKey={activeVariant?.id}
+                                accentHex={activeVariant?.colorHex}
                                 aspectClassName="aspect-[4/3] h-full min-h-[280px] lg:min-h-[370px]"
                                 topRightOverlay={
                                     <>
@@ -79,17 +85,30 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                                 AHORRA {discountPct}%
                                             </span>
                                         )}
-                                        {product.badgeText && (
+                                        {badgeLabel && (
                                             <span className="urban-stencil-tag border border-[#EAE8E0]/55 bg-[#0D0D0C]/90 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#EAE8E0] uppercase">
-                                                {product.badgeText}
+                                                {badgeLabel}
                                             </span>
                                         )}
                                     </>
                                 }
                                 bottomLeftOverlay={
                                     <span className="urban-stencil-tag bg-[#C8DF2D] px-3.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
-                                        DROP PRINCIPAL · {product.categoryName}
+                                        DESTACADO · {categoryLabel}
                                     </span>
+                                }
+                                bottomRightOverlay={
+                                    activeVariant && (
+                                        <span className="inline-flex items-center gap-1.5 border border-[#0D0D0C]/20 bg-[#F4F2EA]/95 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase">
+                                            {activeVariant.colorHex && (
+                                                <span
+                                                    className="h-2 w-2 shrink-0 rounded-full border border-[#0D0D0C]/30"
+                                                    style={{ backgroundColor: activeVariant.colorHex }}
+                                                />
+                                            )}
+                                            <span className="max-w-[140px] truncate">{activeVariant.flavor}</span>
+                                        </span>
+                                    )
                                 }
                             />
                         </Link>
@@ -100,7 +119,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                 <div className="mural-spec-sheet flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
                     <div>
                         <p className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">
-                            {product.brandName} · {product.categoryName}
+                            {product.brandName} · {categoryLabel}
                         </p>
 
                         <Link href={route('catalog.show', product.slug)} className="mt-3 block">
@@ -146,7 +165,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                                 type="button"
                                                 disabled={variant.availableStock <= 0}
                                                 onClick={() => setSelectedVariantId(variant.id)}
-                                                className={`anim-press inline-flex cursor-pointer items-center gap-2 border-2 px-3 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                                                className={`anim-press inline-flex min-h-[40px] cursor-pointer items-center gap-2 border-2 px-3 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                                                     isSelected
                                                         ? 'border-[#0D0D0C] bg-[#C8DF2D] text-[#0D0D0C]'
                                                         : 'border-[#0D0D0C]/25 bg-[#EAE8E0] text-[#111110] hover:border-[#0D0D0C]'
@@ -180,8 +199,8 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3">
-                            <BrushButton type="button" disabled={adding || stock <= 0} onClick={handleAddSpotlight}>
-                                {stock > 0 ? (adding ? 'AGREGANDO...' : 'AGREGAR A LA BOLSA') : 'AGOTADO'}
+                            <BrushButton type="button" disabled={adding || stock <= 0} onClick={handleAddSpotlight} className="w-full sm:w-auto">
+                                {stock > 0 ? (adding ? 'AGREGANDO...' : 'AGREGAR AL CARRITO') : 'AGOTADO'}
                             </BrushButton>
                             <Link
                                 href={route('catalog.show', product.slug)}

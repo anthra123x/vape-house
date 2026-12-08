@@ -2,7 +2,7 @@
 
 return [
     'brand_name' => env('STORE_BRAND_NAME', 'VAPRZ'),
-    'brand_tagline' => env('STORE_BRAND_TAGLINE', 'bogotá · vape store'),
+    'brand_tagline' => env('STORE_BRAND_TAGLINE', 'bogotá · tienda de vapers'),
     'currency' => env('STORE_CURRENCY', 'COP'),
     'min_age' => (int) env('STORE_MIN_AGE', 18),
     'promotions_enabled' => filter_var(env('STORE_PROMOTIONS_ENABLED', true), FILTER_VALIDATE_BOOLEAN),

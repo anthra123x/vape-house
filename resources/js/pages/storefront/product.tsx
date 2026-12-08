@@ -6,6 +6,7 @@ import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { CARD_IMAGE_SIZES, preloadImageBatch, PRODUCT_HERO_IMAGE_SIZES } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
+import { localizeBadgeText, localizeCategoryName } from '@/lib/storefrontLabels';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Check, Minus, Plus, ShieldAlert } from 'lucide-react';
@@ -32,6 +33,9 @@ export default function ProductShow({ product, related }: ProductShowProps) {
             ...related.map((item) => ({ src: item.imagePath, sizes: CARD_IMAGE_SIZES })),
         ]);
     }, [card.imagePath, related]);
+
+    const categoryLabel = localizeCategoryName(card.categoryName);
+    const badgeLabel = localizeBadgeText(card.badgeText);
 
     const activeVariant = card.variants.find((v) => v.id === selectedVariantId) ?? defaultVariant;
 
@@ -61,7 +65,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                     </Link>
                     <span>/</span>
                     <Link href={route('catalog.index', { category: card.categorySlug })} className="hover:text-[#0D0D0C]">
-                        {card.categoryName}
+                        {categoryLabel}
                     </Link>
                     <span>/</span>
                     <span className="text-[#0D0D0C]">{card.name}</span>
@@ -69,18 +73,23 @@ export default function ProductShow({ product, related }: ProductShowProps) {
 
                 <div className="grid gap-10 lg:grid-cols-12">
                     <div className="lg:col-span-6">
-                        <ProductTechSpecs card={card} coilResistance={product.coilResistance} activeSku={activeVariant?.sku} />
+                        <ProductTechSpecs
+                            card={card}
+                            coilResistance={product.coilResistance}
+                            activeSku={activeVariant?.sku}
+                            activeVariant={activeVariant}
+                        />
                     </div>
 
                     <div className="flex flex-col justify-between lg:col-span-6">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="bg-[#0D0D0C] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-[#C8DF2D] uppercase">
-                                    {card.categoryName}
+                                    {categoryLabel}
                                 </span>
-                                {card.badgeText && (
+                                {badgeLabel && (
                                     <span className="border border-[#0D0D0C] bg-[#C8DF2D] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-[#0D0D0C] uppercase">
-                                        {card.badgeText}
+                                        {badgeLabel}
                                     </span>
                                 )}
                             </div>
@@ -137,7 +146,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                                     <div className="flex items-center gap-2">
                                                         {variant.colorHex && (
                                                             <span
-                                                                className="inline-block h-3 w-3 shrink-0 rounded-full border border-white/40"
+                                                                className="inline-block h-3 w-3 shrink-0 rounded-full border border-[#0D0D0C]/30"
                                                                 style={{ backgroundColor: variant.colorHex }}
                                                             />
                                                         )}
@@ -159,7 +168,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                     <button
                                         type="button"
                                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                                        className="cursor-pointer px-3.5 py-3 hover:bg-[#DFDDD3]"
+                                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center hover:bg-[#DFDDD3]"
                                         aria-label="Restar unidad"
                                     >
                                         <Minus className="h-4 w-4" />
@@ -168,7 +177,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                     <button
                                         type="button"
                                         onClick={() => setQuantity((q) => Math.min(activeVariant?.availableStock ?? 1, q + 1))}
-                                        className="cursor-pointer px-3.5 py-3 hover:bg-[#DFDDD3]"
+                                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center hover:bg-[#DFDDD3]"
                                         aria-label="Sumar unidad"
                                     >
                                         <Plus className="h-4 w-4" />
@@ -179,13 +188,9 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                     type="button"
                                     disabled={adding || !activeVariant || activeVariant.availableStock <= 0}
                                     onClick={handleAddToCart}
-                                    className="flex-1 py-3.5 text-sm"
+                                    className="min-h-[46px] flex-1 py-3.5 text-sm"
                                 >
-                                    {activeVariant && activeVariant.availableStock > 0
-                                        ? adding
-                                            ? 'AGREGANDO...'
-                                            : 'AGREGAR A LA BOLSA'
-                                        : 'SIN STOCK'}
+                                    {activeVariant && activeVariant.availableStock > 0 ? (adding ? 'AGREGANDO...' : 'AGREGAR AL CARRITO') : 'AGOTADO'}
                                 </BrushButton>
                             </div>
 
@@ -210,9 +215,11 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                         <h2 className="font-display mb-6 text-3xl uppercase">
                             TAMBIÉN TE PUEDE <LimeHighlight>INTERESAR</LimeHighlight>
                         </h2>
-                        <div className="grid gap-x-7 gap-y-10 md:grid-cols-3">
+                        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:grid md:grid-cols-3 md:gap-x-7 md:gap-y-10 md:overflow-visible md:pb-0">
                             {related.map((item, index) => (
-                                <ProductCollageCard key={item.id} product={item} revealIndex={index} onAdded={() => setCartOpen(true)} />
+                                <div key={item.id} className="w-[82vw] max-w-[320px] shrink-0 snap-start md:w-auto md:max-w-none">
+                                    <ProductCollageCard product={item} revealIndex={index} priority onAdded={() => setCartOpen(true)} />
+                                </div>
                             ))}
                         </div>
                     </div>

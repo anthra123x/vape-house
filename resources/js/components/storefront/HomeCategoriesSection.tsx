@@ -1,5 +1,6 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
 import { ScribbleArrow, TornEdgeDivider } from '@/components/urban/UrbanPrimitives';
+import { localizeCategoryName } from '@/lib/storefrontLabels';
 import { Link } from '@inertiajs/react';
 import { Cpu, Droplets, Flame, Wrench } from 'lucide-react';
 
@@ -39,17 +40,17 @@ export function HomeCategoriesSection({ categories }: HomeCategoriesSectionProps
                                 </p>
                             </div>
 
-                            <RevealOnce className="grid gap-8 sm:grid-cols-2 lg:col-span-9 lg:grid-cols-4">
+                            <RevealOnce className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:pb-0 lg:col-span-9 lg:grid-cols-4">
                                 {categories.map((cat) => (
                                     <Link
                                         key={cat.id}
                                         href={route('catalog.index', { category: cat.slug })}
-                                        className="anim-stagger-child group flex flex-col justify-between border-l border-white/15 pl-4 transition-colors hover:border-[#C8DF2D]"
+                                        className="anim-stagger-child group flex w-[72vw] max-w-[260px] shrink-0 snap-start flex-col justify-between border-l border-white/15 pl-4 transition-colors hover:border-[#C8DF2D] sm:w-auto sm:max-w-none"
                                     >
                                         <div>
                                             <div className="mb-3">{categoryIcon(cat.iconKey)}</div>
                                             <h3 className="text-sm font-bold tracking-[0.12em] text-[#EAE8E0] uppercase group-hover:text-[#C8DF2D]">
-                                                {cat.name}
+                                                {localizeCategoryName(cat.name)}
                                             </h3>
                                             <p className="mt-2 text-xs leading-relaxed text-[#A6A49B]">{cat.description}</p>
                                         </div>

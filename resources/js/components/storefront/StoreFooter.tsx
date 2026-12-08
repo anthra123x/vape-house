@@ -19,7 +19,7 @@ export function StoreFooter({ store, whatsappUrl, whatsappDisplay, onOpenWhatsap
                         <span>{store.brandName}</span>
                         <AcidAsterisk className="h-4 w-4" />
                     </div>
-                    <p className="font-hand text-lg text-[#C8DF2D]">{store.brandTagline}</p>
+                    <p className="font-hand text-lg text-[#C8DF2D]">{store.brandTagline.replace(/vape store/i, 'tienda de vapers')}</p>
                     <p className="mt-3 text-xs leading-relaxed text-[#A6A49B]">
                         Dispositivos 100% originales, sales importadas y envíos asegurados a toda Colombia.
                     </p>
@@ -40,12 +40,12 @@ export function StoreFooter({ store, whatsappUrl, whatsappDisplay, onOpenWhatsap
                         </li>
                         <li>
                             <Link href={route('catalog.index', { category: 'pod-systems' })} className="hover:text-[#C8DF2D]">
-                                Pod Systems
+                                Equipos Pod
                             </Link>
                         </li>
                         <li>
                             <Link href={route('catalog.index', { category: 'sales-eliquids' })} className="hover:text-[#C8DF2D]">
-                                Sales &amp; E-Liquids
+                                Sales y Líquidos
                             </Link>
                         </li>
                     </ul>
