@@ -137,7 +137,7 @@ class PromotionEngineService
 
         $now = now();
 
-        $entries = StorefrontCache::remember('coupons:active_meta', 120, static function (): array {
+        $entries = StorefrontCache::remember('coupons:active_meta', 1800, static function (): array {
             return Coupon::query()
                 ->where('is_active', true)
                 ->orderByDesc('id')
@@ -173,7 +173,7 @@ class PromotionEngineService
             return [];
         }
 
-        return StorefrontCache::remember('coupons:all_active', 180, static function (): array {
+        return StorefrontCache::remember('coupons:all_active', 1800, static function (): array {
             return Coupon::query()
                 ->where('is_active', true)
                 ->orderBy('min_order_cop')
@@ -193,7 +193,7 @@ class PromotionEngineService
             return [];
         }
 
-        return StorefrontCache::remember('gifts:all_active', 180, static function (): array {
+        return StorefrontCache::remember('gifts:all_active', 1800, static function (): array {
             return GiftRule::query()
                 ->with('giftVariant.product')
                 ->where('is_active', true)
@@ -230,7 +230,7 @@ class PromotionEngineService
 
         $now = now();
 
-        $rawRules = StorefrontCache::remember('gifts:active_rules_meta', 180, static function (): array {
+        $rawRules = StorefrontCache::remember('gifts:active_rules_meta', 1800, static function (): array {
             return GiftRule::query()
                 ->with(['giftVariant.product'])
                 ->where('is_active', true)

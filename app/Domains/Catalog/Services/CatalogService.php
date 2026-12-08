@@ -25,7 +25,7 @@ class CatalogService
      */
     public function featuredDrops(int $limit = 6): Collection
     {
-        $items = StorefrontCache::remember("featured_drops:{$limit}", 300, function () use ($limit): array {
+        $items = StorefrontCache::remember("featured_drops:{$limit}", 1800, function () use ($limit): array {
             return $this->repository->featuredProducts($limit)
                 ->map(fn (Product $product) => ProductCardData::fromModel($product))
                 ->values()
@@ -67,7 +67,7 @@ class CatalogService
 
             // Only cache searches that yield real matches to avoid cache-key exhaustion from fuzzing.
             if ($filter->search === null || $fresh['items'] !== []) {
-                StorefrontCache::put($cacheKey, $fresh, $filter->search === null ? 300 : 45);
+                StorefrontCache::put($cacheKey, $fresh, $filter->search === null ? 1800 : 90);
             }
 
             return $fresh;
@@ -81,7 +81,7 @@ class CatalogService
      */
     public function getProductDetail(string $slug): array
     {
-        return StorefrontCache::remember('product:'.sha1($slug), 300, function () use ($slug): array {
+        return StorefrontCache::remember('product:'.sha1($slug), 1800, function () use ($slug): array {
             $product = $this->repository->findActiveBySlug($slug);
             abort_if($product === null, 404);
 
@@ -102,7 +102,7 @@ class CatalogService
      */
     public function categories(): array
     {
-        return StorefrontCache::remember('categories', 300, function (): array {
+        return StorefrontCache::remember('categories', 1800, function (): array {
             return $this->repository->activeCategories()
                 ->map(fn (Category $category) => CategoryData::fromModel($category))
                 ->values()
@@ -115,7 +115,7 @@ class CatalogService
      */
     public function brands(): array
     {
-        return StorefrontCache::remember('brands', 300, function (): array {
+        return StorefrontCache::remember('brands', 1800, function (): array {
             return $this->repository->activeBrands()
                 ->map(fn (Brand $brand) => BrandData::fromModel($brand))
                 ->values()
@@ -128,7 +128,7 @@ class CatalogService
      */
     public function activeSitemapEntries(): array
     {
-        return StorefrontCache::remember('seo:sitemap_entries', 300, function (): array {
+        return StorefrontCache::remember('seo:sitemap_entries', 1800, function (): array {
             $products = $this->repository->activeSitemapProducts()
                 ->map(fn (Product $product): array => [
                     'slug' => $product->slug,

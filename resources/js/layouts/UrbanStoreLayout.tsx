@@ -22,7 +22,10 @@ export function UrbanStoreLayout({ children, cartOpenExternal, onCartOpenChangeE
     const whatsappDisplay = formatWhatsAppDisplay(store.whatsapp);
 
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 18);
+        const onScroll = () => {
+            const next = window.scrollY > 18;
+            setScrolled((prev) => (prev === next ? prev : next));
+        };
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);

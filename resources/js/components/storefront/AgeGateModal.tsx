@@ -62,7 +62,7 @@ export function AgeGateModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="age-gate-title"
-            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0D0D0C]/90 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#0D0D0C]/92 p-4"
         >
             <div className="anim-modal-in relative w-full max-w-md border-2 border-[#0D0D0C] bg-[#EAE8E0] p-7 text-[#111110] shadow-2xl">
                 <TapeStrip className="absolute -top-2 left-8 -rotate-3" />

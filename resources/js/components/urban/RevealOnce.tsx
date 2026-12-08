@@ -16,10 +16,10 @@ export function RevealOnce({
     className,
     style,
     as = 'div',
-    threshold = 0.06,
-    rootMargin = '0px 0px -24px 0px',
+    threshold = 0.02,
+    rootMargin = '80px 0px -16px 0px',
     readyWhen = true,
-    maxWaitMs = 650,
+    maxWaitMs = 450,
 }: RevealOnceProps) {
     const ref = useRef<HTMLDivElement>(null);
     const [inView, setInView] = useState(false);
@@ -29,61 +29,25 @@ export function RevealOnce({
         const el = ref.current;
         if (!el) return;
 
-        let done = false;
-        let rafId = 0;
-
-        const checkInView = () => {
-            if (done) return true;
-            const rect = el.getBoundingClientRect();
-            if (rect.height > 0 && rect.top < window.innerHeight - 16) {
-                done = true;
-                setInView(true);
-                return true;
-            }
-            return false;
-        };
-
-        if (typeof IntersectionObserver === 'undefined' || checkInView()) {
+        const rect = el.getBoundingClientRect();
+        if (typeof IntersectionObserver === 'undefined' || (rect.height > 0 && rect.top < window.innerHeight + 60)) {
             setInView(true);
             return;
         }
 
-        let observer: IntersectionObserver | null = null;
-
-        const cleanup = () => {
-            observer?.disconnect();
-            window.removeEventListener('scroll', onScroll);
-            if (rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-            }
-        };
-
-        const onScroll = () => {
-            if (done || rafId) return;
-            rafId = window.requestAnimationFrame(() => {
-                rafId = 0;
-                if (checkInView()) {
-                    cleanup();
-                }
-            });
-        };
-
-        observer = new IntersectionObserver(
+        const observer = new IntersectionObserver(
             (entries) => {
-                if (entries.some((entry) => entry.isIntersecting) || checkInView()) {
-                    done = true;
+                if (entries.some((entry) => entry.isIntersecting)) {
                     setInView(true);
-                    cleanup();
+                    observer.disconnect();
                 }
             },
             { threshold, rootMargin },
         );
 
         observer.observe(el);
-        window.addEventListener('scroll', onScroll, { passive: true });
 
-        return cleanup;
+        return () => observer.disconnect();
     }, [threshold, rootMargin]);
 
     useEffect(() => {

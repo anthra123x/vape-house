@@ -12,7 +12,7 @@ export function HomeHeroSection({ isAuthenticated, promotionsEnabled }: HomeHero
         <section className="relative overflow-x-clip pt-8 pb-6 sm:pt-12 sm:pb-4">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
                 <div className="relative lg:col-span-6 lg:pb-10">
-                    <h1 className="anim-hero-enter wall-ink font-display text-6xl leading-[0.92] tracking-tight text-[#0D0D0C] uppercase sm:text-7xl xl:text-[5.25rem]">
+                    <h1 className="anim-hero-enter font-display text-6xl leading-[0.92] tracking-tight text-[#0D0D0C] uppercase sm:text-7xl xl:text-[5.25rem]">
                         <span className="block">VAPERS DE</span>
                         <span className="mt-1 block">
                             <LimeHighlight animate blendMultiply={false}>
@@ -26,7 +26,7 @@ export function HomeHeroSection({ isAuthenticated, promotionsEnabled }: HomeHero
                         </span>
                     </h1>
 
-                    <p className="anim-hero-delay-1 wall-ink mt-6 max-w-md text-base leading-relaxed text-[#252420]">
+                    <p className="anim-hero-delay-1 mt-6 max-w-md text-base leading-relaxed text-[#252420]">
                         Desechables de alto puff, pods metálicos y sales originales en Colombia.{' '}
                         {promotionsEnabled ? (
                             <>
@@ -47,23 +47,19 @@ export function HomeHeroSection({ isAuthenticated, promotionsEnabled }: HomeHero
                         {!isAuthenticated && (
                             <Link
                                 href={route('register')}
-                                className="wall-ink border-b-2 border-[#0D0D0C] pb-0.5 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase hover:text-[#57564F]"
+                                className="border-b-2 border-[#0D0D0C] pb-0.5 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase hover:text-[#57564F]"
                             >
                                 {promotionsEnabled ? 'CREAR CUENTA Y GANAR PUNTOS' : 'CREAR CUENTA 18+'}
                             </Link>
                         )}
-                        <WallInkCoil className="wall-ink ml-auto hidden xl:block" />
+                        <WallInkCoil className="ml-auto hidden xl:block" />
                     </div>
                 </div>
 
                 <div className="relative lg:col-span-6 lg:-mb-10">
                     <div className="anim-collage-enter relative mx-auto max-w-[405px]">
                         {/* Feathered neon-lime acrylic paint stroke brushed behind collage edge */}
-                        <svg
-                            viewBox="0 0 220 260"
-                            aria-hidden="true"
-                            className="wall-ink pointer-events-none absolute -top-2 -right-5 z-0 h-52 w-40 rotate-6"
-                        >
+                        <svg viewBox="0 0 220 260" aria-hidden="true" className="pointer-events-none absolute -top-2 -right-5 z-0 h-52 w-40 rotate-6">
                             <path
                                 fill="#C8DF2D"
                                 opacity="0.82"
@@ -83,7 +79,8 @@ export function HomeHeroSection({ isAuthenticated, promotionsEnabled }: HomeHero
                             <div className="urban-torn-card urban-grain-dark p-3.5 text-[#EAE8E0]">
                                 <p className="font-display text-lg leading-tight tracking-wide text-[#C8DF2D] uppercase">
                                     VAPOR IS
-                                    <br />A CULTURE
+                                    <br />
+                                    CULTURE
                                 </p>
                                 <p className="mt-1 text-[10px] font-semibold tracking-widest text-[#A6A49B] uppercase">ENVÍOS COLOMBIA · COP</p>
                             </div>

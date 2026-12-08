@@ -3,7 +3,7 @@ import { HomeCatalogShowcase } from '@/components/storefront/HomeCatalogShowcase
 import { HomeCategoriesSection } from '@/components/storefront/HomeCategoriesSection';
 import { HomeHeroSection } from '@/components/storefront/HomeHeroSection';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
-import { CARD_IMAGE_SIZES, preloadImageBatch, SPOTLIGHT_IMAGE_SIZES, STUDIO_IMAGE_SIZES } from '@/lib/imagePreload';
+import { CARD_IMAGE_SIZES, preloadImageBatch, SPOTLIGHT_IMAGE_SIZES } from '@/lib/imagePreload';
 import { useStorefrontSession } from '@/lib/storefrontContext';
 import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -21,21 +21,17 @@ export default function Welcome({ featuredDrops, categories, activeCoupons, acti
 
     useEffect(() => {
         return preloadImageBatch(
-            [
-                ...featuredDrops.map((drop, index) => ({
-                    src: drop.imagePath,
-                    sizes: index === 0 ? SPOTLIGHT_IMAGE_SIZES : CARD_IMAGE_SIZES,
-                })),
-                { src: '/images/collage/about-studio.webp', sizes: STUDIO_IMAGE_SIZES },
-                '/images/collage/urban-hand-vape.webp',
-            ],
+            featuredDrops.slice(0, 2).map((drop, index) => ({
+                src: drop.imagePath,
+                sizes: index === 0 ? SPOTLIGHT_IMAGE_SIZES : CARD_IMAGE_SIZES,
+            })),
             { deferIdle: true },
         );
     }, [featuredDrops]);
 
     return (
         <UrbanStoreLayout cartOpenExternal={cartOpen} onCartOpenChangeExternal={setCartOpen}>
-            <Head title="Vape House · Desechables, Pods & Sales" />
+            <Head title="VAPRZ · Desechables, Equipos Pod y Sales" />
 
             <HomeHeroSection isAuthenticated={Boolean(auth.user)} promotionsEnabled={store.promotionsEnabled} />
 

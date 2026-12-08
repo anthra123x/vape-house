@@ -31,6 +31,7 @@ export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}
         inView: true,
         hovered: false,
         lastTs: 0,
+        lastPhaseLabel: 'rest' as 'raise' | 'inhale' | 'exhale' | 'rest',
     });
 
     stateRef.current.hovered = hovered;
@@ -103,7 +104,7 @@ export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}
             const rotDeg = 3.2 + (-1.6 - 3.2) * lift;
 
             let smokeOpacity = 0;
-            let smokeRightClip = 52;
+            let smokeScaleX = 0.55;
             let smokeX = -1.2;
             let smokeY = 0.6;
             let smokeScale = 0.84;
@@ -112,7 +113,7 @@ export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}
                 const eT = (p - 0.37) / (0.92 - 0.37);
                 if (eT < 0.34) {
                     const wipe = easeOutCubic(eT / 0.34);
-                    smokeRightClip = 52 * (1 - wipe);
+                    smokeScaleX = 0.55 + wipe * 0.45;
                     smokeOpacity = Math.min(0.96, easeOutCubic(eT / 0.18) * 0.96);
                     smokeX = -1.2 + wipe * 2.4;
                     smokeY = 0.6 - wipe * 1.4;
@@ -120,7 +121,7 @@ export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}
                 } else {
                     const drift = (eT - 0.34) / 0.66;
                     const easedDrift = easeOutCubic(drift);
-                    smokeRightClip = 0;
+                    smokeScaleX = 1;
                     smokeOpacity = 0.96 * Math.pow(clamp01(1 - drift), 1.45);
                     smokeX = 1.2 + easedDrift * 3.8;
                     smokeY = -0.8 - easedDrift * 3.6;
@@ -133,9 +134,9 @@ export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}
             const ambientY = -0.6 - ambientWave * 0.8;
             const ambientX = ambientWave * 0.35;
 
-            if (stageRef.current) {
+            if (stageRef.current && st.lastPhaseLabel !== phaseLabel) {
+                st.lastPhaseLabel = phaseLabel;
                 stageRef.current.setAttribute('data-phase', phaseLabel);
-                stageRef.current.setAttribute('data-smoke-opacity', smokeOpacity.toFixed(2));
             }
             if (armRef.current) {
                 armRef.current.style.transform = `translate3d(${txPct.toFixed(3)}%, ${tyPct.toFixed(3)}%, 0) rotate(${rotDeg.toFixed(2)}deg)`;
@@ -150,8 +151,7 @@ export function useStatuePuffLoop({ enabled = true }: { enabled?: boolean } = {}
             }
             if (exhaleRef.current) {
                 exhaleRef.current.style.opacity = smokeOpacity.toFixed(3);
-                exhaleRef.current.style.clipPath = `inset(0 ${smokeRightClip.toFixed(1)}% 0 0)`;
-                exhaleRef.current.style.transform = `translate3d(${smokeX.toFixed(2)}%, ${smokeY.toFixed(2)}%, 0) scale(${smokeScale.toFixed(3)})`;
+                exhaleRef.current.style.transform = `translate3d(${smokeX.toFixed(2)}%, ${smokeY.toFixed(2)}%, 0) scale(${(smokeScale * smokeScaleX).toFixed(3)}, ${smokeScale.toFixed(3)})`;
             }
         };
 

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode, RefObject } from 'react';
+import { useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type PointerEventHandler, type ReactNode, type RefObject } from 'react';
 
 export function TornEdgeDivider({ fill = '#0E0E0D', flip = false, className }: { fill?: string; flip?: boolean; className?: string }) {
     return (
@@ -105,7 +105,7 @@ export function HandUnderline({ className }: { className?: string }) {
 export function TapeStrip({ className, stripClassName }: { className?: string; stripClassName?: string }) {
     return (
         <span aria-hidden="true" className={cn('pointer-events-none block h-4 w-14', className)}>
-            <span className={cn('urban-tape-edge block h-full w-full bg-[#C8DF2D]/90 opacity-95 backdrop-blur-[1px]', stripClassName)} />
+            <span className={cn('urban-tape-edge block h-full w-full bg-[#C8DF2D]/90 opacity-95', stripClassName)} />
         </span>
     );
 }
@@ -267,7 +267,7 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
             {/* Wide soft aerosol overspray that fades completely before edge bounds */}
             <span
                 aria-hidden="true"
-                className={cn('mural-mist urban-mural-mist-dark wall-ink pointer-events-none absolute -inset-5 z-0 sm:-inset-7', layout.mistPosition)}
+                className={cn('mural-mist urban-mural-mist-dark pointer-events-none absolute -inset-5 z-0 sm:-inset-7', layout.mistPosition)}
             />
             <span
                 aria-hidden="true"
@@ -287,7 +287,7 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
             <svg
                 viewBox="0 0 120 96"
                 aria-hidden="true"
-                className={cn('mural-mist mural-lime-mist wall-ink pointer-events-none absolute z-0', layout.limeUndercoatClass)}
+                className={cn('mural-mist mural-lime-mist pointer-events-none absolute z-0', layout.limeUndercoatClass)}
             >
                 <path fill="#C8DF2D" opacity="0.96" d="M8,18 L34,9 L76,12 L108,7 L115,24 L106,48 L112,74 L92,88 L56,83 L22,90 L5,72 L11,44 Z" />
                 <circle cx="113" cy="14" r="2.2" fill="#C8DF2D" />
@@ -298,14 +298,14 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
             {/* Offset painted charcoal wall shadow layer */}
             <span
                 aria-hidden="true"
-                className="mural-mist urban-mural-panel wall-ink pointer-events-none absolute inset-x-1 top-1.5 -bottom-1.5 translate-x-1 bg-[#0D0D0C]/30"
+                className="mural-mist urban-mural-panel pointer-events-none absolute inset-x-1 top-1.5 -bottom-1.5 translate-x-1 bg-[#0D0D0C]/30"
             />
 
             {/* Crisp un-distorted aerosol splatter flecks in opposite corner */}
             <svg
                 viewBox="0 0 44 32"
                 aria-hidden="true"
-                className={cn('mural-mist wall-ink pointer-events-none absolute z-20 h-7 w-10', layout.splatterCornerClass)}
+                className={cn('mural-mist pointer-events-none absolute z-20 h-7 w-10', layout.splatterCornerClass)}
             >
                 <circle cx="10" cy="14" r="2.4" fill="#0E0E0D" opacity="0.88" />
                 <circle cx="20" cy="8" r="1.5" fill="#0E0E0D" opacity="0.75" />
@@ -319,7 +319,7 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                 viewBox="0 0 360 10"
                 preserveAspectRatio="none"
                 aria-hidden="true"
-                className="mural-mist wall-ink pointer-events-none absolute inset-x-2 -top-1.5 z-20 h-2.5 w-[calc(100%-1rem)]"
+                className="mural-mist pointer-events-none absolute inset-x-2 -top-1.5 z-20 h-2.5 w-[calc(100%-1rem)]"
             >
                 <path fill="#0E0E0D" opacity="0.86" d={layout.topBrushPath} />
             </svg>
@@ -332,9 +332,6 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                     surfaceClassName,
                 )}
             >
-                {/* Concrete plaster relief around matte black mural surface (kept subtle on perimeter) */}
-                <span aria-hidden="true" className="urban-mural-concrete pointer-events-none absolute inset-0 z-0 opacity-[0.06] mix-blend-overlay" />
-
                 {/* Sharp stencil corner registration brackets */}
                 <span
                     aria-hidden="true"
@@ -352,7 +349,7 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
             <svg
                 viewBox="0 0 96 28"
                 aria-hidden="true"
-                className={cn('mural-drips wall-ink pointer-events-none absolute -bottom-6 z-20 h-7 w-24', layout.dripPositionClass)}
+                className={cn('mural-drips pointer-events-none absolute -bottom-6 z-20 h-7 w-24', layout.dripPositionClass)}
             >
                 <path fill="#0E0E0D" opacity="0.94" d={layout.dripSvg} />
                 <circle cx="10" cy="24.5" r="1.4" fill="#0E0E0D" opacity="0.72" />
@@ -375,16 +372,28 @@ interface MuralProductCanvasProps {
     onError?: () => void;
     aspectClassName?: string;
     imgClassName?: string;
+    stageClassName?: string;
     topRightOverlay?: ReactNode;
     bottomLeftOverlay?: ReactNode;
     bottomRightOverlay?: ReactNode;
+    deviceOverlay?: ReactNode;
+    variantKey?: string | number;
+    accentHex?: string | null;
+    disableHoverZoom?: boolean;
+    stageRef?: RefObject<HTMLDivElement | null>;
+    deviceStyle?: CSSProperties;
+    floorShadowStyle?: CSSProperties;
+    onStagePointerDown?: PointerEventHandler<HTMLDivElement>;
+    onStagePointerMove?: PointerEventHandler<HTMLDivElement>;
+    onStagePointerUp?: PointerEventHandler<HTMLDivElement>;
+    onStagePointerCancel?: PointerEventHandler<HTMLDivElement>;
     style?: CSSProperties;
 }
 
 /**
- * Shared studio-lit product stage inside MuralProductFrame: elevates dark/metallic hardware
- * with a centered lime/ivory radial spotlight glow and crisp rim highlights while keeping
- * badge readability scrims restricted to the bottom edge.
+ * Clean light-studio product gallery stage inside MuralProductFrame: isolates pure-white
+ * packshot photography via mix-blend-multiply over a warm off-white surface, animating only
+ * the device plane smoothly on flavor swaps or 3D inspection.
  */
 export function MuralProductCanvas({
     src,
@@ -399,44 +408,132 @@ export function MuralProductCanvas({
     onError,
     aspectClassName = 'aspect-[4/3]',
     imgClassName,
+    stageClassName,
     topRightOverlay,
     bottomLeftOverlay,
     bottomRightOverlay,
+    deviceOverlay,
+    variantKey,
+    accentHex,
+    disableHoverZoom = false,
+    stageRef,
+    deviceStyle,
+    floorShadowStyle,
+    onStagePointerDown,
+    onStagePointerMove,
+    onStagePointerUp,
+    onStagePointerCancel,
     style,
 }: MuralProductCanvasProps) {
+    const deviceMotionRef = useRef<HTMLDivElement | null>(null);
+    const swapAnimRef = useRef<Animation | null>(null);
+    const prevVariantKeyRef = useRef(variantKey);
+
+    useEffect(() => {
+        if (variantKey === undefined || variantKey === prevVariantKeyRef.current) {
+            prevVariantKeyRef.current = variantKey;
+            return;
+        }
+        prevVariantKeyRef.current = variantKey;
+
+        const el = deviceMotionRef.current;
+        if (!el || typeof el.animate !== 'function' || typeof window === 'undefined') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        swapAnimRef.current?.cancel();
+        swapAnimRef.current = el.animate(
+            [
+                { opacity: 0.45, transform: 'perspective(900px) rotateY(-12deg) translateY(5px) scale(0.95)' },
+                { opacity: 1, transform: 'perspective(900px) rotateY(3deg) translateY(-2px) scale(1.015)', offset: 0.62 },
+                { opacity: 1, transform: 'perspective(900px) rotateY(0deg) translateY(0px) scale(1)' },
+            ],
+            {
+                duration: 430,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            },
+        );
+    }, [variantKey]);
+
     return (
-        <div style={style} className={cn('urban-product-stage mural-stencil-wipe relative w-full overflow-hidden', aspectClassName)}>
-            <img
-                ref={imgRef}
-                src={src}
-                srcSet={srcSet}
-                sizes={sizes}
-                alt={alt}
-                width={960}
-                height={717}
-                loading={loading}
-                decoding={decoding}
-                fetchPriority={fetchPriority}
-                onLoad={onLoad}
-                onError={onError}
-                className={cn(
-                    'relative z-10 h-full w-full object-cover brightness-[1.16] contrast-[1.09] saturate-[1.08] transition-[transform,filter] duration-300 ease-[var(--ease-out)] group-hover:scale-[1.035] group-hover:brightness-[1.24] group-hover:contrast-[1.12]',
-                    imgClassName,
-                )}
-            />
-            {/* Backlit studio aura accenting smoke plumes, metal bevels, and frosted bottles */}
-            <span
+        <div
+            ref={stageRef}
+            style={style}
+            onPointerDown={onStagePointerDown}
+            onPointerMove={onStagePointerMove}
+            onPointerUp={onStagePointerUp}
+            onPointerCancel={onStagePointerCancel}
+            className={cn('urban-product-stage mural-stencil-wipe relative w-full overflow-hidden', aspectClassName, stageClassName)}
+        >
+            {/* Subtle flavor studio gel lighting behind mix-blend-multiply packshot */}
+            <div
                 aria-hidden="true"
-                className="urban-product-rimlight pointer-events-none absolute inset-0 z-20 opacity-90 mix-blend-screen group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
+                style={
+                    accentHex
+                        ? {
+                              background: `radial-gradient(closest-side at 50% 48%, ${accentHex}24, transparent 74%)`,
+                          }
+                        : undefined
+                }
             />
-            {/* Subtle bottom-only readability scrim where stencil pills sit; product center stays completely unshaded */}
-            <span
+
+            {/* Soft grounding pedestal shadow tracking 3D rotation */}
+            <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#0D0D0C]/80 via-[#0D0D0C]/30 to-transparent"
+                style={floorShadowStyle}
+                className="vaper-floor-shadow pointer-events-none absolute bottom-[8%] left-1/2 z-[5] h-4 w-[38%] -translate-x-1/2 rounded-full blur-[5px]"
             />
-            {topRightOverlay && <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5">{topRightOverlay}</div>}
-            {bottomLeftOverlay && <div className="absolute bottom-3 left-3 z-30">{bottomLeftOverlay}</div>}
-            {bottomRightOverlay && <div className="absolute right-3 bottom-3 z-30">{bottomRightOverlay}</div>}
+
+            {/* Animated device plane: mix-blend-multiply sits on the transformed root so 3D rotation never shows a white box */}
+            <div style={deviceStyle} className={cn('relative z-10 h-full w-full mix-blend-multiply', deviceStyle && 'will-change-transform')}>
+                <div ref={deviceMotionRef} className="relative h-full w-full">
+                    <img
+                        ref={imgRef}
+                        src={src}
+                        srcSet={srcSet}
+                        sizes={sizes}
+                        alt={alt}
+                        width={960}
+                        height={960}
+                        loading={loading}
+                        decoding={decoding}
+                        fetchPriority={fetchPriority}
+                        onLoad={onLoad}
+                        onError={onError}
+                        draggable={false}
+                        className={cn(
+                            'h-full w-full object-contain p-5 select-none sm:p-6',
+                            !disableHoverZoom && 'transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]',
+                            imgClassName,
+                        )}
+                    />
+                </div>
+            </div>
+
+            {deviceOverlay && (
+                <div style={deviceStyle} className="pointer-events-none absolute inset-0 z-20 will-change-transform">
+                    {deviceOverlay}
+                </div>
+            )}
+
+            {topRightOverlay && <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">{topRightOverlay}</div>}
+            {bottomLeftOverlay && <div className="absolute bottom-3 left-3 z-20">{bottomLeftOverlay}</div>}
+            {bottomRightOverlay && <div className="absolute right-3 bottom-3 z-20">{bottomRightOverlay}</div>}
         </div>
+    );
+}
+
+/**
+ * Custom pod-vape with rising vapor icon used for the cart trigger instead of a generic bag/cart.
+ */
+export function VapeCartIcon({ className }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={cn('h-6 w-6', className)}>
+            <path d="M8.4 5.4C8 4 9.4 3.3 9 1.9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+            <path d="M11.4 5.6C11.1 4.4 12.2 3.8 11.9 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.68" />
+            <path d="M7.6 7.6H12.4L12.9 10.2H7.1L7.6 7.6Z" fill="currentColor" />
+            <rect x="5.75" y="10.2" width="8.5" height="11.8" rx="2" stroke="currentColor" strokeWidth="1.85" />
+            <circle cx="10" cy="17.2" r="1.1" fill="currentColor" />
+        </svg>
     );
 }

@@ -17,7 +17,7 @@
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead
-        @if (($page['component'] ?? null) === 'welcome' && empty($__inertiaSsrResponse?->body))
+        @if (($page['component'] ?? null) === 'welcome')
             <link rel="preload" as="image" href="/images/collage/hero-statue-base.webp" fetchpriority="high">
         @endif
     </head>

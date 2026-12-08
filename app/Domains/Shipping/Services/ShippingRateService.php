@@ -21,7 +21,7 @@ class ShippingRateService
         ?string $department = null,
         ?string $city = null,
     ): Collection {
-        $rates = StorefrontCache::remember('shipping:active_rates', 300, static function (): array {
+        $rates = StorefrontCache::remember('shipping:active_rates', 1800, static function (): array {
             return ShippingRate::query()
                 ->where('is_active', true)
                 ->orderBy('base_rate_cop')

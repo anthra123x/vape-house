@@ -47,7 +47,6 @@ export function HeroStatueVape() {
         <div
             ref={stageRef}
             data-phase="rest"
-            data-smoke-opacity="0.00"
             role="button"
             tabIndex={0}
             aria-label="Escultura clásica inhalando vape y exhalando vapor — pulsa para activar calada"
@@ -130,12 +129,10 @@ export function HeroStatueVape() {
                 height={1200}
                 loading="lazy"
                 decoding="async"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-[transform,opacity,clip-path]"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
                 style={{
-                    transformOrigin: '55.1% 45.7%',
+                    transformOrigin: '45% 46%',
                     opacity: 0,
-                    clipPath: 'inset(0 52% 0 0)',
-                    filter: 'drop-shadow(0 1px 4px rgba(13, 13, 12, 0.14))',
                 }}
                 draggable={false}
             />

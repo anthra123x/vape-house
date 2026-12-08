@@ -32,7 +32,7 @@ class HomePayloadService
      */
     public function getPayload(): array
     {
-        $snapshot = StorefrontCache::remember('home:payload:v2', 180, function (): array {
+        $snapshot = StorefrontCache::remember('home:payload:v2', 1800, function (): array {
             $featuredDrops = $this->catalogRepository->featuredProducts(7)
                 ->map(fn (Product $product): ProductCardData => ProductCardData::fromModel($product))
                 ->values()
