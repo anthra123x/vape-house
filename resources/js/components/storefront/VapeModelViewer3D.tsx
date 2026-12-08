@@ -1,8 +1,14 @@
-import { CAMERA_PRESETS, type CameraPresetKey, createVapeDeviceModel, disposeObject3D, type VapeModelBuildSpec } from '@/lib/vapeGeometry3d';
+import {
+    CAMERA_PRESETS,
+    type CameraPresetKey,
+    createVapeDeviceModel,
+    createVapeDeviceModelAsync,
+    disposeObject3D,
+    type VapeModelBuildSpec,
+} from '@/lib/vapeGeometry3d';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 interface VapeModelViewer3DProps {
@@ -12,6 +18,50 @@ interface VapeModelViewer3DProps {
     modelUrl?: string | null;
     onReady?: () => void;
     onFallback?: () => void;
+}
+
+/**
+ * High-contrast photography light-tent scene converted via PMREM for sharp specular
+ * highlights across brushed metals, optical glass mouthpieces, and lacquered shells.
+ */
+function createStudioSoftboxScene(): THREE.Scene {
+    const env = new THREE.Scene();
+    env.background = new THREE.Color('#191b1f');
+
+    const panels: Array<{
+        pos: [number, number, number];
+        scale: [number, number, number];
+        rotY: number;
+        rotX: number;
+        color: [number, number, number];
+    }> = [
+        // Balanced soft front fill reflector so brushed titanium front faces show bright metallic tone
+        { pos: [0.0, 0.4, 6.2], scale: [9.5, 7.5, 0.2], rotY: 0, rotX: 0, color: [1.18, 1.17, 1.15] },
+        // Tall vertical left softbox rim strip
+        { pos: [-5.0, 0.8, 2.5], scale: [1.35, 10.0, 0.2], rotY: Math.PI / 3.2, rotX: 0, color: [3.6, 3.6, 3.55] },
+        // Tall vertical right softbox specular strip
+        { pos: [5.1, 0.9, 2.6], scale: [1.45, 10.0, 0.2], rotY: -Math.PI / 3.2, rotX: 0, color: [3.8, 3.72, 3.6] },
+        // Narrow front-right accent strip for shoulder/glass catchlights
+        { pos: [2.4, 2.8, 4.8], scale: [1.1, 5.2, 0.2], rotY: -Math.PI / 7, rotX: 0.35, color: [2.1, 2.1, 2.05] },
+        // Rear rim separation strip
+        { pos: [0.0, 2.4, -5.6], scale: [8.0, 3.2, 0.2], rotY: 0, rotX: 0.22, color: [2.8, 2.85, 3.0] },
+        // Overhead diffused softbox key
+        { pos: [0.0, 6.2, 1.2], scale: [6.0, 4.2, 0.2], rotY: 0, rotX: Math.PI / 2, color: [2.9, 2.88, 2.8] },
+        // Neutral tabletop bounce card
+        { pos: [0.0, -5.2, 0.0], scale: [10.0, 10.0, 0.2], rotY: 0, rotX: -Math.PI / 2, color: [0.95, 0.92, 0.88] },
+    ];
+
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    for (const panel of panels) {
+        const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(panel.color[0], panel.color[1], panel.color[2]) });
+        const mesh = new THREE.Mesh(boxGeo, mat);
+        mesh.position.set(...panel.pos);
+        mesh.scale.set(...panel.scale);
+        mesh.rotation.set(panel.rotX, panel.rotY, 0);
+        env.add(mesh);
+    }
+
+    return env;
 }
 
 /**
@@ -65,19 +115,20 @@ export function VapeModelViewer3D({ spec, activePreset, presetNonce, modelUrl, o
         sceneRef.current = scene;
 
         const pmrem = new THREE.PMREMGenerator(renderer);
-        const roomEnv = new RoomEnvironment();
-        const envRT = pmrem.fromScene(roomEnv, 0.04);
+        const studioEnv = createStudioSoftboxScene();
+        const envRT = pmrem.fromScene(studioEnv, 0.03);
         scene.environment = envRT.texture;
+        disposeObject3D(studioEnv);
 
         const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-        keyLight.position.set(2.8, 3.6, 3.2);
+        keyLight.position.set(2.6, 3.8, 3.4);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xf6f9ff, 0.85);
-        rimLight.position.set(-3.0, 2.2, -2.6);
+        const rimLight = new THREE.DirectionalLight(0xf5f8ff, 0.95);
+        rimLight.position.set(-3.2, 2.4, -2.8);
         scene.add(rimLight);
 
-        const fillLight = new THREE.HemisphereLight(0xffffff, 0xdedad0, 0.55);
+        const fillLight = new THREE.HemisphereLight(0xffffff, 0xe5e0d4, 0.55);
         scene.add(fillLight);
 
         const camera = new THREE.PerspectiveCamera(35, initialWidth / initialHeight, 0.1, 40);
@@ -158,7 +209,6 @@ export function VapeModelViewer3D({ spec, activePreset, presetNonce, modelUrl, o
         };
 
         rafId = requestAnimationFrame(animate);
-        onReadyRef.current?.();
 
         return () => {
             cancelAnimationFrame(rafId);
@@ -172,7 +222,6 @@ export function VapeModelViewer3D({ spec, activePreset, presetNonce, modelUrl, o
             }
             scene.environment = null;
             envRT.dispose();
-            roomEnv.dispose();
             pmrem.dispose();
             renderer.dispose();
             renderer.domElement.remove();
@@ -197,6 +246,7 @@ export function VapeModelViewer3D({ spec, activePreset, presetNonce, modelUrl, o
             }
             modelGroupRef.current = nextModel;
             scene.add(nextModel);
+            onReadyRef.current?.();
         };
 
         if (modelUrl && /\.(glb|gltf)(\?.*)?$/i.test(modelUrl)) {
@@ -218,11 +268,15 @@ export function VapeModelViewer3D({ spec, activePreset, presetNonce, modelUrl, o
                 },
                 undefined,
                 () => {
-                    swapModel(createVapeDeviceModel(spec));
+                    void createVapeDeviceModelAsync(spec)
+                        .then(swapModel)
+                        .catch(() => swapModel(createVapeDeviceModel(spec)));
                 },
             );
         } else {
-            swapModel(createVapeDeviceModel(spec));
+            void createVapeDeviceModelAsync(spec)
+                .then(swapModel)
+                .catch(() => swapModel(createVapeDeviceModel(spec)));
         }
 
         return () => {
