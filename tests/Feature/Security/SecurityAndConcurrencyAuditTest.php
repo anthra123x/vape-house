@@ -672,7 +672,11 @@ class SecurityAndConcurrencyAuditTest extends TestCase
     public function test_should_protect_cart_updates_against_stock_overflow_and_inactive_variants(): void
     {
         $user = User::factory()->create();
-        $variant = ProductVariant::query()->where('is_active', true)->where('stock_quantity', '>=', 2)->firstOrFail();
+        $variant = ProductVariant::query()
+            ->where('is_active', true)
+            ->whereBetween('stock_quantity', [2, 15])
+            ->orderBy('id')
+            ->firstOrFail();
         $stock = $variant->availableStock();
 
         $this->actingAs($user);
@@ -683,7 +687,7 @@ class SecurityAndConcurrencyAuditTest extends TestCase
 
         $this->patch("/carrito/items/{$cartItem->id}", ['quantity' => $stock + 5])
             ->assertRedirect()
-            ->assertSessionHasErrors('quantity');
+            ->assertSessionHasErrors('stock');
         $this->assertSame(1, $cartItem->refresh()->quantity);
 
         $variant->update(['is_active' => false]);

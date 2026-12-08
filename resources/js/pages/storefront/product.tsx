@@ -74,7 +74,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                 </div>
 
                 <div className="grid gap-10 lg:grid-cols-12">
-                    <div className="lg:col-span-6">
+                    <div className="min-w-0 lg:col-span-6">
                         <ProductTechSpecs
                             card={card}
                             galleryPaths={product.galleryPaths}
@@ -84,7 +84,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                         />
                     </div>
 
-                    <div className="flex flex-col justify-between lg:col-span-6">
+                    <div className="flex min-w-0 flex-col justify-between lg:col-span-6">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="bg-[#0D0D0C] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-[#C8DF2D] uppercase">
@@ -135,6 +135,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                                 key={variant.id}
                                                 type="button"
                                                 disabled={outOfStock}
+                                                aria-pressed={isSelected}
                                                 onClick={() => {
                                                     setSelectedVariantId(variant.id);
                                                     setQuantity(1);
@@ -149,7 +150,9 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                                     <div className="flex items-center gap-2">
                                                         {variant.colorHex && (
                                                             <span
-                                                                className="inline-block h-3 w-3 shrink-0 rounded-full border border-[#0D0D0C]/30"
+                                                                className={`inline-block h-3 w-3 shrink-0 rounded-full border ${
+                                                                    isSelected ? 'border-white/45' : 'border-[#0D0D0C]/35'
+                                                                }`}
                                                                 style={{ backgroundColor: variant.colorHex }}
                                                             />
                                                         )}

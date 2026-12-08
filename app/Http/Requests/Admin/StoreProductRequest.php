@@ -10,6 +10,8 @@ class StoreProductRequest extends FormRequest
 {
     public const IMAGE_PATH_REGEX = '/^(?:\/(?!\/)(?!.*\.\.)[a-zA-Z0-9_\-\/]+\.(?:jpg|jpeg|png|webp)|https:\/\/[^\s]+)$/';
 
+    public const GALLERY_PATH_REGEX = '/^(?:\/(?!\/)(?!.*\.\.)[a-zA-Z0-9_\-\/]+\.(?:jpg|jpeg|png|webp|glb|gltf)|https:\/\/[^\s]+)$/';
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->isAdmin();
@@ -30,7 +32,7 @@ class StoreProductRequest extends FormRequest
             'coil_resistance' => ['nullable', 'string', 'max:32'],
             'image_path' => ['required', 'string', 'max:255', 'regex:'.self::IMAGE_PATH_REGEX],
             'gallery_paths' => ['nullable', 'array', 'max:24'],
-            'gallery_paths.*' => ['required', 'string', 'max:255', 'regex:'.self::IMAGE_PATH_REGEX],
+            'gallery_paths.*' => ['required', 'string', 'max:255', 'regex:'.self::GALLERY_PATH_REGEX],
             'badge_text' => ['nullable', 'string', 'max:48'],
             'is_featured' => ['nullable', 'boolean'],
             'flavor' => ['required', 'string', 'max:120'],
