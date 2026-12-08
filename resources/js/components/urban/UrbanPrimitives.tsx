@@ -1,3 +1,4 @@
+import { resolveStorefrontImageSrc } from '@/lib/imagePreload';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type PointerEventHandler, type ReactNode, type RefObject } from 'react';
@@ -489,7 +490,7 @@ export function MuralProductCanvas({
                 <div ref={deviceMotionRef} className="relative h-full w-full">
                     <img
                         ref={imgRef}
-                        src={src}
+                        src={resolveStorefrontImageSrc(src)}
                         srcSet={srcSet}
                         sizes={sizes}
                         alt={alt}

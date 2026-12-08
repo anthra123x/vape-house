@@ -22,14 +22,24 @@ const decodedKeys = new Set<string>();
 const inflightDecodes = new Map<string, Promise<void>>();
 const decodeListeners = new Map<string, Set<() => void>>();
 
+const PACKSHOT_CACHE_VERSION = 'v=2';
+
+export function resolveStorefrontImageSrc(src: string): string {
+    if (!src.startsWith('/images/products/') || src.includes('v=')) {
+        return src;
+    }
+    const separator = src.includes('?') ? '&' : '?';
+    return `${src}${separator}${PACKSHOT_CACHE_VERSION}`;
+}
+
 function normalizeImageKey(src?: string | null): string {
     if (!src) return '';
-    if (typeof window === 'undefined') return src;
+    if (typeof window === 'undefined') return src.split('?')[0] || src;
     try {
         const parsed = new URL(src, window.location.origin);
-        return `${parsed.pathname}${parsed.search}`;
+        return parsed.pathname;
     } catch {
-        return src;
+        return src.split('?')[0] || src;
     }
 }
 
@@ -44,10 +54,12 @@ function resolveLogicalKey(src?: string | null, sizes?: string): string {
 
 export function buildResponsiveImageProps(src?: string | null, sizes?: string): { srcSet?: string; sizes?: string } {
     if (!src) return {};
+    const resolvedFull = resolveStorefrontImageSrc(src);
     const entry = RESPONSIVE_640W_MAP[normalizeImageKey(src)];
     if (!entry) return {};
+    const resolved640 = resolveStorefrontImageSrc(entry.w640);
     return {
-        srcSet: `${entry.w640} 640w, ${src} ${entry.fullWidth}w`,
+        srcSet: `${resolved640} 640w, ${resolvedFull} ${entry.fullWidth}w`,
         sizes,
     };
 }
@@ -144,7 +156,7 @@ export function preloadAndDecodeImage(src?: string | null, sizes?: string): Prom
             settle();
         };
         img.onerror = settle;
-        img.src = src;
+        img.src = resolveStorefrontImageSrc(src);
 
         if (img.complete && img.naturalWidth > 0) {
             if (typeof img.decode === 'function') {

@@ -1,4 +1,4 @@
-import { buildResponsiveImageProps } from '@/lib/imagePreload';
+import { buildResponsiveImageProps, resolveStorefrontImageSrc } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { Link } from '@inertiajs/react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
@@ -18,7 +18,7 @@ export function CartItemRow({ item, busy, onUpdateQty, onRemove, onNavigate }: C
         <div className="flex gap-3 border border-[#0D0D0C]/20 bg-[#F4F2EA] p-3">
             <div className="h-20 w-20 shrink-0 border border-[#0D0D0C] bg-[#F7F6F1] p-1">
                 <img
-                    src={item.imagePath}
+                    src={resolveStorefrontImageSrc(item.imagePath)}
                     {...responsiveProps}
                     alt={item.productName}
                     width={80}
