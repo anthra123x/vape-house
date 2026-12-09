@@ -1,4 +1,4 @@
-import { MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
+import { InkStrokeBackdrop, InkTag, MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, PRODUCT_HERO_IMAGE_SIZES, resolveStorefrontImageSrc, useDecodedImage } from '@/lib/imagePreload';
 import { Battery, Droplet, Flame, Zap } from 'lucide-react';
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -177,7 +177,7 @@ export function ProductTechSpecs({ card, galleryPaths, coilResistance, activeSku
                             imgClassName="sm:p-8"
                             bottomRightOverlay={
                                 activeVariant && (
-                                    <span className="inline-flex items-center gap-1.5 border border-[#0D0D0C]/15 bg-[#F4F2EA]/95 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase">
+                                    <InkTag tone="soft">
                                         {activeVariant.colorHex && (
                                             <span
                                                 className="h-2 w-2 shrink-0 rounded-full border border-[#0D0D0C]/35"
@@ -185,7 +185,7 @@ export function ProductTechSpecs({ card, galleryPaths, coilResistance, activeSku
                                             />
                                         )}
                                         <span>{activeVariant.flavor}</span>
-                                    </span>
+                                    </InkTag>
                                 )
                             }
                         />
@@ -216,13 +216,16 @@ export function ProductTechSpecs({ card, galleryPaths, coilResistance, activeSku
                                     setActiveAngleIdx(idx);
                                     setZoomed(false);
                                 }}
-                                className={`flex w-24 shrink-0 cursor-pointer snap-start flex-col items-center border-2 p-1.5 transition-colors ${
-                                    isSelected
-                                        ? 'border-[#0D0D0C] bg-[#C8DF2D]/35 text-[#0D0D0C]'
-                                        : 'border-[#0D0D0C]/25 bg-[#F7F6F1] text-[#57564F] hover:border-[#0D0D0C]'
+                                className={`relative isolate flex w-24 shrink-0 cursor-pointer snap-start flex-col items-center p-2 transition-transform hover:-translate-y-0.5 ${
+                                    isSelected ? 'text-[#0D0D0C]' : 'text-[#57564F] hover:text-[#0D0D0C]'
                                 }`}
                             >
-                                <div className="flex h-14 w-full items-center justify-center overflow-hidden bg-white p-1">
+                                <InkStrokeBackdrop
+                                    tone={isSelected ? 'lime' : 'paper'}
+                                    strokeTone={isSelected ? 'ink' : 'soft'}
+                                    variant={(idx % 3) as 0 | 1 | 2}
+                                />
+                                <div className="relative z-10 flex h-14 w-full items-center justify-center overflow-hidden bg-white/85 p-1">
                                     <img
                                         src={resolveStorefrontImageSrc(anglePath)}
                                         srcSet={thumbResponsive.srcSet}
@@ -233,7 +236,9 @@ export function ProductTechSpecs({ card, galleryPaths, coilResistance, activeSku
                                         className="h-full w-full object-contain mix-blend-multiply"
                                     />
                                 </div>
-                                <span className="mt-1 w-full truncate text-center text-[9px] font-bold tracking-wider uppercase">{label}</span>
+                                <span className="relative z-10 mt-1 w-full truncate text-center text-[9px] font-bold tracking-wider uppercase">
+                                    {label}
+                                </span>
                             </button>
                         );
                     })}
@@ -241,34 +246,23 @@ export function ProductTechSpecs({ card, galleryPaths, coilResistance, activeSku
             )}
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {card.puffsCount && (
-                    <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                        <Flame className="h-4 w-4 text-[#0D0D0C]" />
-                        <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Caladas</p>
-                        <p className="font-display text-xl">{card.puffsCount.toLocaleString('es-CO')}</p>
-                    </div>
-                )}
-                {card.batteryMah && (
-                    <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                        <Battery className="h-4 w-4 text-[#0D0D0C]" />
-                        <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Batería</p>
-                        <p className="font-display text-xl">{card.batteryMah} mAh</p>
-                    </div>
-                )}
-                {card.capacityMl && (
-                    <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                        <Droplet className="h-4 w-4 text-[#0D0D0C]" />
-                        <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Capacidad</p>
-                        <p className="font-display text-xl">{card.capacityMl} ml</p>
-                    </div>
-                )}
-                {coilResistance && (
-                    <div className="border border-[#0D0D0C] bg-[#F4F2EA] p-3">
-                        <Zap className="h-4 w-4 text-[#0D0D0C]" />
-                        <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">Resistencia</p>
-                        <p className="text-sm font-bold">{coilResistance}</p>
-                    </div>
-                )}
+                {[
+                    card.puffsCount ? { label: 'Caladas', value: card.puffsCount.toLocaleString('es-CO'), Icon: Flame, compact: false } : null,
+                    card.batteryMah ? { label: 'Batería', value: `${card.batteryMah} mAh`, Icon: Battery, compact: false } : null,
+                    card.capacityMl ? { label: 'Capacidad', value: `${card.capacityMl} ml`, Icon: Droplet, compact: false } : null,
+                    coilResistance ? { label: 'Resistencia', value: coilResistance, Icon: Zap, compact: true } : null,
+                ]
+                    .filter((item): item is NonNullable<typeof item> => item !== null)
+                    .map(({ label, value, Icon, compact }, idx) => (
+                        <div key={label} className="relative isolate p-3.5">
+                            <InkStrokeBackdrop tone="paper" strokeTone="ink" variant={(idx % 3) as 0 | 1 | 2} strokeWidth={1.7} />
+                            <div className="relative z-10">
+                                <Icon className="h-4 w-4 text-[#0D0D0C]" />
+                                <p className="mt-1 text-[10px] font-bold text-[#57564F] uppercase">{label}</p>
+                                <p className={compact ? 'text-sm font-bold' : 'font-display text-xl'}>{value}</p>
+                            </div>
+                        </div>
+                    ))}
             </div>
         </div>
     );

@@ -1,5 +1,5 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
-import { BrushLink, TapeStrip } from '@/components/urban/UrbanPrimitives';
+import { BrushLink, InkStrokeBackdrop, InkTag, TapeStrip } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, STUDIO_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { Gift, ShieldCheck, Sparkles, Tag } from 'lucide-react';
@@ -72,30 +72,36 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                     {promotionsEnabled && (
                         <>
                             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                                {activeCoupons.slice(0, 2).map((coupon) => (
-                                    <div key={coupon.id} className="border border-white/15 bg-[#161614] p-3">
-                                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C8DF2D] uppercase">
-                                            <Tag className="h-3.5 w-3.5" />
-                                            <span>CÓDIGO: {coupon.code}</span>
+                                {activeCoupons.slice(0, 2).map((coupon, idx) => (
+                                    <div key={coupon.id} className="relative isolate p-3.5">
+                                        <InkStrokeBackdrop tone="dark-card" strokeTone="light" variant={(idx % 3) as 0 | 1 | 2} strokeWidth={1.5} />
+                                        <div className="relative z-10">
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C8DF2D] uppercase">
+                                                <Tag className="h-3.5 w-3.5" />
+                                                <span>CÓDIGO: {coupon.code}</span>
+                                            </div>
+                                            <p className="mt-1 text-xs font-semibold text-[#F4F2EA]">{coupon.name}</p>
+                                            <p className="mt-0.5 text-[11px] text-[#A6A49B]">Mínimo {formatCop(coupon.minOrderCop, false)} COP</p>
                                         </div>
-                                        <p className="mt-1 text-xs font-semibold text-[#F4F2EA]">{coupon.name}</p>
-                                        <p className="mt-0.5 text-[11px] text-[#A6A49B]">Mínimo {formatCop(coupon.minOrderCop, false)} COP</p>
                                     </div>
                                 ))}
                             </div>
 
                             {activeGifts.length > 0 && (
-                                <div className="mt-3 border border-[#C8DF2D]/40 bg-[#161614] p-3">
-                                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C8DF2D] uppercase">
-                                        <Gift className="h-3.5 w-3.5" />
-                                        <span>REGALOS POR COMPRA ACTIVOS</span>
-                                    </div>
-                                    <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#EAE8E0]">
-                                        {activeGifts.map((gift) => (
-                                            <span key={gift.id}>
-                                                Desde <strong>{formatCop(gift.minOrderCop, false)}</strong> → {gift.giftLabel}
-                                            </span>
-                                        ))}
+                                <div className="relative isolate mt-3 p-3.5">
+                                    <InkStrokeBackdrop tone="dark-card" strokeTone="lime" variant={2} strokeWidth={1.5} />
+                                    <div className="relative z-10">
+                                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C8DF2D] uppercase">
+                                            <Gift className="h-3.5 w-3.5" />
+                                            <span>REGALOS POR COMPRA ACTIVOS</span>
+                                        </div>
+                                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#EAE8E0]">
+                                            {activeGifts.map((gift) => (
+                                                <span key={gift.id}>
+                                                    Desde <strong>{formatCop(gift.minOrderCop, false)}</strong> → {gift.giftLabel}
+                                                </span>
+                                            ))}
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -108,10 +114,10 @@ export function HomeBenefitsSplitSection({ isAuthenticated, promotionsEnabled, a
                 <div className="grid h-full gap-6 sm:grid-cols-12">
                     <div className="flex flex-col justify-between pb-14 sm:col-span-7">
                         <div>
-                            <span className="inline-flex items-center gap-1.5 bg-[#0D0D0C] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-[#C8DF2D] uppercase">
+                            <InkTag tone="dark">
                                 {promotionsEnabled ? <Sparkles className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
                                 CUENTA VERIFICADA 18+
-                            </span>
+                            </InkTag>
                             <h2 className="font-display mt-4 text-5xl leading-[0.9] tracking-tight uppercase sm:text-6xl">
                                 ¿LISTO PARA TU PRÓXIMO PEDIDO?
                             </h2>

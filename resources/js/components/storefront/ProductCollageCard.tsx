@@ -1,5 +1,5 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
-import { MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
+import { InkStrokeBackdrop, InkTag, MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, CARD_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
@@ -83,23 +83,11 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
                         aspectClassName="aspect-[16/11]"
                         topRightOverlay={
                             <>
-                                {discountPct && (
-                                    <span className="urban-stencil-tag bg-[#C8DF2D] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
-                                        -{discountPct}%
-                                    </span>
-                                )}
-                                {badgeLabel && (
-                                    <span className="urban-stencil-tag border border-[#EAE8E0]/55 bg-[#0D0D0C]/90 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#EAE8E0] uppercase">
-                                        {badgeLabel}
-                                    </span>
-                                )}
+                                {discountPct && <InkTag tone="lime">-{discountPct}%</InkTag>}
+                                {badgeLabel && <InkTag tone="dark">{badgeLabel}</InkTag>}
                             </>
                         }
-                        bottomLeftOverlay={
-                            <span className="urban-stencil-tag bg-[#C8DF2D] px-3 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
-                                {categoryLabel}
-                            </span>
-                        }
+                        bottomLeftOverlay={<InkTag tone="lime">{categoryLabel}</InkTag>}
                     />
                 </Link>
 
@@ -121,7 +109,7 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
 
                         {product.variants.length > 0 && (
                             <div className="mt-3 flex flex-wrap gap-1.5">
-                                {product.variants.slice(0, 3).map((variant) => {
+                                {product.variants.slice(0, 3).map((variant, idx) => {
                                     const selected = activeVariant?.id === variant.id;
                                     const chipLabel =
                                         variant.nicotineMg > 0 ? `${variant.flavor} · ${variant.nicotineMg}mg` : variant.colorName || variant.flavor;
@@ -131,28 +119,33 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
                                             key={variant.id}
                                             type="button"
                                             onClick={() => setSelectedVariantId(variant.id)}
-                                            className={`inline-flex cursor-pointer items-center gap-1.5 border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
-                                                selected
-                                                    ? 'border-[#C8DF2D] bg-[#C8DF2D]/15 text-[#C8DF2D]'
-                                                    : 'border-white/15 bg-white/[0.03] text-[#B8B5AC] hover:border-white/40 hover:text-[#F4F2EA]'
+                                            className={`relative isolate inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold transition-colors ${
+                                                selected ? 'text-[#C8DF2D]' : 'text-[#B8B5AC] hover:text-[#F4F2EA]'
                                             }`}
                                         >
+                                            <InkStrokeBackdrop
+                                                tone={selected ? 'dark-card' : 'transparent'}
+                                                strokeTone={selected ? 'lime' : 'light'}
+                                                variant={(idx % 3) as 0 | 1 | 2}
+                                                strokeWidth={1.3}
+                                            />
                                             {variant.colorHex && (
                                                 <span
-                                                    className="h-2 w-2 shrink-0 rounded-full border border-white/25"
+                                                    className="relative z-10 h-2 w-2 shrink-0 rounded-full border border-white/25"
                                                     style={{ backgroundColor: variant.colorHex }}
                                                 />
                                             )}
-                                            <span>{chipLabel}</span>
+                                            <span className="relative z-10">{chipLabel}</span>
                                         </button>
                                     );
                                 })}
                                 {product.variants.length > 3 && (
                                     <Link
                                         href={route('catalog.show', product.slug)}
-                                        className="border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-[#A6A49B] hover:border-[#C8DF2D] hover:text-[#C8DF2D]"
+                                        className="relative isolate inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-[#A6A49B] hover:text-[#C8DF2D]"
                                     >
-                                        +{product.variants.length - 3}
+                                        <InkStrokeBackdrop tone="transparent" strokeTone="light" variant={1} strokeWidth={1.2} />
+                                        <span className="relative z-10">+{product.variants.length - 3}</span>
                                     </Link>
                                 )}
                             </div>
@@ -175,10 +168,11 @@ export function ProductCollageCard({ product, onAdded, revealIndex = 0, priority
                             disabled={adding || activeStock <= 0}
                             onClick={handleQuickAdd}
                             title={activeStock > 0 ? 'Agregar rápido al carrito' : 'Agotado'}
-                            className="inline-flex cursor-pointer items-center gap-1 bg-[#C8DF2D] px-3 py-1.5 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+                            className="anim-press relative isolate inline-flex cursor-pointer items-center gap-1 px-3.5 py-1.5 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            <Plus className="h-3.5 w-3.5" />
-                            {activeStock > 0 ? (adding ? '...' : 'AGREGAR') : 'AGOTADO'}
+                            <InkStrokeBackdrop tone="lime" strokeTone="ink" variant={2} strokeWidth={1.4} />
+                            <Plus className="relative z-10 h-3.5 w-3.5" />
+                            <span className="relative z-10">{activeStock > 0 ? (adding ? '...' : 'AGREGAR') : 'AGOTADO'}</span>
                         </button>
                     </div>
                 </div>

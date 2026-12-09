@@ -1,7 +1,7 @@
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
 import { ProductTechSpecs } from '@/components/storefront/ProductTechSpecs';
 import { WhatsAppInquiryAction } from '@/components/storefront/WhatsAppContact';
-import { BrushButton, LimeHighlight } from '@/components/urban/UrbanPrimitives';
+import { BrushButton, InkDivider, InkStrokeBackdrop, InkTag, LimeHighlight } from '@/components/urban/UrbanPrimitives';
 import { UrbanStoreLayout } from '@/layouts/UrbanStoreLayout';
 import { CARD_IMAGE_SIZES, preloadImageBatch, PRODUCT_HERO_IMAGE_SIZES } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
@@ -87,21 +87,16 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                     <div className="flex min-w-0 flex-col justify-between lg:col-span-6">
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="bg-[#0D0D0C] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-[#C8DF2D] uppercase">
-                                    {categoryLabel}
-                                </span>
-                                {badgeLabel && (
-                                    <span className="border border-[#0D0D0C] bg-[#C8DF2D] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-[#0D0D0C] uppercase">
-                                        {badgeLabel}
-                                    </span>
-                                )}
+                                <InkTag tone="dark">{categoryLabel}</InkTag>
+                                {badgeLabel && <InkTag tone="lime">{badgeLabel}</InkTag>}
                             </div>
 
                             <h1 className="font-display mt-3 text-4xl leading-[0.95] uppercase sm:text-5xl">{card.name}</h1>
 
                             {card.tagline && <p className="mt-2 text-sm font-semibold text-[#57564F]">{card.tagline}</p>}
 
-                            <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y-2 border-[#0D0D0C] py-4">
+                            <InkDivider className="mt-5" />
+                            <div className="flex flex-wrap items-baseline gap-3 py-3.5">
                                 <span className="font-display text-4xl text-[#0D0D0C]">
                                     <LimeHighlight>{formatCop(activeVariant?.priceCop ?? card.minPriceCop)}</LimeHighlight>
                                 </span>
@@ -112,6 +107,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                     IVA ({store.ivaRate}%) incluido
                                 </span>
                             </div>
+                            <InkDivider />
 
                             <p className="mt-5 text-sm leading-relaxed text-[#2E2E2A]">{product.description}</p>
 
@@ -126,7 +122,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                 </div>
 
                                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                                    {card.variants.map((variant) => {
+                                    {card.variants.map((variant, idx) => {
                                         const isSelected = variant.id === activeVariant?.id;
                                         const outOfStock = variant.availableStock <= 0;
 
@@ -140,13 +136,16 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                                     setSelectedVariantId(variant.id);
                                                     setQuantity(1);
                                                 }}
-                                                className={`flex cursor-pointer items-center justify-between border-2 p-3 text-left transition-all ${
-                                                    isSelected
-                                                        ? 'border-[#0D0D0C] bg-[#0D0D0C] text-[#EAE8E0]'
-                                                        : 'border-[#0D0D0C]/30 bg-[#F4F2EA] text-[#111110] hover:border-[#0D0D0C]'
+                                                className={`anim-press relative isolate flex cursor-pointer items-center justify-between p-3.5 text-left transition-transform hover:-translate-y-0.5 ${
+                                                    isSelected ? 'text-[#EAE8E0]' : 'text-[#111110]'
                                                 } ${outOfStock ? 'cursor-not-allowed opacity-45' : ''}`}
                                             >
-                                                <div className="min-w-0">
+                                                <InkStrokeBackdrop
+                                                    tone={isSelected ? 'dark' : 'paper'}
+                                                    strokeTone={isSelected ? 'ink' : 'soft'}
+                                                    variant={(idx % 3) as 0 | 1 | 2}
+                                                />
+                                                <div className="relative z-10 min-w-0">
                                                     <div className="flex items-center gap-2">
                                                         {variant.colorHex && (
                                                             <span
@@ -162,7 +161,7 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                                                         {variant.nicotineMg}mg · {formatCop(variant.priceCop, false)}
                                                     </p>
                                                 </div>
-                                                {isSelected && <Check className="h-4 w-4 shrink-0 text-[#C8DF2D]" />}
+                                                {isSelected && <Check className="relative z-10 h-4 w-4 shrink-0 text-[#C8DF2D]" />}
                                             </button>
                                         );
                                     })}
@@ -170,20 +169,21 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                             </div>
 
                             <div className="mt-7 flex flex-wrap items-center gap-4">
-                                <div className="inline-flex items-center border-2 border-[#0D0D0C] bg-[#F4F2EA]">
+                                <div className="relative isolate inline-flex items-center px-0.5">
+                                    <InkStrokeBackdrop tone="paper" strokeTone="ink" variant={1} strokeWidth={1.8} />
                                     <button
                                         type="button"
                                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center hover:bg-[#DFDDD3]"
+                                        className="relative z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center transition-colors hover:bg-[#0D0D0C]/8"
                                         aria-label="Restar unidad"
                                     >
                                         <Minus className="h-4 w-4" />
                                     </button>
-                                    <span className="px-4 text-sm font-bold">{quantity}</span>
+                                    <span className="relative z-10 px-4 text-sm font-bold">{quantity}</span>
                                     <button
                                         type="button"
                                         onClick={() => setQuantity((q) => Math.min(activeVariant?.availableStock ?? 1, q + 1))}
-                                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center hover:bg-[#DFDDD3]"
+                                        className="relative z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center transition-colors hover:bg-[#0D0D0C]/8"
                                         aria-label="Sumar unidad"
                                     >
                                         <Plus className="h-4 w-4" />
@@ -202,9 +202,10 @@ export default function ProductShow({ product, related }: ProductShowProps) {
 
                             <WhatsAppInquiryAction whatsapp={store.whatsapp} productName={card.name} variantLabel={activeVariant?.flavor} />
 
-                            <div className="mt-5 flex items-start gap-2.5 border border-[#0D0D0C]/20 bg-[#DFDDD3] p-3 text-xs text-[#43423C]">
-                                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#0D0D0C]" />
-                                <span>
+                            <div className="relative isolate mt-5 flex items-start gap-2.5 p-3.5 text-xs text-[#43423C]">
+                                <InkStrokeBackdrop tone="muted" strokeTone="soft" variant={2} strokeWidth={1.5} />
+                                <ShieldAlert className="relative z-10 mt-0.5 h-4 w-4 shrink-0 text-[#0D0D0C]" />
+                                <span className="relative z-10">
                                     Venta regulada {store.minAge}+ (Ley 2354/2024). Al entregar se verifica cédula física original. Consulta{' '}
                                     <Link href={route('legal.retract')} className="font-bold text-[#0D0D0C] underline">
                                         derecho de retracto
@@ -217,7 +218,8 @@ export default function ProductShow({ product, related }: ProductShowProps) {
                 </div>
 
                 {related.length > 0 && (
-                    <div className="mt-16 border-t-2 border-[#0D0D0C] pt-12">
+                    <div className="mt-16 pt-2">
+                        <InkDivider className="mb-10" />
                         <h2 className="font-display mb-6 text-3xl uppercase">
                             TAMBIÉN TE PUEDE <LimeHighlight>INTERESAR</LimeHighlight>
                         </h2>

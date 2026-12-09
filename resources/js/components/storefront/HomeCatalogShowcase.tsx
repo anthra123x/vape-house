@@ -1,6 +1,6 @@
 import { HomeDropSpotlight } from '@/components/storefront/HomeDropSpotlight';
 import { ProductCollageCard } from '@/components/storefront/ProductCollageCard';
-import { BrushLink, LimeHighlight, ScribbleArrow } from '@/components/urban/UrbanPrimitives';
+import { BrushLink, InkDivider, InkStrokeBackdrop, LimeHighlight, ScribbleArrow } from '@/components/urban/UrbanPrimitives';
 import { localizeCategoryName } from '@/lib/storefrontLabels';
 import { Link } from '@inertiajs/react';
 import { type TouchEvent, useEffect, useRef, useState } from 'react';
@@ -111,37 +111,51 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                 </div>
 
                 {showcaseCategories.length > 0 && (
-                    <div className="no-scrollbar mb-8 flex flex-nowrap items-center gap-2.5 overflow-x-auto border-y border-[#0D0D0C]/15 py-3.5 sm:flex-wrap">
-                        <button
-                            type="button"
-                            onClick={() => handleSelectCategory('all')}
-                            className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center px-4 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-colors ${
-                                activeCategory === 'all'
-                                    ? 'urban-brush-btn bg-[#0D0D0C] text-[#C8DF2D]'
-                                    : 'border border-[#0D0D0C]/30 bg-transparent text-[#111110] hover:border-[#0D0D0C]'
-                            }`}
-                        >
-                            TODAS ({featuredDrops.length})
-                        </button>
-                        {showcaseCategories.map((cat) => {
-                            const count = featuredDrops.filter((drop) => drop.categorySlug === cat.slug).length;
-                            const active = activeCategory === cat.slug;
+                    <div className="mb-8">
+                        <InkDivider tone="soft" />
+                        <div className="no-scrollbar flex flex-nowrap items-center gap-2.5 overflow-x-auto py-3.5 sm:flex-wrap">
+                            <button
+                                type="button"
+                                onClick={() => handleSelectCategory('all')}
+                                className={`relative isolate inline-flex min-h-[40px] shrink-0 cursor-pointer items-center px-4 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-transform hover:-translate-y-0.5 ${
+                                    activeCategory === 'all' ? 'text-[#C8DF2D]' : 'text-[#111110]'
+                                }`}
+                            >
+                                <InkStrokeBackdrop
+                                    tone={activeCategory === 'all' ? 'dark' : 'transparent'}
+                                    strokeTone={activeCategory === 'all' ? 'ink' : 'soft'}
+                                    variant={0}
+                                    strokeWidth={1.6}
+                                />
+                                <span className="relative z-10">TODAS ({featuredDrops.length})</span>
+                            </button>
+                            {showcaseCategories.map((cat, idx) => {
+                                const count = featuredDrops.filter((drop) => drop.categorySlug === cat.slug).length;
+                                const active = activeCategory === cat.slug;
 
-                            return (
-                                <button
-                                    key={cat.id}
-                                    type="button"
-                                    onClick={() => handleSelectCategory(cat.slug)}
-                                    className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center px-4 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-colors ${
-                                        active
-                                            ? 'urban-brush-btn bg-[#0D0D0C] text-[#C8DF2D]'
-                                            : 'border border-[#0D0D0C]/30 bg-transparent text-[#111110] hover:border-[#0D0D0C]'
-                                    }`}
-                                >
-                                    {localizeCategoryName(cat.name)} ({count})
-                                </button>
-                            );
-                        })}
+                                return (
+                                    <button
+                                        key={cat.id}
+                                        type="button"
+                                        onClick={() => handleSelectCategory(cat.slug)}
+                                        className={`relative isolate inline-flex min-h-[40px] shrink-0 cursor-pointer items-center px-4 py-1.5 text-[11px] font-bold tracking-[0.13em] uppercase transition-transform hover:-translate-y-0.5 ${
+                                            active ? 'text-[#C8DF2D]' : 'text-[#111110]'
+                                        }`}
+                                    >
+                                        <InkStrokeBackdrop
+                                            tone={active ? 'dark' : 'transparent'}
+                                            strokeTone={active ? 'ink' : 'soft'}
+                                            variant={((idx + 1) % 3) as 0 | 1 | 2}
+                                            strokeWidth={1.6}
+                                        />
+                                        <span className="relative z-10">
+                                            {localizeCategoryName(cat.name)} ({count})
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <InkDivider tone="soft" />
                     </div>
                 )}
 
@@ -200,7 +214,8 @@ export function HomeCatalogShowcase({ featuredDrops, categories, onAdded }: Home
                     </div>
                 )}
 
-                <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t-2 border-[#0D0D0C] pt-6 sm:mt-12 sm:flex-row sm:items-center">
+                <InkDivider className="mt-10 sm:mt-12" />
+                <div className="flex flex-col items-start justify-between gap-4 pt-6 sm:flex-row sm:items-center">
                     <p className="text-xs font-medium text-[#3C3B36]">
                         ¿Buscas más referencias, concentraciones de nicotina o filtros por marca? Explora la vitrina completa con precios en COP.
                     </p>

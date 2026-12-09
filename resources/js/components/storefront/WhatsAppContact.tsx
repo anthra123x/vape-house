@@ -1,3 +1,4 @@
+import { InkDivider, InkStrokeBackdrop, InkTag } from '@/components/urban/UrbanPrimitives';
 import { type StoreWhatsappConfig } from '@/types';
 import { Mail, MessageCircle, X } from 'lucide-react';
 import { useState } from 'react';
@@ -43,12 +44,13 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Contactar por WhatsApp"
-                    className="anim-press inline-flex h-11 w-11 items-center justify-center border-2 border-[#0D0D0C] bg-[#0D0D0C] text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase shadow-[4px_4px_0px_0px_#C8DF2D] transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C] sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5"
+                    className="anim-press relative isolate inline-flex h-11 w-11 items-center justify-center text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase transition-transform hover:-translate-y-0.5 sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5"
                 >
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-[#0D0D0C]">
+                    <InkStrokeBackdrop tone="dark" strokeTone="lime" variant={0} />
+                    <span className="relative z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-[#0D0D0C]">
                         <MessageCircle className="h-3.5 w-3.5" />
                     </span>
-                    <span className="hidden sm:inline">WHATSAPP</span>
+                    <span className="relative z-10 hidden sm:inline">WHATSAPP</span>
                 </a>
             </div>
         );
@@ -57,16 +59,11 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
     return (
         <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-2.5 sm:right-6 sm:bottom-6">
             {open && (
-                <div
-                    role="region"
-                    aria-label="Contacto por WhatsApp"
-                    className="w-[290px] border-2 border-[#0D0D0C] bg-[#F4F2EA] p-4 text-[#0D0D0C] shadow-[8px_8px_0px_0px_#0D0D0C]"
-                >
-                    <div className="flex items-start justify-between gap-2">
+                <div role="region" aria-label="Contacto por WhatsApp" className="relative isolate w-[290px] p-4 text-[#0D0D0C]">
+                    <InkStrokeBackdrop tone="paper" strokeTone="ink" variant={2} />
+                    <div className="relative z-10 flex items-start justify-between gap-2">
                         <div>
-                            <span className="inline-block bg-[#C8DF2D] px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-[#0D0D0C] uppercase">
-                                PRÓXIMAMENTE
-                            </span>
+                            <InkTag tone="lime">PRÓXIMAMENTE</InkTag>
                             <h3 className="font-display mt-1.5 text-xl tracking-tight uppercase">WHATSAPP VAPRZ</h3>
                         </div>
                         <button
@@ -79,18 +76,20 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
                         </button>
                     </div>
 
-                    <p className="mt-2 text-xs leading-relaxed text-[#3C3B36]">
+                    <p className="relative z-10 mt-2 text-xs leading-relaxed text-[#3C3B36]">
                         Estamos habilitando nuestra línea oficial de WhatsApp para asesoría directa en sabores, disponibilidad y seguimiento de
                         envíos.
                     </p>
 
-                    <div className="mt-3 border-t border-[#0D0D0C]/15 pt-3">
+                    <InkDivider tone="soft" className="relative z-10 mt-3 mb-2.5" />
+                    <div className="relative z-10">
                         <a
                             href={`mailto:${whatsapp.contactEmail}`}
-                            className="inline-flex w-full items-center justify-center gap-2 border border-[#0D0D0C] bg-[#0D0D0C] px-3 py-2 text-[11px] font-bold tracking-[0.12em] text-[#C8DF2D] uppercase transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C]"
+                            className="relative isolate inline-flex w-full items-center justify-center gap-2 px-3 py-2 text-[11px] font-bold tracking-[0.12em] text-[#C8DF2D] uppercase transition-transform hover:-translate-y-0.5"
                         >
-                            <Mail className="h-3.5 w-3.5" />
-                            <span>{whatsapp.contactEmail}</span>
+                            <InkStrokeBackdrop tone="dark" strokeTone="ink" variant={1} />
+                            <Mail className="relative z-10 h-3.5 w-3.5" />
+                            <span className="relative z-10">{whatsapp.contactEmail}</span>
                         </a>
                     </div>
                 </div>
@@ -101,12 +100,13 @@ export function WhatsAppFloatingWidget({ whatsapp, open, onOpenChange }: WhatsAp
                 onClick={() => onOpenChange(!open)}
                 aria-expanded={open}
                 aria-label="Contacto por WhatsApp"
-                className="anim-press inline-flex h-11 w-11 cursor-pointer items-center justify-center border-2 border-[#0D0D0C] bg-[#0D0D0C] text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase shadow-[4px_4px_0px_0px_#C8DF2D] transition-colors hover:bg-[#C8DF2D] hover:text-[#0D0D0C] sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5"
+                className="anim-press relative isolate inline-flex h-11 w-11 cursor-pointer items-center justify-center text-xs font-bold tracking-[0.14em] text-[#EAE8E0] uppercase transition-transform hover:-translate-y-0.5 sm:w-auto sm:gap-2.5 sm:px-4 sm:py-2.5"
             >
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-[#0D0D0C]">
+                <InkStrokeBackdrop tone="dark" strokeTone="lime" variant={0} />
+                <span className="relative z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#25D366] text-[#0D0D0C]">
                     <MessageCircle className="h-3.5 w-3.5" />
                 </span>
-                <span className="hidden sm:inline">WHATSAPP</span>
+                <span className="relative z-10 hidden sm:inline">WHATSAPP</span>
             </button>
         </div>
     );
@@ -130,10 +130,11 @@ export function WhatsAppInquiryAction({ whatsapp, productName, variantLabel, onU
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="anim-press mt-3 flex w-full items-center justify-center gap-2 border-2 border-[#0D0D0C] bg-[#F4F2EA] px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase transition-colors hover:bg-[#C8DF2D]"
+                className="anim-press relative isolate mt-3 flex w-full items-center justify-center gap-2 px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase transition-transform hover:-translate-y-0.5"
             >
-                <MessageCircle className="h-4 w-4 text-[#16A34A]" />
-                <span>CONSULTAR ESTE PRODUCTO POR WHATSAPP</span>
+                <InkStrokeBackdrop tone="paper" strokeTone="ink" variant={0} />
+                <MessageCircle className="relative z-10 h-4 w-4 text-[#16A34A]" />
+                <span className="relative z-10">CONSULTAR ESTE PRODUCTO POR WHATSAPP</span>
             </a>
         );
     }
@@ -146,19 +147,23 @@ export function WhatsAppInquiryAction({ whatsapp, productName, variantLabel, onU
                     setNoticeOpen((prev) => !prev);
                     onUnavailableClick?.();
                 }}
-                className="anim-press flex w-full cursor-pointer items-center justify-center gap-2 border-2 border-[#0D0D0C] bg-[#F4F2EA] px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase transition-colors hover:bg-[#C8DF2D]"
+                className="anim-press relative isolate flex w-full cursor-pointer items-center justify-center gap-2 px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase transition-transform hover:-translate-y-0.5"
             >
-                <MessageCircle className="h-4 w-4 text-[#16A34A]" />
-                <span>CONSULTAR POR WHATSAPP (PRÓXIMAMENTE)</span>
+                <InkStrokeBackdrop tone="paper" strokeTone="ink" variant={0} />
+                <MessageCircle className="relative z-10 h-4 w-4 text-[#16A34A]" />
+                <span className="relative z-10">CONSULTAR POR WHATSAPP (PRÓXIMAMENTE)</span>
             </button>
             {noticeOpen && (
-                <p className="mt-2 border border-[#0D0D0C]/20 bg-[#F4F2EA] px-3 py-2 text-xs text-[#3C3B36]">
-                    Línea WhatsApp en activación. Mientras tanto escríbenos a{' '}
-                    <a href={`mailto:${whatsapp.contactEmail}`} className="font-bold text-[#0D0D0C] underline">
-                        {whatsapp.contactEmail}
-                    </a>
-                    .
-                </p>
+                <div className="relative isolate mt-2 px-3 py-2 text-xs text-[#3C3B36]">
+                    <InkStrokeBackdrop tone="paper" strokeTone="soft" variant={1} strokeWidth={1.4} />
+                    <p className="relative z-10">
+                        Línea WhatsApp en activación. Mientras tanto escríbenos a{' '}
+                        <a href={`mailto:${whatsapp.contactEmail}`} className="font-bold text-[#0D0D0C] underline">
+                            {whatsapp.contactEmail}
+                        </a>
+                        .
+                    </p>
+                </div>
             )}
         </div>
     );

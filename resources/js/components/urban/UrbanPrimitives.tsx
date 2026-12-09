@@ -342,15 +342,17 @@ export function MuralProductFrame({ variant = 'card', dripVariant = 0, className
                     surfaceClassName,
                 )}
             >
-                {/* Sharp stencil corner registration brackets */}
-                <span
+                {/* Hand-brushed stencil corner marks */}
+                <svg viewBox="0 0 18 18" aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 z-20 h-3.5 w-3.5 text-[#C8DF2D]">
+                    <path d="M2,15 Q1.5,6 2.5,2.2 Q8,1.5 16,2.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+                <svg
+                    viewBox="0 0 18 18"
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1.5 left-1.5 z-20 h-3 w-3 border-t-2 border-l-2 border-[#C8DF2D]"
-                />
-                <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 h-3 w-3 border-r-2 border-b-2 border-[#C8DF2D]/60"
-                />
+                    className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 h-3.5 w-3.5 text-[#C8DF2D]/70"
+                >
+                    <path d="M16,3 Q16.5,11 15.2,15.5 Q9,16.5 2,15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
 
                 <div className="relative z-10 flex flex-1 flex-col">{children}</div>
             </div>
@@ -527,5 +529,178 @@ export function VapeCartIcon({ className }: { className?: string }) {
             <rect x="5.75" y="10.2" width="8.5" height="11.8" rx="2" stroke="currentColor" strokeWidth="1.85" />
             <circle cx="10" cy="17.2" r="1.1" fill="currentColor" />
         </svg>
+    );
+}
+
+type InkSurfaceTone = 'paper' | 'paper-alt' | 'muted' | 'dark' | 'dark-card' | 'lime' | 'transparent';
+type InkStrokeTone = 'ink' | 'soft' | 'lime' | 'light';
+type InkShapeVariant = 0 | 1 | 2;
+
+const INK_FILL_COLOR: Record<InkSurfaceTone, string> = {
+    paper: '#F4F2EA',
+    'paper-alt': '#EAE8E0',
+    muted: '#DFDDD3',
+    dark: '#0D0D0C',
+    'dark-card': '#161614',
+    lime: '#C8DF2D',
+    transparent: 'transparent',
+};
+
+const INK_STROKE_COLOR: Record<InkStrokeTone, { color: string; opacity: number; accentOpacity: number }> = {
+    ink: { color: '#0D0D0C', opacity: 0.92, accentOpacity: 0.36 },
+    soft: { color: '#0D0D0C', opacity: 0.34, accentOpacity: 0.16 },
+    lime: { color: '#C8DF2D', opacity: 0.9, accentOpacity: 0.42 },
+    light: { color: '#EAE8E0', opacity: 0.24, accentOpacity: 0.12 },
+};
+
+const INK_SHAPE_PATHS: Record<InkShapeVariant, { outer: string; accent: string }> = {
+    0: {
+        outer: 'M4,5 Q64,2 128,4.2 T235,3.5 Q238,44 235.5,91.5 Q162,94.5 92,91.8 T4.2,92.5 Q2,52 4,5 Z',
+        accent: 'M14,91.5 Q82,94.8 186,92.2 M234,12 Q237.2,48 234.8,82',
+    },
+    1: {
+        outer: 'M3.5,3.8 Q78,6.2 156,2.8 T236,5.2 Q234.2,48 236.2,90.5 Q148,93.2 76,90.8 T3.8,92.8 Q5.4,48 3.5,3.8 Z',
+        accent: 'M10,4.5 Q96,1.8 172,4.2 M4.2,24 Q2.2,60 4.8,84',
+    },
+    2: {
+        outer: 'M5.2,4.6 Q58,2.2 138,5.1 T234.8,4.2 Q237.8,52 234.2,92.2 Q156,89.8 84,93.5 T4.5,90.8 Q2.2,46 5.2,4.6 Z',
+        accent: 'M26,4.2 Q132,1.9 224,4.8 M22,92.6 Q112,95.2 214,91.8',
+    },
+};
+
+/**
+ * Renders a hand-brushed organic fill and ink contour backdrop inside any card, button,
+ * or control without disturbing native element layout, click, or focus semantics.
+ */
+export function InkStrokeBackdrop({
+    tone = 'paper',
+    strokeTone = 'ink',
+    variant = 0,
+    strokeWidth = 1.9,
+    className,
+}: {
+    tone?: InkSurfaceTone;
+    strokeTone?: InkStrokeTone;
+    variant?: InkShapeVariant;
+    strokeWidth?: number;
+    className?: string;
+}) {
+    const paths = INK_SHAPE_PATHS[variant];
+    const strokeCfg = INK_STROKE_COLOR[strokeTone];
+
+    return (
+        <svg
+            viewBox="0 0 240 96"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className={cn('pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible', className)}
+        >
+            <path
+                d={paths.outer}
+                fill={INK_FILL_COLOR[tone]}
+                stroke={strokeCfg.color}
+                strokeOpacity={strokeCfg.opacity}
+                strokeWidth={strokeWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+            />
+            <path
+                d={paths.accent}
+                fill="none"
+                stroke={strokeCfg.color}
+                strokeOpacity={strokeCfg.accentOpacity}
+                strokeWidth={Math.max(1.1, strokeWidth - 0.65)}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+            />
+        </svg>
+    );
+}
+
+const INK_DIVIDER_TONES: Record<InkStrokeTone, string> = {
+    ink: '#0D0D0C',
+    soft: 'rgba(13, 13, 12, 0.28)',
+    lime: '#C8DF2D',
+    light: 'rgba(234, 232, 224, 0.22)',
+};
+
+/**
+ * Dry-brush ink horizontal divider replacing ruler-straight CSS borders.
+ */
+export function InkDivider({ tone = 'ink', className }: { tone?: InkStrokeTone; className?: string }) {
+    const color = INK_DIVIDER_TONES[tone];
+
+    return (
+        <div aria-hidden="true" className={cn('pointer-events-none w-full select-none', className)}>
+            <svg viewBox="0 0 600 10" preserveAspectRatio="none" className="block h-2.5 w-full overflow-visible">
+                <path
+                    d="M1,5.2 Q142,2.8 296,5.6 T598,4.4"
+                    fill="none"
+                    stroke={color}
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                />
+                <path
+                    d="M28,7.4 Q190,5.8 392,7.8 T566,6.6"
+                    fill="none"
+                    stroke={color}
+                    strokeOpacity="0.45"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                />
+            </svg>
+        </div>
+    );
+}
+
+const INK_TAG_STYLES: Record<'dark' | 'lime' | 'paper' | 'soft', { fill: string; stroke: string; text: string }> = {
+    dark: { fill: '#0D0D0C', stroke: '#0D0D0C', text: 'text-[#C8DF2D]' },
+    lime: { fill: '#C8DF2D', stroke: '#0D0D0C', text: 'text-[#0D0D0C]' },
+    paper: { fill: '#EAE8E0', stroke: 'rgba(13,13,12,0.45)', text: 'text-[#0D0D0C]' },
+    soft: { fill: '#F4F2EA', stroke: 'rgba(13,13,12,0.28)', text: 'text-[#0D0D0C]' },
+};
+
+/**
+ * Hand-painted brush tag badge replacing sharp 90-degree rectangular pills.
+ */
+export function InkTag({
+    tone = 'dark',
+    className,
+    children,
+}: {
+    tone?: 'dark' | 'lime' | 'paper' | 'soft';
+    className?: string;
+    children: ReactNode;
+}) {
+    const cfg = INK_TAG_STYLES[tone];
+
+    return (
+        <span
+            className={cn(
+                'relative isolate inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-bold tracking-[0.14em] uppercase',
+                cfg.text,
+                className,
+            )}
+        >
+            <svg
+                viewBox="0 0 180 42"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+            >
+                <path
+                    d="M5,6 Q48,2 96,4.5 T174,5 Q178,20 173,37 Q112,40 54,37.5 T4,36.5 Q1,21 5,6 Z"
+                    fill={cfg.fill}
+                    stroke={cfg.stroke}
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                />
+            </svg>
+            <span className="relative z-10 inline-flex items-center gap-1.5">{children}</span>
+        </span>
     );
 }

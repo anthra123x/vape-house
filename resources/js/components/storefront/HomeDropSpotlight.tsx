@@ -1,5 +1,5 @@
 import { RevealOnce } from '@/components/urban/RevealOnce';
-import { BrushButton, MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
+import { BrushButton, InkDivider, InkStrokeBackdrop, InkTag, MuralProductCanvas, MuralProductFrame } from '@/components/urban/UrbanPrimitives';
 import { buildResponsiveImageProps, SPOTLIGHT_IMAGE_SIZES, useDecodedImage } from '@/lib/imagePreload';
 import { formatCop } from '@/lib/money';
 import { ensureCsrfCookie } from '@/lib/storefrontContext';
@@ -92,14 +92,10 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                         )}
                                     </>
                                 }
-                                bottomLeftOverlay={
-                                    <span className="urban-stencil-tag bg-[#C8DF2D] px-3.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#0D0D0C] uppercase shadow-[2px_2px_0px_#0D0D0C]">
-                                        DESTACADO · {categoryLabel}
-                                    </span>
-                                }
+                                bottomLeftOverlay={<InkTag tone="lime">DESTACADO · {categoryLabel}</InkTag>}
                                 bottomRightOverlay={
                                     activeVariant && (
-                                        <span className="inline-flex items-center gap-1.5 border border-[#0D0D0C]/20 bg-[#F4F2EA]/95 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#0D0D0C] uppercase">
+                                        <InkTag tone="soft">
                                             {activeVariant.colorHex && (
                                                 <span
                                                     className="h-2 w-2 shrink-0 rounded-full border border-[#0D0D0C]/30"
@@ -107,7 +103,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                                 />
                                             )}
                                             <span className="max-w-[140px] truncate">{activeVariant.flavor}</span>
-                                        </span>
+                                        </InkTag>
                                     )
                                 }
                             />
@@ -116,8 +112,9 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                 </div>
 
                 {/* Right Spec & Flavor Selection Sheet */}
-                <div className="mural-spec-sheet flex flex-col justify-between border-y-2 border-[#0D0D0C]/40 bg-transparent px-1 py-6 text-[#0D0D0C] sm:px-4 sm:py-8 lg:col-span-6">
+                <div className="mural-spec-sheet flex flex-col justify-between bg-transparent px-1 py-2 text-[#0D0D0C] sm:px-4 sm:py-4 lg:col-span-6">
                     <div>
+                        <InkDivider tone="soft" className="mb-5" />
                         <p className="text-[11px] font-bold tracking-[0.18em] text-[#57564F] uppercase">
                             {product.brandName} · {categoryLabel}
                         </p>
@@ -135,12 +132,9 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                         {specs.length > 0 && (
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {specs.map((spec) => (
-                                    <span
-                                        key={spec}
-                                        className="border border-[#0D0D0C]/30 bg-[#EAE8E0] px-2.5 py-1 text-[11px] font-bold tracking-[0.12em] text-[#0D0D0C] uppercase"
-                                    >
+                                    <InkTag key={spec} tone="paper">
                                         {spec}
-                                    </span>
+                                    </InkTag>
                                 ))}
                             </div>
                         )}
@@ -152,7 +146,7 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                     Sabor / Variante seleccionada ({product.variants.length})
                                 </p>
                                 <div className="mt-2.5 flex flex-wrap gap-2">
-                                    {product.variants.map((variant) => {
+                                    {product.variants.map((variant, idx) => {
                                         const isSelected = activeVariant?.id === variant.id;
                                         const label =
                                             variant.nicotineMg > 0
@@ -165,20 +159,21 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                                                 type="button"
                                                 disabled={variant.availableStock <= 0}
                                                 onClick={() => setSelectedVariantId(variant.id)}
-                                                className={`anim-press inline-flex min-h-[40px] cursor-pointer items-center gap-2 border-2 px-3 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                                                    isSelected
-                                                        ? 'border-[#0D0D0C] bg-[#C8DF2D] text-[#0D0D0C]'
-                                                        : 'border-[#0D0D0C]/25 bg-[#EAE8E0] text-[#111110] hover:border-[#0D0D0C]'
-                                                }`}
+                                                className="anim-press relative isolate inline-flex min-h-[40px] cursor-pointer items-center gap-2 px-3.5 py-1.5 text-xs font-bold text-[#0D0D0C] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
                                             >
+                                                <InkStrokeBackdrop
+                                                    tone={isSelected ? 'lime' : 'paper-alt'}
+                                                    strokeTone={isSelected ? 'ink' : 'soft'}
+                                                    variant={(idx % 3) as 0 | 1 | 2}
+                                                />
                                                 {variant.colorHex && (
                                                     <span
-                                                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#0D0D0C]/40"
+                                                        className="relative z-10 h-2.5 w-2.5 shrink-0 rounded-full border border-[#0D0D0C]/40"
                                                         style={{ backgroundColor: variant.colorHex }}
                                                     />
                                                 )}
-                                                <span>{label}</span>
-                                                {isSelected && <Check className="h-3.5 w-3.5" />}
+                                                <span className="relative z-10">{label}</span>
+                                                {isSelected && <Check className="relative z-10 h-3.5 w-3.5" />}
                                             </button>
                                         );
                                     })}
@@ -187,29 +182,35 @@ export function HomeDropSpotlight({ product, onAdded }: HomeDropSpotlightProps) 
                         )}
                     </div>
 
-                    <div className="mt-7 flex flex-col gap-4 border-t-2 border-[#0D0D0C]/15 pt-5 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                            <div className="flex items-baseline gap-2.5">
-                                <span className="font-display text-4xl leading-none tracking-tight text-[#0D0D0C]">{formatCop(priceCop, false)}</span>
-                                <span className="text-xs font-bold tracking-wider text-[#57564F] uppercase">COP</span>
+                    <div className="mt-7 pt-2">
+                        <InkDivider tone="soft" className="mb-5" />
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <div className="flex items-baseline gap-2.5">
+                                    <span className="font-display text-4xl leading-none tracking-tight text-[#0D0D0C]">
+                                        {formatCop(priceCop, false)}
+                                    </span>
+                                    <span className="text-xs font-bold tracking-wider text-[#57564F] uppercase">COP</span>
+                                </div>
+                                {compareAtCop && compareAtCop > priceCop && (
+                                    <p className="mt-1 text-xs text-[#6B6961] line-through">{formatCop(compareAtCop)}</p>
+                                )}
                             </div>
-                            {compareAtCop && compareAtCop > priceCop && (
-                                <p className="mt-1 text-xs text-[#6B6961] line-through">{formatCop(compareAtCop)}</p>
-                            )}
-                        </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
-                            <BrushButton type="button" disabled={adding || stock <= 0} onClick={handleAddSpotlight} className="w-full sm:w-auto">
-                                {stock > 0 ? (adding ? 'AGREGANDO...' : 'AGREGAR AL CARRITO') : 'AGOTADO'}
-                            </BrushButton>
-                            <Link
-                                href={route('catalog.show', product.slug)}
-                                className="inline-flex items-center gap-1.5 border-b-2 border-[#0D0D0C] pb-1 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase hover:text-[#57564F]"
-                            >
-                                <span>VER FICHA</span>
-                                <ArrowUpRight className="h-3.5 w-3.5" />
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <BrushButton type="button" disabled={adding || stock <= 0} onClick={handleAddSpotlight} className="w-full sm:w-auto">
+                                    {stock > 0 ? (adding ? 'AGREGANDO...' : 'AGREGAR AL CARRITO') : 'AGOTADO'}
+                                </BrushButton>
+                                <Link
+                                    href={route('catalog.show', product.slug)}
+                                    className="inline-flex items-center gap-1.5 border-b-2 border-[#0D0D0C] pb-1 text-xs font-bold tracking-[0.14em] text-[#0D0D0C] uppercase hover:text-[#57564F]"
+                                >
+                                    <span>VER FICHA</span>
+                                    <ArrowUpRight className="h-3.5 w-3.5" />
+                                </Link>
+                            </div>
                         </div>
+                        <InkDivider tone="soft" className="mt-5" />
                     </div>
                 </div>
             </div>
