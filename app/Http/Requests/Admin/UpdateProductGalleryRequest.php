@@ -15,7 +15,7 @@ class UpdateProductGalleryRequest extends FormRequest
     {
         return [
             'gallery_paths' => ['required', 'array', 'min:1', 'max:24'],
-            'gallery_paths.*' => ['required', 'string', 'max:255', 'regex:'.StoreProductRequest::GALLERY_PATH_REGEX],
+            'gallery_paths.*' => ['required', 'string', 'max:255', 'regex:'.StoreProductRequest::IMAGE_PATH_REGEX],
         ];
     }
 }

@@ -17,17 +17,8 @@ class UpdateProductGalleryAction
             $firstPath = (string) ($galleryPaths[0] ?? $product->image_path);
             $normalized = CreateProductWithVariantAction::normalizeGalleryPaths($firstPath, $galleryPaths);
 
-            $primaryImage = $product->image_path;
-            foreach ($normalized as $candidate) {
-                if (preg_match('/\.(?:jpg|jpeg|png|webp)(?:\?.*)?$/i', $candidate) === 1
-                    || (str_starts_with($candidate, 'https://') && ! preg_match('/\.(?:glb|gltf)(?:\?.*)?$/i', $candidate))) {
-                    $primaryImage = $candidate;
-                    break;
-                }
-            }
-
             $product->update([
-                'image_path' => $primaryImage,
+                'image_path' => $normalized[0] ?? $product->image_path,
                 'gallery_paths' => $normalized,
             ]);
 
